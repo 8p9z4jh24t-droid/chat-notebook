@@ -532,7 +532,7 @@ function recRel(p,d,depth=0){const k=p.id+'|'+d;if(REC.has(k))return REC.get(k);
  if(depth<21){const pd=addDays(d,-1),r=SLI.get(p.id+'|'+pd),prev=okT(r?.sleep)?relM(r.sleep):recRel(p,pd,depth+1),sp=spOf(p);if(prev-relM(nightRt(p,pd)[0])>sp.thr)v=Math.max(tpl,prev-sp.step)}
  REC.set(k,v);return v}
 function recInfo(p,d){const sp=spOf(p),tpl=relM(nightRt(p,d)[0]),v=recRel(p,d),r=SLI.get(p.id+'|'+addDays(d,-1)),prev=okT(r?.sleep)?r.sleep:'';
- return{t:hm(v),tpl:hm(tpl),late:v>tpl,why:v>tpl?(prev?`昨晚 ${prev} 才睡，今晚先比昨晚早 ${dur(sp.step)}`:`还在慢慢调回模版，今晚再早 ${dur(sp.step)}`):''}}
+ return{t:hm(v),tpl:hm(tpl),late:v>tpl,why:v>tpl?(prev?`前一晚 ${prev} 才睡，这晚先早 ${dur(sp.step)}`:`还在慢慢调回模版，这晚再早 ${dur(sp.step)}`):''}}
 const nightLen=(p,d)=>{const r=SLI.get(p.id+'|'+d);return +r?.len>0?+r.len:spOf(p).len};
 /* 一晚的两个时刻：exp＝建议入睡 / 预计起床（＝实际或建议入睡＋睡眠时长），act＝实际记录，eff＝用来画图的时间 */
 function nightEv(p,d){const k=p.id+'|'+d;if(EVC.has(k))return EVC.get(k);const r=SLI.get(k),len=nightLen(p,d)*6e4;

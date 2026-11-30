@@ -17,6 +17,13 @@
 - 迁移函数 `migrate0` / `fixEvents` 必须幂等（每次加载都会跑）。
 - 不要把图片直接写进 `S`：用 `keepPic(dataUrl)` 存进 media 表，换回 `idb:<id>`。
 
+## 数据要点（`S`）
+
+- 人物 `person`：`tzHist`（所在地历史）、`routine`（作息模版：`wd/we` 的 `sleep` 和 `busy`；`wake` 已不用）、`sleepPlan:{len,thr,step}`（分钟：健康睡眠时长、晚多少算晚很多、每天往回调多少）、`avatar`（`idb:<id>`）。
+- 作息 `sleep`：`{pid, d(入睡那晚的当地日期), sleep, wake, note, len?(这晚单独的睡眠时长，分钟)}`。
+- 推荐入睡 `recRel(p,d)`：前一晚实际（没记就用前一晚的推荐）比模版晚超过 `thr`，推荐「前一晚 − step」，不早于模版。`nightEv(p,d)` 的 `exp` 是建议入睡 / 预计起床（＝实际或建议入睡＋时长），`act` 是记录，`eff` 用来画图。`stAt` 的 `l` 表示「比预计晚」那段（画斜纹）。
+- 收藏 `favs`：`{id,pid,kind:'photo'|'video'|'chat',type(ftypes 的 id),d,pic,w,h,dur,place,tag,note,where,spans?,quote?,at}`。聊天收藏的 `quote` 是原文快照，原消息删了也还在。旧版的 `videos/vtypes` 由 `fixFavs` 并进来。
+
 ## 备份格式
 
 - 数据：`{app:'chat-notebook', kind:'data', format:3, exported, data:S}`。旧版（Claude 版）导出的 `{app, exported, data}` 也能恢复，里面直接写着的图片会自动挪进 media 表。
