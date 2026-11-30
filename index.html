@@ -81,6 +81,8 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 0}label>input
 .warn{background:color-mix(in srgb,var(--amber) 14%,var(--bg));color:var(--ink);border-radius:12px;padding:12px 14px;font-size:14px;margin:12px max(4vw,16px)}
 .warn.sm{margin:10px 0}
 .av{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:14px;font-weight:700;color:#fff;background:var(--c,var(--rose));flex:none}
+.av.pic{background:var(--paper);overflow:hidden}.av.pic img{width:100%;height:100%;object-fit:cover;display:block}.av.xl{width:72px;height:72px;border-radius:50%;font-size:28px}
+.avrow{display:flex;align-items:center;gap:16px;margin:4px 0 6px}.crop{position:relative;overflow:hidden;border-radius:50%;margin:10px auto;touch-action:none;background:var(--paper);cursor:grab;box-shadow:0 0 0 3px var(--rose)}.crop img{position:absolute;max-width:none;user-select:none;-webkit-user-select:none;pointer-events:none}#cropw{border:1px solid var(--line);border-radius:14px;padding:4px 14px 10px;margin-top:8px}
 .av.sm{width:30px;height:30px;border-radius:50%;font-size:13px}.av.inl{display:inline-grid;vertical-align:middle;margin-right:6px}
 /* 首页 */
 .hero{background:var(--roseS);padding:22px max(4vw,16px) 22px}
@@ -298,6 +300,23 @@ textarea.noteta{font-family:var(--serif);color:var(--note);font-size:17px}
 .hrow.first{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}.hrow .full{grid-column:1/-1}.hrow .hl{align-self:center;margin-top:12px;font-size:15px}.hrow .x{margin-bottom:4px}
 .brow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) 40px;gap:6px;align-items:center;margin:6px 0}
 .brow span{color:var(--mute);font-size:14px}
+/* iPad 和电脑：内容更宽，首页卡片、作息卡片两列，钟盘和说明并排，面板在屏幕中间弹出 */
+@media(min-width:900px){
+ main{max-width:1120px}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:18px}
+ .clocks{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.clk{padding:16px 18px}.clk .tm{font-size:44px}
+ .ovtop{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:28px;align-items:center}.ovtop .dial{max-width:440px}
+ .scards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+ .evlist{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .fgrid{columns:4 200px;column-gap:16px}
+ .thread{max-width:900px;margin:0 auto}.bw{max-width:72%}
+ .tabs{grid-template-columns:repeat(5,minmax(0,130px));justify-content:center}
+ #sheetBg{align-items:center;padding:24px}
+ #sheet{border-radius:22px;max-height:88vh;max-height:88dvh;max-width:680px;padding-bottom:20px;animation:pop .2s ease-out}
+ .cal button{min-height:58px}
+}
+@keyframes pop{from{transform:scale(.96);opacity:.4}}
+@media (prefers-reduced-motion:reduce){#sheet{animation:none!important}}
 @media(max-width:400px){.grid2{grid-template-columns:minmax(0,1fr)}.sched li,.plist li{grid-template-columns:74px minmax(0,1fr) 44px}.when span{font-size:20px}.clk .tm{font-size:30px}}
 </style>
 </head>
@@ -471,6 +490,7 @@ async function keepPic(dataUrl){if(!isImg(dataUrl)||store!=='idb')return dataUrl
 /* 旧数据（包括从 Claude 版搬来的）里直接写着图片的，挪进 media 表 */
 async function extractInline(){if(store!=='idb')return;let n=0;
  for(const f of S.favs){if(isImg(f.pic)){const r=await keepPic(f.pic);if(r!==f.pic){f.pic=r;n++}}}
+ for(const p of [S.me,...S.people]){if(isImg(p.avatar)){const r=await keepPic(p.avatar);if(r!==p.avatar){p.avatar=r;n++}}}
  if(n){await flush();if($('#sheetBg').hidden)render()}}
 
 /* 人物与时区查找 */
@@ -486,7 +506,15 @@ function tzOn(p,d){let tz=p.tzHist[0].tz;for(const e of p.tzHist){if(e.from<=d)t
 const nowIn=p=>{const n=Date.now(),h=histAt(p,n);return{...parts(n,h.tz),tz:h.tz,place:h.place||city(h.tz)}};
 const pname=id=>(P(id)||{name:'?'}).name;
 const pcol=id=>col((P(id)||{}).color||'#888');
-const avatar=(p,cls='')=>`<span class="av ${cls}" style="--c:${pcol(p.id)}" aria-hidden="true">${esc(Array.from(p.name)[0]||'?')}</span>`;
+const avatar=(p,cls='')=>hasPic(p.avatar)?`<span class="av pic ${cls}" style="--c:${pcol(p.id)}" aria-hidden="true">${imgTag(p.avatar,'')}</span>`:`<span class="av ${cls}" style="--c:${pcol(p.id)}" aria-hidden="true">${esc(Array.from(p.name||'?')[0]||'?')}</span>`;
+/* 头像裁剪：在面板里拖动照片、用滑块放大，裁成 320×320 的正方形 */
+function mountCrop(box,file,done){loadImg(file).then(img=>{const W=img.naturalWidth,H=img.naturalHeight,B=240,base=B/Math.min(W,H),u=URL.createObjectURL(file);let z=1,x=0,y=0,drag=null;
+ box.hidden=false;box.innerHTML=`<p class="sub">拖动照片调整位置，用滑块放大。</p><div class="crop" style="width:${B}px;height:${B}px"><img alt="" draggable="false"></div><label>放大<input type="range" min="1" max="4" step="0.01" value="1"></label><div class="btnrow"><button class="btn" type="button" data-c="ok">用这张</button><button class="btn ghost" type="button" data-c="no">不用了</button></div>`;
+ const cr=$('.crop',box),im=$('img',cr),rg=$('input',box);im.src=u;
+ const paint=()=>{const s=base*z,mx=(W*s-B)/2,my=(H*s-B)/2;x=Math.max(-mx,Math.min(mx,x));y=Math.max(-my,Math.min(my,y));Object.assign(im.style,{width:W*s+'px',height:H*s+'px',left:(B-W*s)/2+x+'px',top:(B-H*s)/2+y+'px'})};
+ cr.onpointerdown=e=>{drag={x:e.clientX-x,y:e.clientY-y};try{cr.setPointerCapture(e.pointerId)}catch(_){}};cr.onpointermove=e=>{if(drag){x=e.clientX-drag.x;y=e.clientY-drag.y;paint()}};cr.onpointerup=cr.onpointercancel=()=>{drag=null};
+ rg.oninput=()=>{z=+rg.value;paint()};paint();
+ box.onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;e.stopPropagation();if(b.dataset.c==='ok'){const s=base*z,sw=B/s,c=document.createElement('canvas');c.width=c.height=320;c.getContext('2d').drawImage(img,W/2-x/s-sw/2,H/2-y/s-sw/2,sw,sw,0,0,320,320);done(c.toDataURL('image/jpeg',.86))}box.hidden=true;box.innerHTML='';URL.revokeObjectURL(u)}}).catch(()=>toast('读不了这张图'))}
 
 /* 作息：「预计」来自设定的作息，「实际」来自每天的记录；过去且已记录的部分算确认（深色），其余是预计（浅色） */
 let SLI=new Map(),OFF=new Set(),EVC=new Map(),REC=new Map();
@@ -585,7 +613,7 @@ function render(){resetCaches();updDot();const p=cur(),r=document.documentElemen
  $('#view').innerHTML=({home:vHome,chats:vChats,events:vEvents,time:vTime,fav:vFav}[tab]||vHome)();
  if(tab==='chats')fillThread();
  if(tab==='time'){if(ui.timeSeg==='ov')drawTimeline();if(ui.timeSeg==='sleep')drawSleep()}
- bars();hydrate($('#view'))}
+ bars();hydrate($('#view'));hydrate($('#pickBtn'))}
 function go(t,keepSel){tab=t;if(!keepSel){ui.selMode=false;ui.sel.clear();ui.pick=''}
  if(location.hash.slice(1)!==t)try{location.hash=t}catch(e){}
  render();requestAnimationFrame(()=>window.scrollTo(0,t==='chats'&&!ui.date?document.body.scrollHeight:0))}
@@ -755,10 +783,9 @@ function vOverlap(){const p=cur(),o=ovData(p),me=S.me;
  const lg=x=>`<span><i style="--c:${pcol(x.id)}"></i><i class="lt" style="--c:${pcol(x.id)}"></i>${esc(x.name)}</span>`;
  return `<div class="ovctl"><div class="seg">${[['me',me.name],['them',p.name]].map(([k,n])=>`<button class="${ui.ovRef===k?'on':''}" data-act="ovref" data-v="${k}">按${esc(n)}的时间</button>`).join('')}</div>
  <div class="daynav"><button class="icon" data-act="ovday" data-v="-1" aria-label="前一天"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>${isToday?'今天 · ':''}${esc(fmtSDW(o.rd))}</b><button class="icon" data-act="ovday" data-v="1" aria-label="后一天"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
- ${dialSvg(o,p)}
- <div class="legend">${lg(me)}${lg(p)}<span><i style="--c:var(--ov)"></i>都有空</span><span><i class="hatch"></i>忙碌</span><span><i style="--c:var(--sleepA)"></i><i style="--c:var(--line)"></i>睡觉</span><span><i class="late" style="--c:${pcol(p.id)}"></i>比预计晚</span><span><i class="mk" style="--c:var(--mute)"></i>建议 / 预计</span></div>
+ <div class="ovtop"><div class="ovdial">${dialSvg(o,p)}</div><div class="ovside"><div class="legend">${lg(me)}${lg(p)}<span><i style="--c:var(--ov)"></i>都有空</span><span><i class="hatch"></i>忙碌</span><span><i style="--c:var(--sleepA)"></i><i style="--c:var(--line)"></i>睡觉</span><span><i class="late" style="--c:${pcol(p.id)}"></i>比预计晚</span><span><i class="mk" style="--c:var(--mute)"></i>建议 / 预计</span></div>
  <p class="sub">深色是记下的实际，浅色是预计。短线是建议几点睡、预计几点起；斜纹是比预计晚的那段（晚睡、晚起）。外圈${esc(me.name)}，中圈${esc(p.name)}，最里圈是重叠。这一天都有空 ${dur(tot)}，都醒着 ${dur(totA)}。</p>
- <div class="qrow">${[me,p].map(x=>`<div>${qBtns(x)}</div>`).join('')}</div>
+ <div class="qrow">${[me,p].map(x=>`<div>${qBtns(x)}</div>`).join('')}</div></div></div>
  <div class="fig" id="tlFig" style="height:250px"><svg role="img" aria-label="时间轴：${esc(me.name)}和${esc(p.name)}各自当地钟点对齐"></svg></div>
  <h3>都有空的时段</h3>${both.length?`<ul class="ovl">${both.map(r=>li(r,'都有空')).join('')}</ul>`:'<p class="sub">这一天没有两人都有空的时段。</p>'}
  ${aw.length?`<details><summary class="sub" style="cursor:pointer;min-height:40px;display:flex;align-items:center">都醒着（包括有人在忙）的时段</summary><ul class="ovl">${aw.map(r=>li(r,'都醒着')).join('')}</ul></details>`:''}
@@ -813,7 +840,7 @@ function vSleep(){const p=cur(),n=ui.sleepN,who=[S.me,p];
  const list=S.sleep.filter(s=>(s.pid===p.id||s.pid==='me')&&(okT(s.sleep)||okT(s.wake))).sort((a,b)=>b.d.localeCompare(a.d)||(a.pid==='me'?1:-1)).slice(0,60);
  const row=x=>{const pp=P(x.pid)||S.me,len=sleepLen(x),ds=devS(pp,x),dw=devW(pp,x);return `<li><button data-act="editsleep" data-id="${esc(x.id)}"><b><i class="pd" style="--c:${pcol(x.pid)}"></i>${esc(fmtMD(x.d))}晚</b><span><b>${okT(x.sleep)?esc(x.sleep):'待记'} – ${okT(x.wake)?esc(x.wake):'待记'}</b><br><small>${[ds!==null?'睡'+devTxt(ds):'',dw!==null?'起'+devTxt(dw):'',x.note?esc(short(x.note,20)):''].filter(Boolean).join(' · ')}</small></span><small>${len?dur(len):''}</small></button></li>`};
  return `<div class="ovctl"><span class="sub">时间都是各自当地的钟点</span><div class="seg">${[7,14,30].map(k=>`<button class="${n===k?'on':''}" data-act="sleepn" data-v="${k}">${k}天</button>`).join('')}</div></div>
- ${who.map(card).join('')}
+ <div class="scards">${who.map(card).join('')}</div>
  <div class="legend">${who.map(x=>`<span><i style="--c:${pcol(x.id)}"></i><i class="lt" style="--c:${pcol(x.id)}"></i>${esc(x.name)}</span>`).join('')}<span>深色实际 · 浅色建议和预计 · 圆点只记了一半</span></div>
  <div class="fig" id="sleepFig" style="height:270px"><svg role="img" aria-label="最近${n}晚两人的预计和实际作息"></svg></div>
  ${list.length?`<h3>实际记录</h3><ul class="slist">${list.map(row).join('')}</ul>`:''}`}
@@ -1103,13 +1130,15 @@ function personsSheet(){const c=cur();
  pedit:el=>personEdit(P(el.dataset.id)),padd:()=>personEdit(null)})}
 function personEdit(x){const isNew=!x,isMe=x?.id==='me';
  const base=isNew?{id:'p'+uid(),name:'',color:PCOL[S.people.length%PCOL.length],bubble:'#dbe4ff',wxNames:[],tzHist:[{from:'1970-01-01',tz:tzAt(S.me,Date.now())}],routine:RT('08:00','00:00','09:30','01:00',['09:00','18:00'])}:x;
- let colr=base.color,sp={len:540,thr:30,step:30,...(base.sleepPlan||{})},hist=base.tzHist.map(h=>({...h})),rt={wd:{...base.routine.wd,busy:base.routine.wd.busy.map(b=>[...b])},we:{...base.routine.we,busy:base.routine.we.busy.map(b=>[...b])}};
+ let colr=base.color,av=base.avatar||'',sp={len:540,thr:30,step:30,...(base.sleepPlan||{})},hist=base.tzHist.map(h=>({...h})),rt={wd:{...base.routine.wd,busy:base.routine.wd.busy.map(b=>[...b])},we:{...base.routine.we,busy:base.routine.we.busy.map(b=>[...b])}};
+ window.__setAv=u=>{av=u;$('#avp').innerHTML=avatar({...base,avatar:av},'xl');const d=$('[data-act=avdel]');if(d)d.hidden=false};
  const readBusy=()=>{for(const k of['wd','we'])rt[k].busy=$$(`#bl-${k} .brow`).map(r=>[$('input[data-b0]',r).value,$('input[data-b1]',r).value])};
  const readHist=()=>{hist=$$('#hl .hrow').map((r,i)=>({from:i===0?'1970-01-01':($('input[type=date]',r).value||today()),tz:$('select',r).value,place:$('input[data-place]',r).value.trim()}))};
  const busyHtml=k=>rt[k].busy.map((b,i)=>`<div class="brow"><input type="time" data-b0 value="${esc(b[0])}" aria-label="开始"><span>到</span><input type="time" data-b1 value="${esc(b[1])}" aria-label="结束"><button class="x" data-act="bdel" data-k="${k}" data-i="${i}" aria-label="删除这个时段">×</button></div>`).join('');
  const histHtml=()=>hist.map((h,i)=>`<div class="hrow${i===0?' first':''}">${i===0?`<b class="hl">${hist.length>1?'最早在':'所在地'}</b>`:`<label>从这天起<input type="date" value="${esc(h.from)}"></label>`}<label>地点名（可改）<input data-place value="${esc(h.place||'')}" placeholder="${esc(city(h.tz))}"></label>${i===0?'':`<button class="x" data-act="hdel" data-i="${i}" aria-label="删除这条">×</button>`}<label class="full">时区<select>${tzOpts(h.tz)}</select></label></div>`).join('');
  const rtHtml=(k,t)=>`<h3>${t}</h3><div class="grid2"><label>模版睡觉时间<input type="time" data-rk="${k}.sleep" value="${esc(rt[k].sleep)}"></label></div><div id="bl-${k}">${busyHtml(k)}</div><button class="lnk" data-act="badd" data-k="${k}">+ 添加忙碌时段（上班、上课）</button>`;
  sheet(`<h2>${isNew?'添加人物':isMe?'我自己':'编辑'+esc(x.name)}</h2>
+ <div class="avrow"><span id="avp">${avatar({...base,avatar:av},'xl')}</span><div class="btnrow" style="margin:0"><label class="btn ghost">${av?'换头像':'上传头像照片'}<input type="file" id="avf" accept="image/*" hidden></label><button class="btn ghost" data-act="avdel"${av?'':' hidden'}>用文字头像</button></div></div><div id="cropw" hidden></div>
  <div class="grid2"><label>名字<input id="pnm" value="${esc(base.name)}" placeholder="${isMe?'我':'比如：她、妈妈、阿杰'}"></label><label>气泡底色<br><input type="color" class="cin" id="pbub" value="${col(base.bubble)}"></label></div>
  <label>微信昵称 / 备注名（粘贴识别用，多个用逗号隔开）<input id="pwx" value="${esc(base.wxNames.join('，'))}"></label>
  <h3>头像颜色</h3><div class="sw" id="pcs">${PCOL.concat(['#3f9b4f']).map(c=>swatch(c,c===colr,'pcol')).join('')}</div>
@@ -1123,14 +1152,16 @@ function personEdit(x){const isNew=!x,isMe=x?.id==='me';
  bdel:el=>{readBusy();rt[el.dataset.k].busy.splice(+el.dataset.i,1);$('#bl-'+el.dataset.k).innerHTML=busyHtml(el.dataset.k)},
  hadd:()=>{readHist();hist.push({from:today(),tz:hist[hist.length-1].tz,place:''});$('#hl').innerHTML=histHtml()},
  hdel:el=>{readHist();hist.splice(+el.dataset.i,1);$('#hl').innerHTML=histHtml()},
- psv:()=>{const name=$('#pnm').value.trim();if(!name){$('#pnm').focus();return toast('写一个名字')}readBusy();readHist();
+ avdel:el=>{av='';el.hidden=true;$('#avp').innerHTML=avatar({...base,avatar:''},'xl')},
+ psv:async()=>{const name=$('#pnm').value.trim();if(!name){$('#pnm').focus();return toast('写一个名字')}readBusy();readHist();
   for(const k of['wd','we']){rt[k].sleep=$(`[data-rk="${k}.sleep"]`).value||rt[k].sleep;rt[k].busy=rt[k].busy.filter(([a,b])=>okT(a)&&okT(b)&&b>a)}
   const h=hist.filter(e=>okTZ(e.tz)).sort((a,b)=>a.from.localeCompare(b.from));if(!h.length)return toast('至少要有一个所在地');h[0].from='1970-01-01';
   const o={...base,name,color:colr,bubble:$('#pbub').value,wxNames:$('#pwx').value.split(/[,，、\s]+/).map(s=>s.trim()).filter(Boolean),tzHist:h,routine:rt,sleepPlan:{len:+$('#spl').value||540,thr:+$('#spt').value||30,step:+$('#sps').value||30}};
-  if(isMe)S.me=o;else if(isNew){S.people.push(o);S.settings.cur=o.id}else S.people[S.people.findIndex(p=>p.id===o.id)]=o;
+  const nav=isImg(av)?await keepPic(av):av;if(isRef(base.avatar)&&base.avatar!==nav)MEDIA.del(base.avatar.slice(4)).catch(()=>{});o.avatar=nav;
+  if(isMe)S.me=o;else if(isNew){S.people.push(o);S.settings.cur=o.id}else S.people[S.people.findIndex(p=>p.id===o.id)]=o;refreshPend();
   HC.clear();save();closeSheet();render();toast(isNew?'已添加':'已保存')},
  pdelp:async()=>{if(!(await ask(`删除「${x.name}」？和 TA 有关的聊天、标注、事件、安排、作息和收藏都会一起删除，无法撤销。`,'删除',1)))return;
-  const ids=S.msgs.filter(m=>m.pid===x.id).map(m=>m.id);delMsgs(ids);S.events=S.events.filter(e=>e.pid!==x.id);S.plans=S.plans.filter(e=>e.pid!==x.id);S.sleep=S.sleep.filter(e=>e.pid!==x.id);S.favs.forEach(f=>{if(f.pid===x.id&&isRef(f.pic))MEDIA.del(f.pic.slice(4)).catch(()=>{})});S.favs=S.favs.filter(e=>e.pid!==x.id);
+  const ids=S.msgs.filter(m=>m.pid===x.id).map(m=>m.id);delMsgs(ids);S.events=S.events.filter(e=>e.pid!==x.id);S.plans=S.plans.filter(e=>e.pid!==x.id);S.sleep=S.sleep.filter(e=>e.pid!==x.id);S.favs.forEach(f=>{if(f.pid===x.id&&isRef(f.pic))MEDIA.del(f.pic.slice(4)).catch(()=>{})});S.favs=S.favs.filter(e=>e.pid!==x.id);if(isRef(x.avatar))MEDIA.del(x.avatar.slice(4)).catch(()=>{});
   S.people=S.people.filter(p=>p.id!==x.id);if(S.settings.cur===x.id)S.settings.cur=S.people[0].id;save();closeSheet();go('home')}})}
 
 /* 图片压缩：长边最多 1080 像素的 JPEG，iPad 上看足够清楚，一张大约 100–250KB */
@@ -1407,6 +1438,7 @@ document.addEventListener('input',e=>{const t=e.target;
 document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='vtz'){ui.viewTz=t.value;fillThread();return}
  if(t.id==='vfile'){const f=t.files[0];t.value='';if(f)vidSheet(null,f)}
+ if(t.id==='avf'){const f=t.files[0];t.value='';if(f)mountCrop($('#cropw'),f,u=>{if(window.__setAv)window.__setAv(u)})}
  if(t.id==='ffile'){const fs=[...t.files];t.value='';if(fs.length)photoSheet(fs)}
  if(t.id==='rsf'){const fs=[...t.files];t.value='';if(fs.length)restoreFiles(fs).catch(e=>toast('读取文件失败：'+(e?.message||e)))}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#dlg').hidden)$('#dno')?.click();else if(!$('#sheetBg').hidden)closeSheet()}});
