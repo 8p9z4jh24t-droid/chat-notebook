@@ -1,0 +1,9 @@
+# 备份文件和截图里可能有个人内容，永远不要提交
+*.json
+!manifest.webmanifest
+*.png
+!icons/*.png
+*.jpg
+*.jpeg
+node_modules/
+.claude/
