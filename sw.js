@@ -1,6 +1,6 @@
 /* 聊天手帐的 service worker：把程序存在设备上，没网也能打开。
    每次发布新版本都要改 VERSION（日期加序号），设备才会发现有更新。 */
-const VERSION = '2026-11-30-6';
+const VERSION = '2026-11-30-7';
 const CACHE = 'chat-notebook-' + VERSION;
 const FONTS = 'chat-notebook-fonts';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];

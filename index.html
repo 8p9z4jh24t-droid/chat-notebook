@@ -210,6 +210,14 @@ details.fields summary{min-height:44px;display:flex;align-items:center;font-weig
 .tbox{border:1px solid var(--line);border-radius:14px;padding:4px 12px 10px;margin-top:12px}.tbox>b{display:block;margin-top:8px}.tbox label{margin-top:6px}
 .pv{margin:6px 0 0;font-size:14px;color:var(--ink);min-height:20px}.pv .fut{color:var(--amber);font-weight:700}.pv .ago{color:var(--mute)}
 .pvsum{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--roseS);font-size:15px}.pvsum:empty{display:none}.pvsum .err{color:var(--red);font-weight:600}
+.ovl .tg{font-style:normal;font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;margin-right:8px;vertical-align:2px}
+.ovl li.past{opacity:.55}.ovl li.past .tg{background:var(--paper);color:var(--mute)}
+.ovl li.now .tg{background:color-mix(in srgb,var(--green) 18%,var(--bg));color:var(--green)}
+.ovl li.fut .tg,.ovl li.next .tg{background:color-mix(in srgb,var(--ov) 28%,var(--bg));color:var(--amber)}
+.ovl li.next{border-top-style:dashed}.ovl .pod{font-size:14px;font-weight:600}
+.oth{color:var(--mute);font-weight:400}.tn2 small.oth{margin-top:2px}
+.nchip{margin-left:8px;font-size:13px;font-weight:700;color:var(--rose);background:var(--roseS);padding:2px 9px;border-radius:99px;vertical-align:1px}.nchip:empty{display:none}
+.qw{display:block}.qn{display:block;font-size:12px;color:var(--mute);margin-top:5px}
 .slist{list-style:none;margin:10px 0 0;padding:0}
 .slist button{width:100%;display:grid;grid-template-columns:118px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:start;border:0;border-top:1px solid var(--line);background:none;min-height:52px;padding:8px 0}
 .slist b{font-variant-numeric:tabular-nums;white-space:nowrap}.slist small{color:var(--mute)}
@@ -541,8 +549,8 @@ function nightEv(p,d){const k=p.id+'|'+d;if(EVC.has(k))return EVC.get(k);const r
  if(as!==null&&aw!==null&&aw<=as)aw=null;
  const ew=(as??es)+len;let fs=as??es,fw=aw??ew;if(fw<=fs)fs=fw-len;
  const v=[{k:'sleep',exp:es,act:as,eff:fs},{k:'wake',exp:ew,act:aw,eff:fw}];EVC.set(k,v);return v}
-/* 现在算哪一晚：中午以后是今晚；凌晨到早上，如果前一晚还没醒，就还是前一晚 */
-function curNight(p){const now=Date.now(),q=parts(now,tzAt(p,now));if(q.m>=720)return q.d;const y=addDays(q.d,-1);return now<nightEv(p,y)[1].eff?y:q.d}
+/* 现在算哪一晚：前一晚那一觉还没醒（哪怕熬夜到早上才睡、下午才起），就还是前一晚；醒了就是今晚 */
+function curNight(p){const now=Date.now(),q=parts(now,tzAt(p,now)),y=addDays(q.d,-1);return now<nightEv(p,y)[1].eff?y:q.d}
 const lclT=(p,ms)=>parts(ms,tzAt(p,ms)).t;
 function stAt(p,ms,now=Date.now()){const q=parts(ms,tzAt(p,ms));let last=null;
  for(let i=-3;i<=1;i++)for(const e of nightEv(p,addDays(q.d,i)))if(e.eff<=ms&&(!last||e.eff>=last.eff))last=e;
@@ -565,6 +573,10 @@ function quick(pid,kind){const p=P(pid);if(!p)return;const now=Date.now(),q=part
  let r=S.sleep.find(x=>x.pid===pid&&x.d===night);const isNew=!r,prev=r?{...r}:null;if(!r){r={id:uid(),pid,d:night,sleep:'',wake:'',note:''};S.sleep.push(r)}
  r[kind]=q.t;lastQ={r,prev,isNew};flush();render();snack(`已记下：${p.name}${kind==='sleep'?'睡了':'醒了'} · ${p.id==='me'?'':p.name+'那边 '}${fmtSDW(q.d)} ${q.t}（算 ${fmtMD(night)} 那晚）`)}
 const STN={sleep:'睡觉中',busy:'忙碌中',free:'有空'};
+const POD=m=>m<300?'凌晨':m<540?'早上':m<720?'上午':m<840?'中午':m<1080?'下午':'晚上';
+/* 一个人睡着、预计起床时间比另一个人今晚建议入睡还晚：今天接下来可能遇不到 */
+function meetNote(p){const now=Date.now(),me=S.me;for(const[a,b]of[[p,me],[me,p]]){if(stAt(a,now).s!=='sleep'||stAt(b,now).s==='sleep')continue;const aw=nightEv(a,curNight(a))[1].eff,bs=nightEv(b,curNight(b))[0];if(bs.act!==null)continue;
+  if(aw>=bs.exp&&bs.exp>now)return `今天接下来可能遇不到：${esc(a.name)}预计 ${lclT(a,aw)} 才起（${b.id==='me'?'你这边':esc(b.name)+'那边'} ${lclT(b,aw)}），比${b.id==='me'?'你':esc(b.name)}今晚建议入睡的 ${lclT(b,bs.exp)} 还晚。`}return''}
 function nextBothFree(p){const step=3e5,now=Date.now()>=0?Math.floor(Date.now()/step)*step:0;let i=0;const f=ms=>stateAt(S.me,ms)==='free'&&stateAt(p,ms)==='free';
  if(f(Date.now())){while(i<576&&f(now+i*step+15e4))i++;return{now:true,end:now+i*step}}i=1;
  while(i<576&&!f(now+i*step+15e4))i++;if(i>=576)return null;const st=now+i*step;let j=i;while(j<i+288&&f(now+j*step+15e4))j++;return{now:false,start:st,end:now+j*step}}
@@ -663,11 +675,12 @@ const favCard=(f,strip)=>{const t=ftOf(f.type),ty=t?`<span class="fty" style="--
 const stLabel=x=>STN[x.s]+(x.a?'':'（预计）');
 function nextQ(p){const now=Date.now(),d=parts(now,tzAt(p,now)).d;let la=null;for(let i=-2;i<=0;i++)for(const e of nightEv(p,addDays(d,i)))if(e.act!==null&&e.act<=now&&(!la||e.act>=la.act))la=e;
  if(la&&now-la.act<20*36e5)return la.k==='sleep'?'wake':'sleep';return stAt(p,now).s==='sleep'?'wake':'sleep'}
-const qBtns=p=>{const nx=nextQ(p);return `<span class="qb" style="--c:${pcol(p.id)}">${['sleep','wake'].map(k=>`<button class="q${k===nx?' hot':''}" data-act="qk" data-p="${esc(p.id)}" data-k="${k}">${esc(p.name)}${k==='sleep'?'睡了':'醒了'}</button>`).join('')}</span>`};
+const qBtns=p=>{const nx=nextQ(p),q=nowIn(p),night=nx==='sleep'?(q.m<720?addDays(q.d,-1):q.d):addDays(q.d,-1);return `<span class="qw"><span class="qb" style="--c:${pcol(p.id)}">${['sleep','wake'].map(k=>`<button class="q${k===nx?' hot':''}" data-act="qk" data-p="${esc(p.id)}" data-k="${k}">${esc(p.name)}${k==='sleep'?'睡了':'醒了'}</button>`).join('')}</span><small class="qn">现在点「${nx==='sleep'?'睡了':'醒了'}」记到 ${esc(fmtMD(night))}（周${WK[D(night).getDay()]}）那晚</small></span>`};
 function clockCard(p){const n=nowIn(p),ds=dst(n.tz),st=stAt(p,Date.now());
  return `<div class="clk"><span class="nm">${avatar(p,'sm')}${esc(p.name)}</span><span class="tm">${n.t}</span><small class="${n.d!==nowIn(S.me).d?'dday':''}">${esc(fmtD(n.d))}</small><small>${esc(n.place)} · ${offStr(ds.o)}${ds.has?' · '+ds.label:''}</small><i class="stt ${st.s}${st.a?'':' exp'}">${stLabel(st)}</i><small class="rec">${clkHint(p,st)}</small>${qBtns(p)}</div>`}
 /* 时钟下面一句提醒：醒着就说今晚建议几点睡，睡着就说预计几点起 */
-function clkHint(p,st){const n=curNight(p);if(st.s==='sleep'){const e=nightEv(p,n)[1];return `预计 ${lclT(p,e.eff)} 起`}const ri=recInfo(p,n),e=nightEv(p,n)[0];if(e.act!==null)return '';return `今晚建议 <b>${ri.t}</b> 睡${ri.late?'（在慢慢调回来）':''}`}
+const othT=(x,ms)=>{const o=x.id==='me'?cur():S.me,q=parts(ms,tzAt(o,ms));return `${o.id==='me'?'你这边':esc(o.name)+'那边'} ${fmtSD(q.d)} ${q.t}`};
+function clkHint(p,st){const n=curNight(p);if(st.s==='sleep'){const e=nightEv(p,n)[1];return `预计 <b>${lclT(p,e.eff)}</b> 起 <span class="oth">· ${othT(p,e.eff)}</span>`}const ri=recInfo(p,n),e=nightEv(p,n)[0];if(e.act!==null)return '';return `今晚建议 <b>${ri.t}</b> 睡 <span class="oth">· ${othT(p,e.exp)}</span>`}
 function diffLine(p){const a=offNow(tzAt(S.me,Date.now())),b=tzOff(tzAt(p,Date.now()),Date.now()),h=(b-a)/60,dm=nowIn(S.me).d,dp=nowIn(p).d,dd=diffDays(dm,dp);
  return (h===0?`${esc(p.name)}和你同一时间`:`${esc(p.name)}比你${h>0?'快':'慢'} ${Math.abs(h)} 小时`)+(dd>0?`，那边已经是 <b class="dday">${esc(fmtMD(dp))}</b> 了`:dd<0?`，那边还是 <b class="dday">${esc(fmtMD(dp))}</b>`:'')}
 function freeLine(p){const r=nextBothFree(p),mt=tzAt(S.me,Date.now());if(!r)return'未来两天没有都有空的时间';
@@ -683,7 +696,7 @@ function vHome(){const s=S.settings,p=cur(),me=S.me,t=today();
   return `<div class="slrow"><b style="font-size:15px">${avatar(x,'sm inl')}${esc(x.name)} · ${esc(fmtMD(night))}晚</b><div class="sl">${cell('入睡',rec?.sleep,es,devS(x,rec))}${cell('起床',rec?.wake,ew,devW(x,rec))}${len?`<span><small>睡了</small><b>${dur(len)}</b></span>`:''}</div></div>`};
  return `${store==='none'?'<div class="warn">当前环境没法在本机保存数据，关掉页面就会丢失。请换个浏览器打开这个页面。</div>':''}
  <section class="hero"><p class="hd">现在</p><div class="clocks">${[me,...S.people].map(clockCard).join('')}</div>
- <p class="ovline">${diffLine(p)} · ${freeLine(p)}</p><div class="btnrow" style="margin-bottom:0"><button class="btn ghost" data-act="go" data-v="time" data-seg="ov">看时差与重叠</button></div></section>
+ <p class="ovline">${diffLine(p)} · ${freeLine(p)}</p>${meetNote(p)?`<p class="ovline" style="color:var(--amber)">${meetNote(p)}</p>`:''}<div class="btnrow" style="margin-bottom:0"><button class="btn ghost" data-act="go" data-v="time" data-seg="ov">看时差与重叠</button></div></section>
  <section class="cards">
  <div class="card"><div class="ch"><b>接下来的安排</b><button class="lnk" data-act="addplan">记一个</button></div>${up.length?`<ol class="sched">${up.map(x=>planLi(x,true)).join('')}</ol>`:`<p class="sub">未来两周还没有${esc(me.name)}和${esc(p.name)}的安排。</p>`}</div>
  <div class="card"><div class="ch"><b>昨晚的实际作息</b><button class="lnk" data-act="go" data-v="time" data-seg="sleep">作息记录</button></div>${slRow(p)}${slRow(me)}</div>
@@ -772,9 +785,14 @@ function dialSvg(o,p){const cx=200,cy=200,N=o.N;let g=HATCH('hd');
  return `<svg class="dial" viewBox="0 0 400 400" role="img" aria-label="${esc(S.me.name)}和${esc(p.name)}的24小时钟盘：外圈${esc(S.me.name)}，中圈${esc(p.name)}，内圈两人重叠；深色是已记录的实际，浅色是预计">${g}</svg>`}
 function vOverlap(){const p=cur(),o=ovData(p),me=S.me;
  const slotMs=i=>o.start+i*3e5;
- const span=(x,a,b)=>{const A=parts(slotMs(a),tzAt(x,slotMs(a))),tzb=tzAt(x,slotMs(b)-1),Bp=parts(slotMs(b),tzb),B=Bp.t==='00:00'?{d:parts(slotMs(b)-6e4,tzb).d,t:'24:00'}:Bp;return `${fmtSDW(A.d)} ${A.t}–${relDay(B.d,A.d)}${B.t}`};
+ const spanMs=(x,a,b)=>{const A=parts(a,tzAt(x,a)),tzb=tzAt(x,b-1),Bp=parts(b,tzb),B=Bp.t==='00:00'?{d:parts(b-6e4,tzb).d,t:'24:00'}:Bp;return `${fmtSDW(A.d)} ${A.t}–${relDay(B.d,A.d)}${B.t}`},now=Date.now();
  const both=runs(o.ov,x=>x.v===2),aw=runs(o.ov,x=>x.v>=1),tot=o.ov.filter(x=>x.v===2).length*5,totA=o.ov.filter(x=>x.v>=1).length*5;
- const li=(r,lab)=>`<li><b>${lab} ${dur((r[1]-r[0])*5)}${o.ov.slice(r[0],r[1]).every(x=>x.a)?'':' <small>（含预计）</small>'}</b><small>${esc(me.name)}（${esc(placeAt(me,slotMs(r[0])))}）${span(me,r[0],r[1])}</small><small>${esc(p.name)}（${esc(placeAt(p,slotMs(r[0])))}）${span(p,r[0],r[1])}</small></li>`;
+ const pod2=(x,a,b)=>{const s=POD(parts(a,tzAt(x,a)).m),e=POD(parts(b-6e4,tzAt(x,b-6e4)).m);return s===e?s:s+'到'+e};
+ const liMs=(a,b,lab,est,force)=>{const st=force||(b<=now?'past':a<=now?'now':'fut'),tag={past:'已过去',now:'现在',fut:'接下来',next:'下一次'}[st];
+  return `<li class="${st}"><b><i class="tg">${tag}</i>${lab} ${dur((b-a)/6e4)}${est?' <small>（含预计）</small>':''}</b><span class="pod">${esc(me.name)}的${pod2(me,a,b)} · ${esc(p.name)}的${pod2(p,a,b)}</span><small>${esc(me.name)}（${esc(placeAt(me,a))}）${spanMs(me,a,b)}</small><small>${esc(p.name)}（${esc(placeAt(p,a))}）${spanMs(p,a,b)}</small></li>`};
+ const li=(r,lab)=>liMs(slotMs(r[0]),slotMs(r[1]),lab,!o.ov.slice(r[0],r[1]).every(x=>x.a));
+ const bothHtml=()=>{let nx='',nt='';if(!ui.ovDay&&!both.some(r=>slotMs(r[1])>now)){const n=nextBothFree(p);if(n&&!n.now)nx=liMs(n.start,n.end,'都有空',true,'next');nt=meetNote(p)}
+  return `<h3>都有空的时段</h3>${nt?`<p class="warn sm">${nt}</p>`:''}${both.length||nx?`<ul class="ovl">${both.map(r=>li(r,'都有空')).join('')}${nx}</ul>`:'<p class="sub">这一天没有两人都有空的时段。</p>'}`};
  const tzCard=x=>{const tz=tzAt(x,Date.now()),d=dst(tz),ns=d.has?nextSwitch(tz):null;return `<div><b>${esc(x.name)} · ${esc(placeAt(x,Date.now()))}</b>${esc(zname(tz))}<br>${offStr(d.o)} · ${d.label}<small>${ns?`${fmtYMD(ns.d)} 起改为${dst(tz,ns.ms).label} ${offStr(ns.o)}`:'全年同一时间'}</small></div>`};
  const sw=[me,p].map(x=>nextSwitch(tzAt(x,Date.now()))).filter(Boolean).sort((a,b)=>a.ms-b.ms)[0];
  let chg='';if(sw){const t=sw.ms+36e5,h=(tzOff(tzAt(p,t),t)-tzOff(tzAt(me,t),t))/60;chg=`${fmtYMD(sw.d)}起时差会变成 ${Math.abs(h)} 小时。`}
@@ -787,7 +805,7 @@ function vOverlap(){const p=cur(),o=ovData(p),me=S.me;
  <p class="sub">深色是记下的实际，浅色是预计。短线是建议几点睡、预计几点起；斜纹是比预计晚的那段（晚睡、晚起）。外圈${esc(me.name)}，中圈${esc(p.name)}，最里圈是重叠。这一天都有空 ${dur(tot)}，都醒着 ${dur(totA)}。</p>
  <div class="qrow">${[me,p].map(x=>`<div>${qBtns(x)}</div>`).join('')}</div></div></div>
  <div class="fig" id="tlFig" style="height:250px"><svg role="img" aria-label="时间轴：${esc(me.name)}和${esc(p.name)}各自当地钟点对齐"></svg></div>
- <h3>都有空的时段</h3>${both.length?`<ul class="ovl">${both.map(r=>li(r,'都有空')).join('')}</ul>`:'<p class="sub">这一天没有两人都有空的时段。</p>'}
+ ${bothHtml()}
  ${aw.length?`<details><summary class="sub" style="cursor:pointer;min-height:40px;display:flex;align-items:center">都醒着（包括有人在忙）的时段</summary><ul class="ovl">${aw.map(r=>li(r,'都醒着')).join('')}</ul></details>`:''}
  <h3>休息日</h3><div class="chips wrap">${offChip(me)}${offChip(p)}</div><p class="sub">请假、放假、旅行时设为休息日：那天按周末的预计作息算，不算忙碌。</p>
  <h3>两地时间</h3><div class="tzc">${tzCard(me)}${tzCard(p)}</div><p class="sub">${diffLine(p)}。${chg}</p>
@@ -832,8 +850,8 @@ function vSleep(){const p=cur(),n=ui.sleepN,who=[S.me,p];
   const st=recs.length?`<div class="stats"><div><small>平均入睡</small><b>${aS===null?'—':hm(aS)}</b></div><div><small>平均起床</small><b>${aW===null?'—':hm(aW)}</b></div><div><small>平均睡眠</small><b>${aD===null?'—':dur(aD)}</b></div></div>${dl?`<p class="sub">${dl}。</p>`:''}`:'';
   const n0=curNight(x),ri=recInfo(x,n0),ev=nightEv(x,n0),own=+SLI.get(x.id+'|'+n0)?.len>0,lab=n0===nowIn(x).d?'今晚':fmtMD(n0)+'晚';
   return `<div class="card" style="margin-top:12px"><div class="ch"><b>${avatar(x,'sm inl')}${esc(x.name)}</b><span><button class="lnk" data-act="editp" data-v="${esc(x.id)}">改模版</button><button class="lnk" data-act="addsleep" data-p="${esc(x.id)}">补记</button></span></div>
-  <div class="tn2"><div><small>${lab}${ev[0].act!==null?'实际入睡':'建议入睡'}</small><b>${ev[0].act!==null?esc(lclT(x,ev[0].act)):ri.t}</b><small>${ev[0].act!==null?`建议是 ${ri.t}`:ri.late?esc(ri.why):'按模版'}</small></div>
-  <div><small>${ev[1].act!==null?'实际起床':'预计起床'}</small><b>${ev[1].act!==null?esc(lclT(x,ev[1].act)):esc(lclT(x,ev[1].exp))}</b><small>${ev[1].act!==null?`预计是 ${esc(lclT(x,ev[1].exp))}`:`睡够 ${dur(nightLen(x,n0))}${own?'（这晚单独设的）':''}`} · <button class="lnk sm" data-act="nlen" data-p="${esc(x.id)}" data-d="${n0}">改这晚</button></small></div></div>
+  <div class="tn2"><div><small>${lab}${ev[0].act!==null?'实际入睡':'建议入睡'}</small><b>${ev[0].act!==null?esc(lclT(x,ev[0].act)):ri.t}</b><small class="oth">${othT(x,ev[0].act??ev[0].exp)}</small><small>${ev[0].act!==null?`建议是 ${ri.t}`:ri.late?esc(ri.why):'按模版'}</small></div>
+  <div><small>${ev[1].act!==null?'实际起床':'预计起床'}</small><b>${ev[1].act!==null?esc(lclT(x,ev[1].act)):esc(lclT(x,ev[1].exp))}</b><small class="oth">${othT(x,ev[1].act??ev[1].exp)}</small><small>${ev[1].act!==null?`预计是 ${esc(lclT(x,ev[1].exp))}`:`睡够 ${dur(nightLen(x,n0))}${own?'（这晚单独设的）':''}`} · <button class="lnk sm" data-act="nlen" data-p="${esc(x.id)}" data-d="${n0}">改这晚</button></small></div></div>
   ${qBtns(x)}
   <p class="sub" style="margin-top:10px">模版：工作日 ${esc(r.wd.sleep)} 睡 · 周末和休息日 ${esc(r.we.sleep)} 睡 · 睡 ${dur(sp.len)}${r.wd.busy.length?` · 工作日忙 ${r.wd.busy.map(b=>b.join('–')).join('、')}`:''}</p>
   ${st?`<p class="sub" style="margin-top:10px">最近 ${n} 天记了 ${recs.length} 晚的实际时间</p>${st}`:`<p class="sub" style="margin-top:10px">最近 ${n} 天还没有实际记录。</p>`}</div>`};
@@ -1075,12 +1093,12 @@ function sleepSheet(r,pid){const isNew=!r;pid=r?.pid||pid||cur().id;let inTz=S.s
  const msOf=(d,t)=>okD(d)&&okT(t)?toUtc(d,t,tzOn(inWho(),d)):null;
  const fill=(k,ms)=>{const q=ms===null?null:parts(ms,tzAt(inWho(),ms));$(k==='s'?'#sdd':'#wdd').value=q?q.d:nowIn(inWho()).d;$(k==='s'?'#sdt':'#wdt').value=q?q.t:''};
  const p0=P0(),ms0=r&&okT(r.sleep)?evAt(p0,r.d,r.sleep,true):null,mw0=r&&okT(r.wake)?evAt(p0,r.d,r.wake,false):null;
- const tbox=(k,t)=>`<div class="tbox"><b>${t}</b><div class="grid2"><label>日期<input type="date" id="${k}dd"></label><label>时间<input type="time" id="${k}dt"></label></div><div class="hint"><button class="lnk" data-act="snow" data-k="${k}">现在</button><button class="lnk" data-act="fl" data-k="${k}">${k==='s'?'填入建议时间':'填入预计时间'}</button><button class="lnk" data-act="cl" data-k="${k}">清空</button></div><p class="pv" id="pv${k}"></p></div>`;
+ const tbox=(k,t)=>`<div class="tbox"><b>${t}<span class="nchip" id="n${k}"></span></b><div class="grid2"><label>日期<input type="date" id="${k}dd"></label><label>时间<input type="time" id="${k}dt"></label></div><div class="hint"><button class="lnk" data-act="snow" data-k="${k}">现在</button><button class="lnk" data-act="fl" data-k="${k}">${k==='s'?'填入建议时间':'填入预计时间'}</button><button class="lnk" data-act="cl" data-k="${k}">清空</button></div><p class="pv" id="pv${k}"></p></div>`;
  const tzSeg=()=>`<div class="field" id="stzf"${pid==='me'?' hidden':''}><span>下面的时间按谁那边填</span><div class="seg wide" id="stz">${[['me',`${S.me.name}这边（我手机上的时间）`],['them',`${P0().name}那边`]].map(([k,n])=>`<button class="${inTz===k?'on':''}" data-act="stz" data-v="${k}">${esc(n)}</button>`).join('')}</div></div>`;
  sheet(`<h2>记录实际作息</h2><div class="field"><span>谁</span>${whoSeg('sp',pid,'sp')}</div><div id="stzw">${tzSeg()}</div>
- ${tbox('s','几点睡的')}${tbox('w','几点起的')}<p class="pvsum" id="pvsum" role="status"></p>
+ <p class="sub" style="margin-bottom:0">中午 12 点以前睡的（熬夜到凌晨）算前一天那晚；起床算它前一晚。</p>${tbox('s','几点睡的')}${tbox('w','几点起的')}<p class="pvsum" id="pvsum" role="status"></p>
  <div class="grid2"><label>这晚打算睡多久<select id="slen"></select></label><label>备注<input id="sn" value="${esc(r?.note||'')}" placeholder="比如：加班、失眠、倒时差"></label></div>
- <p class="sub">只填一个也行，另一个之后再补。是哪一晚会按入睡时间自动算（凌晨睡也算前一晚）。</p>
+ <p class="sub">只填一个也行，另一个之后再补。</p>
  <div class="actions">${isNew?'':'<button class="btn danger ghost" data-act="sdel">删除</button>'}<button class="btn ghost" data-act="close">取消</button><button class="btn" id="ssave" data-act="ssave">保存</button></div>`,{
  sp:el=>{const a=msOf($('#sdd').value,$('#sdt').value),b=msOf($('#wdd').value,$('#wdt').value);pid=el.dataset.v;$$('#sp button').forEach(x=>x.classList.toggle('on',x===el));$('#stzw').innerHTML=tzSeg();fill('s',a);fill('w',b);lenOpts();upd()},
  stz:el=>{const a=msOf($('#sdd').value,$('#sdt').value),b=msOf($('#wdd').value,$('#wdt').value);inTz=el.dataset.v;$$('#stz button').forEach(x=>x.classList.toggle('on',x===el));fill('s',a);fill('w',b);upd()},
@@ -1104,7 +1122,9 @@ function sleepSheet(r,pid){const isNew=!r;pid=r?.pid||pid||cur().id;let inTz=S.s
   $('#pvs').innerHTML=line(mS);$('#pvw').innerHTML=line(mW);
   let night=null,err='';if(mS!==null){const q=parts(mS,tzAt(p,mS));night=q.m<720?addDays(q.d,-1):q.d}else if(mW!==null)night=addDays(parts(mW,tzAt(p,mW)).d,-1);
   if(mS!==null&&mW!==null){if(mW<=mS)err='起床时间要在入睡之后，检查一下日期';else if(mW-mS>20*36e5)err='两个时间隔了超过 20 小时，检查一下日期';else if(parts(mW,tzAt(p,mW)).d!==addDays(night,1))err='起床不在入睡后的那个早上，检查一下日期'}
-  $('#pvsum').innerHTML=err?`<span class="err">${err}</span>`:night?`算作 <b>${esc(p.name)} ${esc(fmtMD(night))}（周${WK[D(night).getDay()]}）那晚</b>${mS!==null&&mW!==null?` · 睡了 ${dur((mW-mS)/6e4)}`:''}`:'';
+  const nl=d=>`算 ${fmtMD(d)}（周${WK[D(d).getDay()]}）那晚`,qs=mS!==null?parts(mS,tzAt(p,mS)):null,nW=mW!==null?addDays(parts(mW,tzAt(p,mW)).d,-1):null;
+  $('#ns').textContent=qs?nl(night):'';$('#nw').textContent=nW?nl(nW):'';
+  $('#pvsum').innerHTML=err?`<span class="err">${err}</span>`:night?`算作 <b>${esc(p.name)} ${esc(fmtMD(night))}（周${WK[D(night).getDay()]}）那晚</b>${qs&&qs.m<720?`<br>${esc(p.name)}熬夜到 ${esc(fmtMD(qs.d))} ${POD(qs.m)} ${qs.t} 才睡，仍算前一天那晚`:''}${mS!==null&&mW!==null?` · 睡了 ${dur((mW-mS)/6e4)}`:''}`:'';
   return{mS,mW,night,err,fut}};
  const onT=k=>()=>{if(!tch[k]){const t=$(`#${k}dt`).value;if(okT(t)){const td=nowIn(inWho()).d,ms=msOf(td,t),sS=k==='w'?msOf($('#sdd').value,$('#sdt').value):null;
   /* 起床：填了入睡就取入睡之后最近的那一次；否则都取最近已经过去的那一次 */
@@ -1131,7 +1151,9 @@ function personsSheet(){const c=cur();
 function personEdit(x){const isNew=!x,isMe=x?.id==='me';
  const base=isNew?{id:'p'+uid(),name:'',color:PCOL[S.people.length%PCOL.length],bubble:'#dbe4ff',wxNames:[],tzHist:[{from:'1970-01-01',tz:tzAt(S.me,Date.now())}],routine:RT('08:00','00:00','09:30','01:00',['09:00','18:00'])}:x;
  let colr=base.color,av=base.avatar||'',sp={len:540,thr:30,step:30,...(base.sleepPlan||{})},hist=base.tzHist.map(h=>({...h})),rt={wd:{...base.routine.wd,busy:base.routine.wd.busy.map(b=>[...b])},we:{...base.routine.we,busy:base.routine.we.busy.map(b=>[...b])}};
- window.__setAv=u=>{av=u;$('#avp').innerHTML=avatar({...base,avatar:av},'xl');const d=$('[data-act=avdel]');if(d)d.hidden=false};
+ window.__setAv=async u=>{av=u;$('#avp').innerHTML=avatar({...base,avatar:av},'xl');const d=$('[data-act=avdel]');if(d)d.hidden=false;
+  /* 已有的人物：头像马上存好，不用再点「保存」，关掉面板也不会丢 */
+  if(!isNew){const ref=await keepPic(u),t=isMe?S.me:P(base.id);if(t){if(isRef(t.avatar)&&t.avatar!==ref)MEDIA.del(t.avatar.slice(4)).catch(()=>{});t.avatar=ref;base.avatar=ref;av=ref;save();refreshPend();const y=window.scrollY;render();window.scrollTo(0,y);toast('头像换好了')}}};
  const readBusy=()=>{for(const k of['wd','we'])rt[k].busy=$$(`#bl-${k} .brow`).map(r=>[$('input[data-b0]',r).value,$('input[data-b1]',r).value])};
  const readHist=()=>{hist=$$('#hl .hrow').map((r,i)=>({from:i===0?'1970-01-01':($('input[type=date]',r).value||today()),tz:$('select',r).value,place:$('input[data-place]',r).value.trim()}))};
  const busyHtml=k=>rt[k].busy.map((b,i)=>`<div class="brow"><input type="time" data-b0 value="${esc(b[0])}" aria-label="开始"><span>到</span><input type="time" data-b1 value="${esc(b[1])}" aria-label="结束"><button class="x" data-act="bdel" data-k="${k}" data-i="${i}" aria-label="删除这个时段">×</button></div>`).join('');
@@ -1152,7 +1174,7 @@ function personEdit(x){const isNew=!x,isMe=x?.id==='me';
  bdel:el=>{readBusy();rt[el.dataset.k].busy.splice(+el.dataset.i,1);$('#bl-'+el.dataset.k).innerHTML=busyHtml(el.dataset.k)},
  hadd:()=>{readHist();hist.push({from:today(),tz:hist[hist.length-1].tz,place:''});$('#hl').innerHTML=histHtml()},
  hdel:el=>{readHist();hist.splice(+el.dataset.i,1);$('#hl').innerHTML=histHtml()},
- avdel:el=>{av='';el.hidden=true;$('#avp').innerHTML=avatar({...base,avatar:''},'xl')},
+ avdel:el=>{av='';el.hidden=true;$('#avp').innerHTML=avatar({...base,avatar:''},'xl');if(!isNew){const t=isMe?S.me:P(base.id);if(t){if(isRef(t.avatar))MEDIA.del(t.avatar.slice(4)).catch(()=>{});t.avatar='';base.avatar='';save();render();toast('换回文字头像了')}}},
  psv:async()=>{const name=$('#pnm').value.trim();if(!name){$('#pnm').focus();return toast('写一个名字')}readBusy();readHist();
   for(const k of['wd','we']){rt[k].sleep=$(`[data-rk="${k}.sleep"]`).value||rt[k].sleep;rt[k].busy=rt[k].busy.filter(([a,b])=>okT(a)&&okT(b)&&b>a)}
   const h=hist.filter(e=>okTZ(e.tz)).sort((a,b)=>a.from.localeCompare(b.from));if(!h.length)return toast('至少要有一个所在地');h[0].from='1970-01-01';
