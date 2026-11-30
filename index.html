@@ -223,6 +223,29 @@ details.fields summary{min-height:44px;display:flex;align-items:center;font-weig
 #vv{width:100%;max-height:46vh;border-radius:12px;background:#000;display:block}
 .cov{width:120px;aspect-ratio:3/4;object-fit:cover;border-radius:12px;display:block}
 .covrow{display:flex;gap:12px;align-items:center;margin-top:12px;flex-wrap:wrap}
+/* 收藏 */
+.pagehead.wrap{flex-wrap:wrap}
+.chip .cnt{margin-left:6px;font-size:12px;opacity:.6}
+.fgrid{columns:2 190px;column-gap:14px}
+.fc{display:block;width:100%;break-inside:avoid;margin:0 0 16px;border:0;background:none;padding:0;text-align:start;position:relative;color:inherit}
+.fc .fimg{display:block;position:relative;border-radius:16px;overflow:hidden;background:var(--paper)}
+.fc .fimg img{display:block;width:100%;height:100%;object-fit:cover}
+.fty{position:absolute;top:8px;left:8px;background:rgb(255 255 255/.92);color:#1d1b20;font-size:12px;font-weight:600;padding:2px 9px 2px 7px;border-radius:99px;display:inline-flex;align-items:center;gap:5px;line-height:1.5}.fty::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
+.fc small{display:block;color:var(--mute);margin-top:6px;font-size:13px}.fc small b{color:var(--ink);font-weight:600}
+.fc .fn{display:block;font-family:var(--serif);color:var(--note);font-size:15px;line-height:1.5;margin-top:3px;overflow-wrap:anywhere;font-weight:500}
+.fc.chat{background:var(--paper);border-radius:16px;padding:40px 14px 12px}
+.fc.chat .fq{display:grid;gap:6px}
+.fc.chat .fq span{background:var(--herB);color:var(--bubInk);border-radius:4px 12px 12px 12px;padding:6px 10px;font-size:15px;line-height:1.5;justify-self:start;max-width:92%;white-space:pre-wrap;overflow-wrap:anywhere}
+.fc.chat .fq span.me{background:var(--meB);border-radius:12px 4px 12px 12px;justify-self:end}
+.fc .vdur{top:auto;bottom:8px;right:8px}.fph{position:absolute;inset:0;display:grid;place-items:center;font-size:34px;color:var(--mute);opacity:.5}
+.fstrip{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory;align-items:flex-start}.fstrip .fc{flex:0 0 150px;margin:0;scroll-snap-align:start}.fstrip .fc .fimg{aspect-ratio:3/4!important}
+.fbig img{width:100%;max-height:58vh;object-fit:contain;border-radius:14px;background:var(--paper);display:block}
+.fquote{display:grid;gap:10px;background:var(--paper);border-radius:14px;padding:12px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}.pth{aspect-ratio:1;border-radius:12px;background:var(--paper);overflow:hidden;display:grid;place-items:center;font-size:13px;color:var(--mute)}.pth img{width:100%;height:100%;object-fit:cover}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--rose);animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+textarea.noteta{font-family:var(--serif);color:var(--note);font-size:17px}
+.meta .star{color:var(--amber);font-style:normal}
+.row.flash .bub{animation:fl 2.4s ease-out}@keyframes fl{0%,45%{box-shadow:0 0 0 4px var(--amber)}100%{box-shadow:0 0 0 0 transparent}}
 /* 预计/实际 */
 .qb{display:flex;gap:6px;margin-top:8px}.q{flex:1;min-height:40px;border-radius:10px;border:1.5px solid var(--c);background:var(--bg);color:var(--c);font-weight:700;font-size:14px;padding:0 6px;white-space:nowrap}.q.hot{background:var(--c);color:#fff}
 .stt.exp{opacity:.8;outline:1px dashed currentColor;outline-offset:-1px}
@@ -281,14 +304,14 @@ details.fields summary{min-height:44px;display:flex;align-items:center;font-weig
 <body>
 <header class="top"><span class="brand">聊天手帐</span><button class="pick" data-act="persons" id="pickBtn" aria-label="切换人物"></button><button class="icon sync" id="setBtn" data-act="settings" aria-label="设置与备份"><i></i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 <main id="view"></main>
-<div id="selbar" class="fbar" hidden><button class="pri" data-act="selnote">给选中的文字加标注</button></div>
+<div id="selbar" class="fbar" hidden><button class="pri" data-act="selnote">给选中的文字加标注</button><button data-act="selstar">★ 收藏这段</button></div>
 <div id="mbar" class="fbar" hidden></div>
 <nav class="tabs" aria-label="主导航">
 <button data-act="tab" data-v="home"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>首页</button>
 <button data-act="tab" data-v="chats"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>聊天</button>
 <button data-act="tab" data-v="events"><svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="7" height="7" rx="1.5"/><rect x="13.5" y="4" width="7" height="7" rx="1.5"/><rect x="3.5" y="14" width="7" height="7" rx="1.5"/><rect x="13.5" y="14" width="7" height="7" rx="1.5"/></svg>大类</button>
 <button data-act="tab" data-v="time"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>时间</button>
-<button data-act="tab" data-v="videos"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>视频</button>
+<button data-act="tab" data-v="fav"><svg viewBox="0 0 24 24"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>收藏</button>
 </nav>
 <div id="sheetBg" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div>
 <div id="dlg" hidden></div>
@@ -362,9 +385,9 @@ const DEF=()=>({v:2,q:0,
  people:[{id:'p1',name:'TA',color:'#c2345a',bubble:'#ffd8e1',wxNames:[],tzHist:[{from:'1970-01-01',tz:devTz()}],routine:RT('08:00','00:00','09:30','01:00',['09:00','18:00'])}],
  settings:{ink:'',hl:['#ffe066','#ffb3c1','#a5d8ff','#b2f2bb','#d0bfff','#ffc078'],lastBackup:0,cur:'p1'},
  cats:[{id:'daily',name:'日常',color:'#868e96'},{id:'dream',name:'梦',color:'#7048e8'},{id:'plan',name:'安排',color:'#1971c2'},{id:'sweet',name:'甜甜的',color:'#d6336c'}],
- vtypes:[{id:'climb',name:'攀岩',color:'#e8590c'},{id:'travel',name:'旅行',color:'#1971c2'},{id:'life',name:'日常',color:'#868e96'},{id:'food',name:'美食',color:'#d6336c'}],
- msgs:[],notes:[],events:[],sleep:[],plans:[],videos:[],offdays:[]});
-const ARR=['cats','vtypes','msgs','notes','events','sleep','plans','videos','offdays'];
+ ftypes:[{id:'chat',name:'聊天',color:'#c2345a'},{id:'meal',name:'三餐',color:'#f08c00'},{id:'climb',name:'攀岩',color:'#e8590c'},{id:'travel',name:'旅行',color:'#1971c2'},{id:'life',name:'日常',color:'#868e96'}],
+ msgs:[],notes:[],events:[],sleep:[],plans:[],favs:[],offdays:[]});
+const ARR=['cats','ftypes','msgs','notes','events','sleep','plans','favs','offdays'];
 function fixPerson(p,base){p={...base,...p};if(!Array.isArray(p.wxNames))p.wxNames=[];
  if(!Array.isArray(p.tzHist)||!p.tzHist.length||!p.tzHist.every(h=>okD(h.from)&&okTZ(h.tz)))p.tzHist=base.tzHist;
  p.tzHist=[...p.tzHist].sort((a,b)=>a.from.localeCompare(b.from));p.tzHist[0]={...p.tzHist[0],from:'1970-01-01'};
@@ -378,7 +401,15 @@ function fixEvents(o){const TC={'吵架':'#e03131','讨论':'#1971c2','约定':'
   if(!e.when){const f=o.msgs.filter(m=>m.ev?.includes(e.id)&&m.t).sort((a,b)=>a.at-b.at)[0],dd=okD(e.date)?e.date:today();e.when=f?f.at:toUtc(dd,'00:00',tzOn(o.me,dd));const q=parts(e.when,tzAt(o.me,e.when));e.date=q.d;e.t=f?q.t:''}
   if(e.status===undefined)e.status=''}
  return o}
-function migrate(v){return fixEvents(migrate0(v))}
+function migrate(v){return fixFavs(fixEvents(migrate0(v)))}
+/* 旧版的「视频」并进「收藏」：视频类型并进收藏类型（同名不重复），每个视频变成一条 kind:'video' 的收藏 */
+function fixFavs(o){const vt=Array.isArray(o.vtypes)?o.vtypes:[];
+ if(Array.isArray(o.videos)&&o.videos.length){for(const t of vt)if(t&&!o.ftypes.some(x=>x.id===t.id||x.name===t.name))o.ftypes.push({id:t.id,name:t.name,color:t.color});
+  const tid=id=>{const t=vt.find(x=>x.id===id);if(!t)return o.ftypes.some(x=>x.id===id)?id:'';const f=o.ftypes.find(x=>x.id===t.id)||o.ftypes.find(x=>x.name===t.name);return f?f.id:''};
+  for(const v of o.videos)if(v&&typeof v==='object'&&!o.favs.some(f=>f.id===v.id))o.favs.push({id:v.id||uid(),pid:v.pid||'p1',kind:'video',type:tid(v.type),d:okD(v.d)?v.d:today(),pic:v.cover||'',dur:+v.dur||0,place:v.place||'',tag:v.tag||'',note:v.note||'',where:v.where||'相册',at:0})}
+ delete o.videos;delete o.vtypes;o.favs=o.favs.filter(f=>f&&typeof f==='object');
+ for(const f of o.favs){if(!['photo','video','chat'].includes(f.kind))f.kind='photo';if(!okD(f.d))f.d=today();if(f.kind==='chat'&&!Array.isArray(f.spans))f.spans=[]}
+ return o}
 function migrate0(v){const d=DEF();if(!v||typeof v!=='object')return d;
  if((v.v||1)>=2){const o={...d,...v};for(const k of ARR)if(!Array.isArray(o[k]))o[k]=d[k];o.settings={...d.settings,...(v.settings||{})};
   o.me=fixPerson({...v.me,id:'me'},d.me);o.people=(Array.isArray(v.people)&&v.people.length?v.people:d.people).map((p,i)=>fixPerson(p,{...d.people[0],id:p.id||'p'+i,color:PCOL[i%PCOL.length]}));
@@ -433,12 +464,13 @@ const MEDIA={
 const isRef=s=>/^idb:m[0-9a-z]+$/.test(s||'');
 const hasPic=s=>isRef(s)||isImg(s);
 const imgTag=(src,alt,cls='')=>isRef(src)?`<img src="${BLANK}" data-mid="${esc(src.slice(4))}" alt="${esc(alt)}"${cls?` class="${cls}"`:''}>`:isImg(src)?`<img src="${src}" alt="${esc(alt)}"${cls?` class="${cls}"`:''}>`:'';
-function hydrate(root=document){for(const im of $$('img[data-mid]',root)){if(im.dataset.ok)continue;im.dataset.ok='1';const id=im.dataset.mid,u=MURL.get(id);if(u)im.src=u;else MEDIA.url(id).then(x=>{if(x)im.src=x}).catch(()=>{})}}
+function hydrate(root=document){for(const im of $$('.fimg[data-auto] img',root))if(!im.onload)im.onload=()=>{if(im.naturalWidth>1&&im.parentNode)im.parentNode.style.aspectRatio=im.naturalWidth+'/'+im.naturalHeight};
+ for(const im of $$('img[data-mid]',root)){if(im.dataset.ok)continue;im.dataset.ok='1';const id=im.dataset.mid,u=MURL.get(id);if(u)im.src=u;else MEDIA.url(id).then(x=>{if(x)im.src=x}).catch(()=>{})}}
 /* 图片存进 media 表；本机数据库用不了时退回直接写在数据里 */
 async function keepPic(dataUrl){if(!isImg(dataUrl)||store!=='idb')return dataUrl;try{const b=await(await fetch(dataUrl)).blob();return 'idb:'+await MEDIA.put(b)}catch(e){return dataUrl}}
 /* 旧数据（包括从 Claude 版搬来的）里直接写着图片的，挪进 media 表 */
 async function extractInline(){if(store!=='idb')return;let n=0;
- for(const v of S.videos){if(isImg(v.cover)){const r=await keepPic(v.cover);if(r!==v.cover){v.cover=r;n++}}}
+ for(const f of S.favs){if(isImg(f.pic)){const r=await keepPic(f.pic);if(r!==f.pic){f.pic=r;n++}}}
  if(n){await flush();if($('#sheetBg').hidden)render()}}
 
 /* 人物与时区查找 */
@@ -533,7 +565,7 @@ function midnights(x,start){const d0=parts(start,tzAt(x,start)).d,out=[];for(let
 
 /* ---------- 界面状态 ---------- */
 let tab='home';
-const ui={catOpen:'',evSort:'new',q:'',cat:'all',date:'',limit:300,selMode:false,sel:new Set(),pick:'',evOpen:'',timeSeg:'ov',calM:today().slice(0,7),calD:today(),sleepN:14,viewTz:'me',ovRef:'me',ovDay:'',planWho:'all',vtype:'all'};
+const ui={catOpen:'',evSort:'new',q:'',cat:'all',date:'',limit:300,selMode:false,sel:new Set(),pick:'',evOpen:'',timeSeg:'ov',calM:today().slice(0,7),calD:today(),sleepN:14,viewTz:'me',ovRef:'me',ovDay:'',planWho:'all',ftype:'all'};
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2200)}
 function ask(msg,ok='确定',danger){return new Promise(res=>{const d=$('#dlg');d.innerHTML=`<div class="dbox"><p>${esc(msg)}</p><div class="actions"><button class="btn ghost" id="dno">取消</button><button class="btn${danger?' danger':''}" id="dok">${esc(ok)}</button></div></div>`;d.hidden=false;$('#dno').onclick=()=>{d.hidden=true;res(false)};$('#dok').onclick=()=>{d.hidden=true;res(true)}})}
 let sheetActs=null,sheetClose=null;
@@ -550,7 +582,7 @@ function render(){resetCaches();updDot();const p=cur(),r=document.documentElemen
  if(S.settings.ink)r.setProperty('--note',col(S.settings.ink));else r.removeProperty('--note');
  $('#pickBtn').innerHTML=`${avatar(p,'sm')}<span>${esc(p.name)}</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>`;
  $$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));
- $('#view').innerHTML=({home:vHome,chats:vChats,events:vEvents,time:vTime,videos:vVideos}[tab]||vHome)();
+ $('#view').innerHTML=({home:vHome,chats:vChats,events:vEvents,time:vTime,fav:vFav}[tab]||vHome)();
  if(tab==='chats')fillThread();
  if(tab==='time'){if(ui.timeSeg==='ov')drawTimeline();if(ui.timeSeg==='sleep')drawSleep()}
  bars();hydrate($('#view'))}
@@ -559,11 +591,11 @@ function go(t,keepSel){tab=t;if(!keepSel){ui.selMode=false;ui.sel.clear();ui.pic
  render();requestAnimationFrame(()=>window.scrollTo(0,t==='chats'&&!ui.date?document.body.scrollHeight:0))}
 function bars(){const mb=$('#mbar');const on=ui.selMode&&(tab==='chats'||(tab==='events'&&ui.evOpen));mb.hidden=!on;if(!on)return;
  mb.innerHTML=`<span>已选 ${ui.sel.size} 条</span>`+(ui.pick?`<button class="pri" data-act="mpick">加入事件</button><button data-act="selmode">取消</button>`:
- `<button data-act="mnote">标注</button><button data-act="mev">放进事件</button><button data-act="mswap">换说话人</button><button data-act="mdel">删除</button>`)}
+ `<button data-act="mnote">标注</button><button data-act="mstar">收藏</button><button data-act="mev">放进事件</button><button data-act="mswap">换说话人</button><button data-act="mdel">删除</button>`)}
 
 /* 消息气泡、双时区时间与标注 */
-let spanIdx=new Map();
-function buildIdx(){spanIdx=new Map();for(const n of S.notes)for(const sp of n.spans){if(!spanIdx.has(sp.m))spanIdx.set(sp.m,[]);spanIdx.get(sp.m).push({s:sp.s,e:sp.e,c:n.color,n:n.id})}}
+let spanIdx=new Map(),FAVM=new Set();
+function buildIdx(){spanIdx=new Map();FAVM=new Set();for(const f of S.favs)if(f.kind==='chat')for(const sp of f.spans||[])FAVM.add(sp.m);for(const n of S.notes)for(const sp of n.spans){if(!spanIdx.has(sp.m))spanIdx.set(sp.m,[]);spanIdx.get(sp.m).push({s:sp.s,e:sp.e,c:n.color,n:n.id})}}
 function rich(m){const t=m.text,sp=spanIdx.get(m.id);if(!sp)return esc(t);
  const cuts=new Set([0,t.length]);for(const x of sp){cuts.add(Math.max(0,Math.min(t.length,x.s)));cuts.add(Math.max(0,Math.min(t.length,x.e)))}
  const p=[...cuts].sort((a,b)=>a-b);let h='';
@@ -577,7 +609,7 @@ function msgTimes(m,p){if(!m.t)return{day:m.d,html:''};const vt=viewTzFor(m.at,p
  return{day:pr.d,html:`<i class="t1">${pr.t}</i>${sec}`}}
 function bubble(m,p,tinfo){const who=m.who==='me'?'me':'her',person=who==='me'?S.me:p;
  const evs=ui.evOpen&&tab==='events'?[]:(m.ev||[]).map(id=>S.events.find(e=>e.id===id)).filter(Boolean);
- const meta=tinfo.html+evs.map(e=>`<i class="cd eb" style="--c:${col(catOf(e)?.color||'#adb5bd')}">${esc(short(e.title,16))}</i>`).join('');
+ const meta=(FAVM.has(m.id)?'<i class="star" title="已收藏">★</i>':'')+tinfo.html+evs.map(e=>`<i class="cd eb" style="--c:${col(catOf(e)?.color||'#adb5bd')}">${esc(short(e.title,16))}</i>`).join('');
  return `<div class="row ${who}${ui.sel.has(m.id)?' picked':''}" data-id="${esc(m.id)}">${avatar(person)}<div class="bw"><div class="bub"><div class="txt" data-m="${esc(m.id)}">${rich(m)}</div></div>${meta?`<div class="meta">${meta}</div>`:''}</div></div>`}
 function annoHtml(n,side){const q=n.spans.map(sp=>{const m=byId(sp.m);return m?m.text.slice(sp.s,sp.e):''}).filter(Boolean).join(' / ');
  return `<div class="anno ${side}" data-n="${esc(n.id)}" style="--hl:${col(n.color)}${n.ink?`;--note:${col(n.ink)}`:''}"><div class="aq">「${esc(short(q,46))}」</div><div class="at">${esc(n.text)}</div></div>`}
@@ -594,8 +626,12 @@ function planLi(x,wc){const p=P(x.pid)||S.me,tz=x.tz||tzOn(p,x.d),n=diffDays(now
  if(x.t&&p.id!=='me'){const at=planAt(x),mt=tzAt(S.me,at);if(mt!==tz){const q=parts(at,mt);mine=` · ${esc(S.me.name)}这边 ${relDay(q.d,x.d)}${q.t}`}}
  return `<li class="${x.done?'done':''}"><div class="when"><b>${wc?esc(cnt(n)):''}</b><span>${esc(x.t||'全天')}</span></div><button class="what" data-act="editplan" data-id="${esc(x.id)}"><b>${esc(x.title)}</b><small><i class="pd" style="--c:${pcol(p.id)}"></i>${esc(p.name)} · <i class="kd k-${KC[x.kind]||'day'}">${esc(x.kind)}</i>${wc?esc(fmtMD(x.d))+' ':''}${esc(city(tz))}${mine}${x.note?' · '+esc(short(x.note,30)):''}</small></button><button class="ck${x.done?' on':''}" data-act="pdone" data-id="${esc(x.id)}" aria-label="${x.done?'标为未完成':'标为已完成'}"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></li>`}
 const evCard=(e,showCat)=>{const ms=evMsgs(e.id),p=P(e.pid)||cur(),tt=evTimes(e,p),nn=notesOn(ms);return `<button class="evc" data-act="openev" data-id="${esc(e.id)}"><span class="evd">${esc(fmtMD(tt.d))}${tt.t?`<small>${esc(tt.t)}</small>`:''}</span><b>${esc(e.title)}</b><span class="evm">${showCat?catDot(catOf(e))+' · ':''}${e.status?`<i class="st ${STC[e.status]||'open'}">${esc(e.status)}</i>`:''}${ms.length} 句${nn?` · ${nn} 条标注`:''}${tt.other?' · '+esc(tt.other):''}</span></button>`};
-const vtOf=id=>S.vtypes.find(t=>t.id===id);
-const vidCard=v=>`<button class="vc" data-act="openvid" data-id="${esc(v.id)}">${hasPic(v.cover)?imgTag(v.cover,fmtMD(v.d)+'的视频'):'<span class="ph"></span>'}${vtOf(v.type)?`<span class="vty">${esc(vtOf(v.type).name)}</span>`:''}${v.dur?`<span class="vdur">${fmtDur(v.dur)}</span>`:''}<b>${esc(fmtMD(v.d))}</b><small>${esc([v.place,v.tag].filter(Boolean).join(' · '))||'&nbsp;'}</small></button>`;
+const ftOf=id=>S.ftypes.find(t=>t.id===id);
+/* 收藏的那几句：原消息还在就用原消息，删掉了就用收藏时存下的原文 */
+function favQuote(f){const L=(f.spans||[]).map(sp=>{const m=byId(sp.m);return m?{who:m.who,text:m.text.slice(sp.s,sp.e),at:m.at,t:m.t,d:m.d,m:m.id}:null}).filter(Boolean);return L.length?L:(f.quote||[])}
+const favCard=(f,strip)=>{const t=ftOf(f.type),ty=t?`<span class="fty" style="--c:${col(t.color)}">${esc(t.name)}</span>`:'',note=f.note?`<span class="fn">${esc(short(f.note,strip?36:140))}</span>`:'';
+ if(f.kind==='chat'){const q=favQuote(f),p=P(f.pid)||cur();return `<button class="fc chat" data-act="openfav" data-id="${esc(f.id)}">${ty}<span class="fq">${q.slice(0,strip?2:5).map(x=>`<span class="${x.who==='me'?'me':''}">${esc(short(x.text,strip?50:180))}</span>`).join('')}</span><small><b>${esc(fmtMD(f.d))}</b>${q.length?' · '+esc((q[0].who==='me'?S.me:p).name)+(q.length>1?' 等':'')+'说':''}</small>${note}</button>`}
+ return `<button class="fc pic" data-act="openfav" data-id="${esc(f.id)}"><span class="fimg"${f.w&&f.h?` style="aspect-ratio:${+f.w}/${+f.h}"`:hasPic(f.pic)?' data-auto style="aspect-ratio:4/3"':' style="aspect-ratio:16/9"'}>${hasPic(f.pic)?imgTag(f.pic,fmtMD(f.d)):'<span class="fph">▶</span>'}${ty}${f.kind==='video'?`<span class="vdur">▶${f.dur?' '+fmtDur(f.dur):''}</span>`:''}</span><small><b>${esc(fmtMD(f.d))}</b>${f.place||f.tag?' · '+esc([f.place,f.tag].filter(Boolean).join(' · ')):''}</small>${note}</button>`};
 const stLabel=x=>STN[x.s]+(x.a?'':'（预计）');
 function nextQ(p){const now=Date.now(),d=parts(now,tzAt(p,now)).d;let la=null;for(let i=-2;i<=0;i++)for(const e of nightEv(p,addDays(d,i)))if(e.act!==null&&e.act<=now&&(!la||e.act>=la.act))la=e;
  if(la&&now-la.act<20*36e5)return la.k==='sleep'?'wake':'sleep';return stAt(p,now).s==='sleep'?'wake':'sleep'}
@@ -612,7 +648,7 @@ function freeLine(p){const r=nextBothFree(p),mt=tzAt(S.me,Date.now());if(!r)retu
 function vHome(){const s=S.settings,p=cur(),me=S.me,t=today();
  const up=sortPlans(S.plans.filter(x=>!x.done&&(x.pid===p.id||x.pid==='me')&&diffDays(nowIn(P(x.pid)||me).d,x.d)>=0&&diffDays(nowIn(P(x.pid)||me).d,x.d)<=14)).slice(0,6);
  const open=sortEv(S.events.filter(e=>e.pid===p.id)).slice(0,4);
- const vids=S.videos.filter(v=>v.pid===p.id).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,8);
+ const favs=S.favs.filter(f=>f.pid===p.id).sort((a,b)=>b.d.localeCompare(a.d)||(b.at||0)-(a.at||0)).slice(0,10);
  const bk=bkDays(),has=hasData();
  const slRow=x=>{const night=addDays(nowIn(x).d,-1),rec=SLI.get(x.id+'|'+night),ev=nightEv(x,night),es='建议 '+lclT(x,ev[0].exp),ew='预计 '+lclT(x,ev[1].exp),len=sleepLen(rec);
   const cell=(lab,v,ex,dv)=>`<span><small>${lab} · ${esc(ex)}</small><b class="${okT(v)?'':'lt'}">${okT(v)?esc(v):'待记'}</b><small>${okT(v)?devTxt(dv):''}</small></span>`;
@@ -624,7 +660,7 @@ function vHome(){const s=S.settings,p=cur(),me=S.me,t=today();
  <div class="card"><div class="ch"><b>接下来的安排</b><button class="lnk" data-act="addplan">记一个</button></div>${up.length?`<ol class="sched">${up.map(x=>planLi(x,true)).join('')}</ol>`:`<p class="sub">未来两周还没有${esc(me.name)}和${esc(p.name)}的安排。</p>`}</div>
  <div class="card"><div class="ch"><b>昨晚的实际作息</b><button class="lnk" data-act="go" data-v="time" data-seg="sleep">作息记录</button></div>${slRow(p)}${slRow(me)}</div>
  <div class="card"><div class="ch"><b>最近的事件</b><button class="lnk" data-act="go" data-v="events">全部大类</button></div>${open.length?open.map(e=>evCard(e,true)).join(''):'<p class="sub">还没有事件。导入聊天时可以直接新建。</p>'}</div>
- <div class="card"><div class="ch"><b>最近的视频</b><button class="lnk" data-act="go" data-v="videos">全部</button></div>${vids.length?`<div class="vstrip">${vids.map(vidCard).join('')}</div>`:'<p class="sub">还没有视频。</p>'}</div>
+ <div class="card"><div class="ch"><b>最近的收藏</b><button class="lnk" data-act="go" data-v="fav">全部</button></div>${favs.length?`<div class="fstrip">${favs.map(f=>favCard(f,true)).join('')}</div>`:'<p class="sub">还没有收藏。可以收藏照片、视频，或者聊天里重要的话。</p>'}</div>
  <div class="card"><div class="ch"><b>数据与备份</b><button class="lnk" data-act="backup">备份与恢复</button></div><p class="sub">${S.people.length} 个人物 · ${S.msgs.length} 条消息 · ${S.notes.length} 条标注 · ${S.events.length} 个事件<br>上次备份：${bk===null?'从未':bk===0?'今天':bk+' 天前'}${PEND.n?` · 有 ${PEND.n} 张图片还没备份`:''}</p>
  ${saveErr?`<p class="warn sm">刚才有改动没保存上（${esc(saveErr)}）。请马上备份一次。</p>`:''}
  ${has&&(bk===null||bk>=BKDUE)?`<p class="warn sm">数据只存在这台 iPad 上。删掉 App 或者 iPad 出问题，数据就没了。建议现在备份一次，存进「文件」App。</p><button class="btn" data-act="backup">去备份</button>`:''}</div></section>`}
@@ -801,11 +837,12 @@ function drawSleep(){const box=$('#sleepFig');if(!box)return;const svg=box.first
  sleepRO?.disconnect();sleepRO=new ResizeObserver(draw);sleepRO.observe(box);draw()}
 
 /* 视频 */
-function vVideos(){const p=cur(),L=S.videos.filter(v=>v.pid===p.id&&(ui.vtype==='all'||v.type===ui.vtype)).sort((a,b)=>b.d.localeCompare(a.d));let h='',lm='';
- for(const v of L){const m=v.d.slice(0,7);if(m!==lm){if(lm)h+='</div>';h+=`<p class="mon">${+m.slice(0,4)}年${+m.slice(5)}月</p><div class="vgrid">`;lm=m}h+=vidCard(v)}if(lm)h+='</div>';
- return `<div class="pagehead"><h1>${esc(p.name)}的视频</h1><label class="btn">添加<input type="file" id="vfile" accept="video/*,image/*" hidden></label></div>
- <div class="pad" style="padding-top:4px"><div class="chips scroll">${[['all','全部'],...S.vtypes.map(t=>[t.id,t.name,t.color])].map(([id,n,c])=>`<button class="chip${ui.vtype===id?' on':''}" data-act="vtf" data-id="${esc(id)}"${c?` style="--c:${col(c)}"`:''}>${esc(n)}</button>`).join('')}</div>
- <p class="sub">从相册选视频，这里只截一张封面、记下日期、类型和你的备注，视频本身留在相册或微信里。类型可以在设置里增减。</p>${h||empty('还没有视频','点「添加」，从相册里选一段。','','')}</div>`}
+function vFav(){const p=cur(),all=S.favs.filter(f=>f.pid===p.id),L=all.filter(f=>ui.ftype==='all'||f.type===ui.ftype).sort((a,b)=>b.d.localeCompare(a.d)||(b.at||0)-(a.at||0));let h='',lm='';
+ for(const f of L){const m=f.d.slice(0,7);if(m!==lm){if(lm)h+='</div>';h+=`<p class="mon">${+m.slice(0,4)}年${+m.slice(5)}月</p><div class="fgrid">`;lm=m}h+=favCard(f)}if(lm)h+='</div>';
+ const n=id=>all.filter(f=>f.type===id).length;
+ return `<div class="pagehead wrap"><h1>和${esc(p.name)}的收藏</h1><div class="btnrow" style="margin:0"><label class="btn">＋ 照片<input type="file" id="ffile" accept="image/*" multiple hidden></label><label class="btn ghost">＋ 视频<input type="file" id="vfile" accept="video/*" hidden></label></div></div>
+ <div class="pad" style="padding-top:4px"><div class="chips scroll">${[['all','全部','',all.length],...S.ftypes.map(t=>[t.id,t.name,t.color,n(t.id)])].map(([id,nm,c,k])=>`<button class="chip${ui.ftype===id?' on':''}" data-act="ftf" data-id="${esc(id)}"${c?` style="--c:${col(c)}"`:''}>${esc(nm)}${k?`<span class="cnt">${k}</span>`:''}</button>`).join('')}</div>
+ <p class="sub">照片只存一张清楚的预览，原图和视频留在相册里。在聊天里选中文字，或者点一条消息，就能把那句话收藏到这里。每条收藏都可以写上你的看法。</p>${h||empty(ui.ftype==='all'?'这里还没有收藏':'这个类型还没有收藏','可以添加照片（比如三餐）、视频，或者在聊天里收藏重要的话。','','')}</div>`}
 
 /* ---------- 粘贴识别 ---------- */
 function stamp(str){str=String(str).trim().replace(/\s+/g,' ');if(!str)return null;
@@ -919,11 +956,12 @@ function msgMenu(id){const m=byId(id);if(!m)return;const p=P(m.pid)||cur(),inEv=
  const evs=sortEv(S.events.filter(e=>e.pid===m.pid)),top=evs.filter(e=>m.ev?.includes(e.id)).concat(evs.filter(e=>!m.ev?.includes(e.id)).slice(0,10));
  let tline=`${esc(fmtD(m.d))}`;if(m.t){tline=[S.me,p].map(x=>{const q=parts(m.at,tzAt(x,m.at));return `${esc(x.name)} ${esc(fmtMD(q.d))} ${q.t}（${esc(placeAt(x,m.at))}）`}).join(' · ')}
  sheet(`<div class="mprev ${m.who==='me'?'me':''}"><div class="bub">${esc(short(m.text,300))}</div><small>${esc(speaker.name)}说 · ${tline}</small></div>
- <div class="mgrid"><button data-act="hlall">整条标注</button><button data-act="toplan">记成安排</button><button data-act="edit">编辑</button><button data-act="swap">改成${esc(other.name)}说的</button>${inEv?'<button data-act="unev">移出这个事件</button>':''}<button data-act="day">看当天全部聊天</button></div>
+ <div class="mgrid"><button data-act="hlall">整条标注</button><button data-act="star">${FAVM.has(id)?'★ 取消收藏':'☆ 收藏这条'}</button><button data-act="toplan">记成安排</button><button data-act="edit">编辑</button><button data-act="swap">改成${esc(other.name)}说的</button>${inEv?'<button data-act="unev">移出这个事件</button>':''}<button data-act="day">看当天全部聊天</button></div>
  <h3>放进事件（大类跟着事件走）</h3><div class="chips wrap">${top.map(e=>`<button class="chip${m.ev?.includes(e.id)?' on':''}" data-act="tev" data-id="${esc(e.id)}" style="--c:${col(catOf(e)?.color||'#adb5bd')}">${esc(short(e.title,16))}</button>`).join('')}<button class="chip add" data-act="newev">+ 新建事件</button></div>
  ${evs.length>top.length?`<select id="mmore" style="margin-top:8px" aria-label="更多事件"><option value="">更多事件…</option>${evs.filter(e=>!top.includes(e)).map(e=>`<option value="${esc(e.id)}">${esc((catOf(e)?.name||'未分类')+' · '+short(e.title,26))}</option>`).join('')}</select>`:''}
  <div class="actions"><button class="btn danger ghost" data-act="del">删除这条</button><button class="btn" data-act="close">完成</button></div>`,{
  hlall:()=>noteSheet({spans:[{m:id,s:0,e:m.text.length}]}),
+ star:()=>{if(FAVM.has(id)){unstar(id);closeSheet();toast('已取消收藏')}else{closeSheet();starSpans([{m:id,s:0,e:m.text.length}])}},
  toplan:()=>planSheet(null,{title:short(m.text.replace(/\s+/g,' '),40),d:m.t?parts(m.at,tzAt(speaker,m.at)).d:m.d,from:id,pid:speaker.id}),
  edit:()=>editMsg(id),
  swap:()=>{m.who=m.who==='me'?'them':'me';save();closeSheet();render()},
@@ -933,7 +971,7 @@ function msgMenu(id){const m=byId(id);if(!m)return;const p=P(m.pid)||cur(),inEv=
  newev:()=>evSheet(null,[id]),
  del:async()=>{if(await ask('删除这条消息？它上面的标注也会一起删除。','删除',1)){delMsgs([id]);closeSheet();render()}}});
  const mm=$('#mmore');if(mm)mm.onchange=()=>{if(!mm.value)return;m.ev=m.ev||[];if(!m.ev.includes(mm.value))m.ev.push(mm.value);save();render();msgMenu(id);toast('已放进事件')}}
-function delMsgs(ids){const set=new Set(ids);S.msgs=S.msgs.filter(m=>!set.has(m.id));S.notes.forEach(n=>n.spans=n.spans.filter(sp=>!set.has(sp.m)));S.notes=S.notes.filter(n=>n.spans.length);save()}
+function delMsgs(ids){const set=new Set(ids);S.msgs=S.msgs.filter(m=>!set.has(m.id));S.favs.forEach(f=>{if(f.spans)f.spans=f.spans.filter(sp=>!set.has(sp.m))});S.notes.forEach(n=>n.spans=n.spans.filter(sp=>!set.has(sp.m)));S.notes=S.notes.filter(n=>n.spans.length);save()}
 function editMsg(id){const m=byId(id);if(!m)return;const p=P(m.pid)||cur();let who=m.who;const hasN=S.notes.some(n=>n.spans.some(sp=>sp.m===id));
  sheet(`<h2>编辑消息</h2><div class="field"><span>谁说的</span><div class="seg wide" id="ew">${['them','me'].map(w=>`<button class="${w===who?'on':''}" data-act="ew" data-v="${w}">${esc(w==='me'?S.me.name:p.name)}</button>`).join('')}</div></div>
  <div class="grid2"><label>日期<input type="date" id="edd" value="${esc(m.d)}"></label><label>时间<input type="time" id="edt" value="${esc(m.t||'')}"></label></div>
@@ -1091,39 +1129,95 @@ function personEdit(x){const isNew=!x,isMe=x?.id==='me';
   const o={...base,name,color:colr,bubble:$('#pbub').value,wxNames:$('#pwx').value.split(/[,，、\s]+/).map(s=>s.trim()).filter(Boolean),tzHist:h,routine:rt,sleepPlan:{len:+$('#spl').value||540,thr:+$('#spt').value||30,step:+$('#sps').value||30}};
   if(isMe)S.me=o;else if(isNew){S.people.push(o);S.settings.cur=o.id}else S.people[S.people.findIndex(p=>p.id===o.id)]=o;
   HC.clear();save();closeSheet();render();toast(isNew?'已添加':'已保存')},
- pdelp:async()=>{if(!(await ask(`删除「${x.name}」？和 TA 有关的聊天、标注、事件、安排、作息和视频都会一起删除，无法撤销。`,'删除',1)))return;
-  const ids=S.msgs.filter(m=>m.pid===x.id).map(m=>m.id);delMsgs(ids);S.events=S.events.filter(e=>e.pid!==x.id);S.plans=S.plans.filter(e=>e.pid!==x.id);S.sleep=S.sleep.filter(e=>e.pid!==x.id);S.videos.forEach(v=>{if(v.pid===x.id&&isRef(v.cover))MEDIA.del(v.cover.slice(4)).catch(()=>{})});S.videos=S.videos.filter(e=>e.pid!==x.id);
+ pdelp:async()=>{if(!(await ask(`删除「${x.name}」？和 TA 有关的聊天、标注、事件、安排、作息和收藏都会一起删除，无法撤销。`,'删除',1)))return;
+  const ids=S.msgs.filter(m=>m.pid===x.id).map(m=>m.id);delMsgs(ids);S.events=S.events.filter(e=>e.pid!==x.id);S.plans=S.plans.filter(e=>e.pid!==x.id);S.sleep=S.sleep.filter(e=>e.pid!==x.id);S.favs.forEach(f=>{if(f.pid===x.id&&isRef(f.pic))MEDIA.del(f.pic.slice(4)).catch(()=>{})});S.favs=S.favs.filter(e=>e.pid!==x.id);
   S.people=S.people.filter(p=>p.id!==x.id);if(S.settings.cur===x.id)S.settings.cur=S.people[0].id;save();closeSheet();go('home')}})}
 
-function grab(media,w0,h0){const W=Math.min(540,w0),H=Math.round(h0*W/w0),c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(media,0,0,W,H);return c.toDataURL('image/jpeg',.72)}
+/* 图片压缩：长边最多 1080 像素的 JPEG，iPad 上看足够清楚，一张大约 100–250KB */
+const PICMAX=1080;
+function grab(media,w0,h0){const k=Math.min(1,PICMAX/Math.max(w0,h0)),W=Math.round(w0*k),H=Math.round(h0*k),c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(media,0,0,W,H);grab.w=W;grab.h=H;return c.toDataURL('image/jpeg',.82)}
+function loadImg(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{ok(i);setTimeout(()=>URL.revokeObjectURL(u),1000)};i.onerror=()=>{URL.revokeObjectURL(u);no(new Error('读不了这张图'))};i.src=u})}
+function shrink(img){const w0=img.naturalWidth,h0=img.naturalHeight,k=Math.min(1,PICMAX/Math.max(w0,h0)),W=Math.round(w0*k),H=Math.round(h0*k),c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(img,0,0,W,H);
+ return new Promise((ok,no)=>c.toBlob(b=>b?ok({blob:b,w:W,h:H}):no(new Error('压缩失败')),'image/jpeg',.82))}
+/* 从照片里读拍摄日期（EXIF），读不到就用文件日期 */
+async function exifDate(file){try{const b=new DataView(await file.slice(0,262144).arrayBuffer());if(b.getUint16(0)!==0xFFD8)return'';let o=2;
+ while(o+4<b.byteLength){const mk=b.getUint16(o),len=b.getUint16(o+2);
+  if(mk===0xFFE1&&b.getUint32(o+4)===0x45786966){const t=o+10,le=b.getUint16(t)===0x4949,u16=x=>b.getUint16(x,le),u32=x=>b.getUint32(x,le);
+   const ifd=(off,want)=>{const n=u16(t+off);for(let i=0;i<n;i++){const e=t+off+2+i*12;if(u16(e)===want)return u32(e+8)}return null};
+   const ex=ifd(u32(t+4),0x8769);let v=ex!==null?ifd(ex,0x9003):null;if(v===null)v=ifd(u32(t+4),0x0132);if(v===null)return'';
+   let s='';for(let i=0;i<10;i++)s+=String.fromCharCode(b.getUint8(t+v+i));const m=s.match(/^(\d{4}):(\d{2}):(\d{2})/);return m&&okD(`${m[1]}-${m[2]}-${m[3]}`)?`${m[1]}-${m[2]}-${m[3]}`:''}
+  if((mk&0xFF00)!==0xFF00)break;o+=2+len}}catch(e){}return''}
+async function blobPic(blob,w,h){if(store==='idb'){try{return 'idb:'+await MEDIA.put(blob,{w,h})}catch(e){}}return 'data:image/jpeg;base64,'+await b64(blob)}
+const ftChips=(id,sel)=>`<div class="chips wrap" id="${id}">${S.ftypes.map(t=>`<button class="chip${t.id===sel?' on':''}" data-act="${id}" data-id="${esc(t.id)}" style="--c:${col(t.color)}">${esc(t.name)}</button>`).join('')}</div>`;
+const pickChip=(id,el)=>$$(`#${id} .chip`).forEach(b=>b.classList.toggle('on',b===el));
+const defType=(not)=>(ui.ftype!=='all'&&ui.ftype!==not&&S.ftypes.some(t=>t.id===ui.ftype)?ui.ftype:'')||(S.ftypes.find(t=>t.id!=='chat'&&t.id!==not&&t.name!=='聊天')||S.ftypes[0])?.id||'';
+/* 添加照片：可以一次选好几张，逐张压缩，类型、地点、看法一起填 */
+function photoSheet(files){const p=cur();files=[...files].filter(f=>/^image\//.test(f.type||'')||/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name||''));if(!files.length)return toast('没认出图片');
+ let type=(ui.ftype!=='all'&&ui.ftype!=='chat'&&S.ftypes.some(t=>t.id===ui.ftype)?ui.ftype:'')||(S.ftypes.find(t=>t.name==='三餐')||{}).id||defType('chat'),gone=false;const n=files.length,items=files.map(f=>({f,d:'',blob:null}));
+ sheet(`<h2>添加 ${n} 张照片</h2><div class="pgrid">${items.map((_,i)=>`<div class="pth" id="pth${i}"><span class="spin"></span></div>`).join('')}</div><p class="sub" id="pinfo">正在压缩…</p>
+ <div class="field"><span>类型</span>${ftChips('ptp',type)}</div>
+ <div class="grid2">${n===1?'<label>日期<input type="date" id="pd1"></label>':''}<label>地点（可不填）<input id="pplace" placeholder="比如：家里、公司楼下"></label></div>${n>1?'<p class="sub">日期按每张照片的拍摄日期。</p>':''}
+ <label>我的看法（可不填）<textarea id="pnote" rows="3" class="noteta" placeholder="当时的心情、想说的话"></textarea></label>
+ <div class="actions"><button class="btn ghost" data-act="close">取消</button><button class="btn" id="psave" data-act="psave" disabled>保存</button></div>`,{
+ ptp:el=>{type=el.dataset.id;pickChip('ptp',el)},
+ psave:async el=>{el.disabled=true;el.textContent='正在保存…';const place=$('#pplace').value.trim(),note=$('#pnote').value.trim(),d1=n===1?$('#pd1').value:'';let k=0;
+  for(const it of items){if(!it.blob)continue;const pic=await blobPic(it.blob,it.w,it.h);S.favs.push({id:uid(),pid:p.id,kind:'photo',type,d:okD(d1)?d1:it.d,pic,w:it.w,h:it.h,place,tag:'',note,where:'相册',at:Date.now()+k});k++}
+  save();await refreshPend();closeSheet();if(tab!=='fav')go('fav');else render();toast(`已收藏 ${k} 张照片`)}},()=>{gone=true;items.forEach(it=>it.url&&URL.revokeObjectURL(it.url))});
+ (async()=>{let sz=0,bad=0;for(let i=0;i<n;i++){const it=items[i];if(gone)return;try{it.d=(await exifDate(it.f))||ymd(new Date(it.f.lastModified||Date.now()));Object.assign(it,await shrink(await loadImg(it.f)));sz+=it.blob.size;it.url=URL.createObjectURL(it.blob);const b=$('#pth'+i);if(b)b.innerHTML=`<img src="${it.url}" alt="">`}catch(e){bad++;const b=$('#pth'+i);if(b)b.textContent='读不了'}}
+  if(gone)return;if(n===1&&items[0].d)$('#pd1').value=items[0].d;const ok=items.filter(it=>it.blob).length;$('#pinfo').textContent=ok?`压缩好了：${ok} 张，一共 ${MB(sz)}${bad?`；${bad} 张读不了，会跳过`:''}。`:'这些图片都读不了。';$('#psave').disabled=!ok})()}
+/* 视频：只截一张封面，记下日期和时长，视频本身留在相册 */
 function vidSheet(v,file){const isNew=!v,p=cur();
- v=v||{id:uid(),pid:p.id,type:ui.vtype!=='all'?ui.vtype:(S.vtypes[0]?.id||''),d:ymd(new Date(file?.lastModified||Date.now())),dur:0,cover:'',place:'',tag:'',note:'',where:'相册'};
- let cover=v.cover,durS=v.dur,where=v.where,type=v.type,auto=true,url='';
+ v=v||{id:uid(),pid:p.id,kind:'video',type:defType('chat'),d:ymd(new Date(file?.lastModified||Date.now())),dur:0,pic:'',place:'',tag:'',note:'',where:'相册',at:Date.now()};
+ let cover=v.pic,cw=v.w||0,ch=v.h||0,durS=v.dur,where=v.where,type=v.type,auto=true,url='';
  const isVid=!!file&&(/^video\//.test(file.type||'')||!/^image\//.test(file.type||''));if(file)url=URL.createObjectURL(file);
- sheet(`<h2>${isNew?'添加视频':'视频记录'}</h2>
+ sheet(`<h2>${isNew?'添加视频':'视频'}</h2>
  ${url&&isVid?`<video id="vv" src="${url}" controls playsinline muted preload="auto"></video><p class="sub">拖动进度条到想要的画面，再点「用当前画面做封面」。</p>`:''}
  <div class="covrow">${hasPic(cover)?imgTag(cover,'封面','cov').replace('<img','<img id="vcov"'):'<img id="vcov" class="cov" alt="封面" hidden>'}<div class="btnrow">${url&&isVid?'<button class="btn" data-act="grab">用当前画面做封面</button>':''}<label class="btn ghost">${cover?'换':'选'}一张图片做封面<input type="file" id="vimg" accept="image/*" hidden></label></div></div>
- <div class="field"><span>类型</span><div class="chips wrap" id="vtp">${S.vtypes.map(t=>`<button class="chip${t.id===type?' on':''}" data-act="vtp" data-id="${esc(t.id)}" style="--c:${col(t.color)}">${esc(t.name)}</button>`).join('')}</div></div>
+ <div class="field"><span>类型</span>${ftChips('vtp',type)}</div>
  <div class="grid2"><label>日期<input type="date" id="vd" value="${esc(v.d)}"></label><label>时长<input id="vdur" value="${durS?fmtDur(durS):''}" placeholder="自动读取" readonly></label></div>
- <div class="grid2"><label>地点<input id="vplace" value="${esc(v.place)}" placeholder="比如：岩馆、城市"></label><label>细节标签<input id="vtag" value="${esc(v.tag)}" placeholder="比如 V3 黄色线"></label></div>
- <label>备注<textarea id="vnote" rows="3" placeholder="当时说了什么、你的想法">${esc(v.note)}</textarea></label>
+ <div class="grid2"><label>地点<input id="vplace" value="${esc(v.place||'')}" placeholder="比如：岩馆、城市"></label><label>细节标签<input id="vtag" value="${esc(v.tag||'')}" placeholder="比如 V3 黄色线"></label></div>
+ <label>我的看法<textarea id="vnote" rows="3" class="noteta" placeholder="当时说了什么、你的想法">${esc(v.note||'')}</textarea></label>
  <div class="field"><span>视频在哪里</span><div class="seg" id="vw">${['相册','微信','都有'].map(w=>`<button class="${w===where?'on':''}" data-act="vw" data-v="${w}">${w}</button>`).join('')}</div></div>
  ${isNew?'':'<div class="btnrow"><button class="btn ghost" data-act="vday">看当天的聊天</button></div>'}
  <div class="actions">${isNew?'':'<button class="btn danger ghost" data-act="vdel">删除</button>'}<button class="btn ghost" data-act="close">取消</button><button class="btn" data-act="vsave">保存</button></div>`,{
- grab:()=>{const vv=$('#vv');if(!vv||!vv.videoWidth)return toast('视频还没加载好，稍等一下');try{cover=grab(vv,vv.videoWidth,vv.videoHeight);auto=false;show()}catch(e){toast('截取失败，可以改用一张图片')}},
- vtp:el=>{type=el.dataset.id;$$('#vtp .chip').forEach(b=>b.classList.toggle('on',b===el))},
+ grab:()=>{const vv=$('#vv');if(!vv||!vv.videoWidth)return toast('视频还没加载好，稍等一下');try{cover=grab(vv,vv.videoWidth,vv.videoHeight);cw=grab.w;ch=grab.h;auto=false;show()}catch(e){toast('截取失败，可以改用一张图片')}},
+ vtp:el=>{type=el.dataset.id;pickChip('vtp',el)},
  vw:el=>{where=el.dataset.v;$$('#vw button').forEach(b=>b.classList.toggle('on',b===el))},
  vday:()=>{closeSheet();ui.date=$('#vd').value||v.d;ui.cat='all';ui.q='';go('chats')},
- vsave:async()=>{const old=v.cover,c=isImg(cover)?await keepPic(cover):isRef(cover)?cover:'';if(isRef(old)&&old!==c)MEDIA.del(old.slice(4)).catch(()=>{});Object.assign(v,{type,d:$('#vd').value||today(),dur:durS,cover:c,place:$('#vplace').value.trim(),tag:$('#vtag').value.trim(),note:$('#vnote').value.trim(),where});if(isNew)S.videos.push(v);save();closeSheet();render();toast('已保存')},
- vdel:async()=>{if(await ask('删除这条视频记录？相册里的视频不受影响。','删除',1)){S.videos=S.videos.filter(x=>x!==v);if(isRef(v.cover))MEDIA.del(v.cover.slice(4)).catch(()=>{});save();closeSheet();render()}}},()=>{if(url)URL.revokeObjectURL(url)});
+ vsave:async()=>{const old=v.pic,c=isImg(cover)?await keepPic(cover):isRef(cover)?cover:'';if(isRef(old)&&old!==c)MEDIA.del(old.slice(4)).catch(()=>{});
+  Object.assign(v,{kind:'video',type,d:$('#vd').value||today(),dur:durS,pic:c,w:cw,h:ch,place:$('#vplace').value.trim(),tag:$('#vtag').value.trim(),note:$('#vnote').value.trim(),where});if(isNew)S.favs.push(v);save();await refreshPend();closeSheet();if(isNew&&tab!=='fav')go('fav');else render();toast('已保存')},
+ vdel:async()=>{if(await ask('删除这条视频收藏？相册里的视频不受影响。','删除',1)){S.favs=S.favs.filter(x=>x!==v);if(isRef(v.pic))MEDIA.del(v.pic.slice(4)).catch(()=>{});save();closeSheet();render()}}},()=>{if(url)URL.revokeObjectURL(url)});
  const show=()=>{const im=$('#vcov');if(im&&isImg(cover)){im.removeAttribute('data-mid');im.src=cover;im.hidden=false}};
- const fromImage=f=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{try{cover=grab(im,im.naturalWidth,im.naturalHeight);auto=false;show()}catch(e){toast('读取图片失败')}URL.revokeObjectURL(u)};im.onerror=()=>{toast('读取图片失败');URL.revokeObjectURL(u)};im.src=u};
+ const fromImage=f=>{loadImg(f).then(im=>{cover=grab(im,im.naturalWidth,im.naturalHeight);cw=grab.w;ch=grab.h;auto=false;show()}).catch(()=>toast('读取图片失败'))};
  $('#vimg').onchange=e=>{const f=e.target.files[0];if(f)fromImage(f)};if(file&&!isVid)fromImage(file);
  const vv=$('#vv');if(vv){vv.addEventListener('loadedmetadata',()=>{if(isFinite(vv.duration)){durS=vv.duration;$('#vdur').value=fmtDur(durS)}try{vv.currentTime=Math.min(1,(vv.duration||2)/3)}catch(e){}});
-  vv.addEventListener('seeked',()=>{if(auto&&!cover&&vv.videoWidth){try{cover=grab(vv,vv.videoWidth,vv.videoHeight);show()}catch(e){}}});vv.addEventListener('error',()=>toast('这个视频读不了，可以用一张截图做封面'))}}
+  vv.addEventListener('seeked',()=>{if(auto&&!cover&&vv.videoWidth){try{cover=grab(vv,vv.videoWidth,vv.videoHeight);cw=grab.w;ch=grab.h;show()}catch(e){}}});vv.addEventListener('error',()=>toast('这个视频读不了，可以用一张截图做封面'))}}
+/* 收藏详情：照片看大图、改类型和看法；聊天能跳回原来的位置 */
+function favSheet(f){if(f.kind==='video')return vidSheet(f);const p=P(f.pid)||cur();let type=f.type,pic=f.pic,pw=f.w,ph=f.h;
+ const q=favQuote(f),body=f.kind==='chat'?`<div class="fquote">${q.map(x=>`<div class="mprev ${x.who==='me'?'me':''}"><div class="bub">${esc(x.text)}</div><small>${esc((x.who==='me'?S.me:p).name)} · ${esc(x.t?fmtMD(parts(x.at,tzAt(S.me,x.at)).d)+' '+parts(x.at,tzAt(S.me,x.at)).t:fmtMD(x.d))}</small></div>`).join('')}</div>`:`<div class="fbig" id="fbig">${imgTag(pic,fmtMD(f.d))}</div>`;
+ sheet(`<h2>${f.kind==='chat'?'收藏的聊天':'照片'}</h2>${body}
+ <div class="field"><span>类型</span>${ftChips('ftp',type)}</div>
+ ${f.kind==='photo'?`<div class="grid2"><label>日期<input type="date" id="fd" value="${esc(f.d)}"></label><label>地点<input id="fplace" value="${esc(f.place||'')}"></label></div>`:''}
+ <label>我的看法<textarea id="fnote" rows="3" class="noteta" placeholder="可以不写">${esc(f.note||'')}</textarea></label>
+ <div class="btnrow">${f.kind==='chat'?`<button class="btn ghost" data-act="fgo"${q[0]?.m?'':' disabled'}>回到聊天里看</button>`:'<button class="btn ghost" data-act="fday">看当天的聊天</button><label class="btn ghost">换一张<input type="file" id="frep" accept="image/*" hidden></label>'}</div>
+ <div class="actions"><button class="btn danger ghost" data-act="fdel">${f.kind==='chat'?'取消收藏':'删除'}</button><button class="btn ghost" data-act="close">取消</button><button class="btn" data-act="fsave">保存</button></div>`,{
+ ftp:el=>{type=el.dataset.id;pickChip('ftp',el)},
+ fgo:()=>{if(q[0]?.m)jumpMsg(q[0].m)},
+ fday:()=>{closeSheet();ui.date=f.d;ui.cat='all';ui.q='';go('chats')},
+ fsave:async()=>{if(pic!==f.pic&&isRef(f.pic))MEDIA.del(f.pic.slice(4)).catch(()=>{});Object.assign(f,{type,pic,w:pw,h:ph,note:$('#fnote').value.trim()});if(f.kind==='photo'){f.d=$('#fd').value||f.d;f.place=$('#fplace').value.trim()}save();await refreshPend();closeSheet();render();toast('已保存')},
+ fdel:async()=>{if(!(await ask(f.kind==='chat'?'取消收藏这几句话？聊天记录本身不会删除。':'删除这张照片收藏？相册里的原图不受影响。',f.kind==='chat'?'取消收藏':'删除',1)))return;S.favs=S.favs.filter(x=>x!==f);if(isRef(f.pic))MEDIA.del(f.pic.slice(4)).catch(()=>{});save();await refreshPend();closeSheet();render()}});
+ const fr=$('#frep');if(fr)fr.onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{const r=await shrink(await loadImg(fl));pic=await blobPic(r.blob,r.w,r.h);pw=r.w;ph=r.h;$('#fbig').innerHTML=imgTag(pic,'');hydrate($('#fbig'))}catch(x){toast('读取图片失败')}}}
+/* 收藏聊天里的话：选中的文字、点开的一条、或者多选的几条 */
+function starSpans(spans){const L=spans.map(sp=>({sp,m:byId(sp.m)})).filter(x=>x.m&&x.sp.e>x.sp.s).sort((a,b)=>a.m.at-b.m.at||a.m.q-b.m.q);if(!L.length)return;const m0=L[0].m;
+ const type=(S.ftypes.find(t=>t.id==='chat')||S.ftypes.find(t=>t.name==='聊天')||S.ftypes[0])?.id||'';
+ const f={id:uid(),pid:m0.pid,kind:'chat',type,d:m0.t?parts(m0.at,tzAt(S.me,m0.at)).d:m0.d,spans:L.map(x=>({m:x.sp.m,s:x.sp.s,e:x.sp.e})),quote:L.map(x=>({who:x.m.who,text:x.m.text.slice(x.sp.s,x.sp.e),at:x.m.at,t:x.m.t,d:x.m.d})),note:'',at:Date.now()};
+ S.favs.push(f);save();clearSel();ui.selMode=false;ui.sel.clear();ui.pick='';render();favSheet(f);toast('已收藏，可以写点看法')}
+function unstar(id){S.favs=S.favs.filter(f=>{if(f.kind!=='chat'||!f.spans)return true;f.spans=f.spans.filter(sp=>sp.m!==id);return f.spans.length>0});save();render()}
+function jumpMsg(id){const m=byId(id);if(!m)return toast('原来的消息已经删除了');closeSheet();if(m.pid!==S.settings.cur&&P(m.pid))S.settings.cur=m.pid;const p=P(m.pid)||cur();
+ ui.evOpen='';ui.date=msgTimes(m,p).day;ui.cat='all';ui.q='';go('chats');setTimeout(()=>{const el=$(`.row[data-id="${CSS.escape(id)}"]`);if(el){el.scrollIntoView({block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),2400)}},120)}
 
 function listEditor(list,key){return list.map((c,i)=>`<div class="catr"><input type="color" data-${key}c="${i}" value="${col(c.color)}" aria-label="颜色"><input data-${key}n="${i}" value="${esc(c.name)}" aria-label="名称"><button class="x" data-act="${key}del" data-i="${i}">删除</button></div>`).join('')}
-function settingsSheet(){const s=S.settings;let cats=S.cats.map(c=>({...c})),vts=S.vtypes.map(c=>({...c})),ink=s.ink||'';
+function settingsSheet(){const s=S.settings;let cats=S.cats.map(c=>({...c})),vts=S.ftypes.map(c=>({...c})),ink=s.ink||'';
  const readL=()=>{$$('[data-cn]').forEach(i=>cats[+i.dataset.cn].name=i.value);$$('[data-cc]').forEach(i=>cats[+i.dataset.cc].color=i.value);$$('[data-vn]').forEach(i=>vts[+i.dataset.vn].name=i.value);$$('[data-vc]').forEach(i=>vts[+i.dataset.vc].color=i.value)};
  sheet(`<h2>设置</h2>
  <div class="btnrow"><button class="btn ghost" data-act="pme">我自己的资料、时区和作息</button><button class="btn ghost" data-act="pall">人物管理</button></div>
@@ -1131,7 +1225,7 @@ function settingsSheet(){const s=S.settings;let cats=S.cats.map(c=>({...c})),vts
  <div class="grid2"><label>${esc(S.me.name)}（我）的微信名<input id="wx-me" value="${esc(S.me.wxNames.join('，'))}" placeholder="比如：小明"></label>${S.people.map(x=>`<label>${esc(x.name)}的微信名<input data-wxp="${esc(x.id)}" value="${esc(x.wxNames.join('，'))}"></label>`).join('')}</div>
  <h3>看法文字的默认颜色</h3><div class="sw" id="sink"><button class="auto${ink?'':' on'}" data-act="sink" data-c="">默认朱红</button>${INKS.map(c=>swatch(c,c===ink,'sink')).join('')}</div>
  <h3>大类（事件的分类）</h3><div id="catl">${listEditor(cats,'c')}</div><button class="lnk" data-act="cadd">+ 新大类</button>
- <h3>视频类型</h3><div id="vtl">${listEditor(vts,'v')}</div><button class="lnk" data-act="vadd">+ 新类型</button>
+ <h3>收藏的类型</h3><div id="vtl">${listEditor(vts,'v')}</div><button class="lnk" data-act="vadd">+ 新类型</button>
  <div class="actions" style="justify-content:stretch"><button class="btn" style="flex:1" data-act="sset">保存设置</button></div>
  <h3>数据与备份</h3><p class="sub">所有内容只存在这台设备上，不会上传到任何地方。记得定期备份。</p>
  <div class="btnrow"><button class="btn" data-act="bk">备份与恢复</button></div>`,{
@@ -1141,11 +1235,11 @@ function settingsSheet(){const s=S.settings;let cats=S.cats.map(c=>({...c})),vts
  cadd:()=>{readL();cats.push({id:uid(),name:'新大类',color:CATCOL[cats.length%CATCOL.length]});$('#catl').innerHTML=listEditor(cats,'c')},
  cdel:async el=>{readL();const c=cats[+el.dataset.i],n=S.events.filter(e=>e.cat===c.id).length;if(n&&!(await ask(`「${c.name}」里有 ${n} 个事件。删除大类后这些事件会变成「未分类」，事件和聊天都还在。`,'删除大类',1)))return;cats.splice(+el.dataset.i,1);$('#catl').innerHTML=listEditor(cats,'c')},
  vadd:()=>{readL();vts.push({id:uid(),name:'新类型',color:'#5c7cfa'});$('#vtl').innerHTML=listEditor(vts,'v')},
- vdel:async el=>{readL();const c=vts[+el.dataset.i],n=S.videos.filter(v=>v.type===c.id).length;if(n&&!(await ask(`「${c.name}」下有 ${n} 个视频。删除类型后这些视频仍保留，只是不再有类型。`,'删除类型',1)))return;vts.splice(+el.dataset.i,1);$('#vtl').innerHTML=listEditor(vts,'v')},
+ vdel:async el=>{readL();const c=vts[+el.dataset.i],n=S.favs.filter(v=>v.type===c.id).length;if(n&&!(await ask(`「${c.name}」下有 ${n} 条收藏。删除类型后这些收藏仍保留，只是不再有类型。`,'删除类型',1)))return;vts.splice(+el.dataset.i,1);$('#vtl').innerHTML=listEditor(vts,'v')},
  sset:()=>{readL();s.ink=ink;cats.forEach(c=>c.name=c.name.trim()||'未命名');vts.forEach(c=>c.name=c.name.trim()||'未命名');
   const ids=new Set(cats.map(c=>c.id));S.cats=cats;S.events.forEach(e=>{if(e.cat&&!ids.has(e.cat))e.cat=''});if(!ids.has(ui.cat))ui.cat='all';if(ui.catOpen&&ui.catOpen!=='__none'&&!ids.has(ui.catOpen))ui.catOpen='';
   S.me.wxNames=splitNames($('#wx-me').value);$$('[data-wxp]').forEach(i=>{const x=P(i.dataset.wxp);if(x)x.wxNames=splitNames(i.value).filter(n=>!S.me.wxNames.includes(n))});
-  const vids=new Set(vts.map(c=>c.id));S.vtypes=vts;S.videos.forEach(v=>{if(!vids.has(v.type))v.type=''});if(!vids.has(ui.vtype))ui.vtype='all';
+  const vids=new Set(vts.map(c=>c.id));S.ftypes=vts;S.favs.forEach(v=>{if(!vids.has(v.type))v.type=''});if(!vids.has(ui.ftype))ui.ftype='all';
   save();closeSheet();render();toast('设置已保存')},
 })}
 /* ---------- 备份与恢复 ----------
@@ -1153,7 +1247,7 @@ function settingsSheet(){const s=S.settings;let cats=S.cats.map(c=>({...c})),vts
    Safari 只在「刚点完」的那一下允许弹出分享菜单，所以数据文件在点击时立刻生成、立刻分享；
    照片在手指按下时就开始打包，万一太久错过了那一下，就换成「文件好了，点这里保存」再点一次。 */
 const BKDUE=3,PEND={n:0,total:0,size:0};
-const hasData=()=>S.msgs.length+S.events.length+S.plans.length+S.sleep.length+S.videos.length>0;
+const hasData=()=>S.msgs.length+S.events.length+S.plans.length+S.sleep.length+S.favs.length>0;
 const bkDays=()=>{const t=S.settings.lastBackup;return t?Math.max(0,diffDays(ymd(new Date(t)),today())):null};
 function updDot(){const el=$('#setBtn');if(!el)return;const due=!!saveErr||(hasData()&&(bkDays()??99)>=BKDUE);el.toggleAttribute('data-due',due);el.setAttribute('aria-label','设置与备份'+(due?'（该备份了）':''))}
 async function refreshPend(){if(store!=='idb')return;try{const L=await MEDIA.all();PEND.n=L.filter(r=>!r.bk).length;PEND.total=L.length;PEND.size=L.reduce((s,r)=>s+(r.size||0),0)}catch(e){}}
@@ -1205,7 +1299,7 @@ function backupSheet(){const bk=bkDays(),dsz=JSON.stringify(S).length;let ready=
  bkpicgo:async el=>{if(!ready||bkBusy)return;bkBusy=true;try{const r=ready;ready=null;const st=await shareFile(r.blob,`聊天手帐-照片-${stampNow()}.json`);if(st==='gesture'){ready=r;msg('还是没能打开分享菜单，再点一次试试。');return}await picDone(st,r,el)}finally{bkBusy=false}},
  bkcopy:async()=>{const t=backupText();try{await navigator.clipboard.writeText(t);markBackup();msg('已复制。粘贴到备忘录，或者发给自己保存。')}catch(e){showText(t)}},
  rspaste:()=>sheet(`<h2>粘贴数据文本恢复</h2><textarea id="rst" rows="8" placeholder="把之前复制的备份文本粘贴到这里"></textarea><div class="actions"><button class="btn ghost" data-act="close">取消</button><button class="btn" data-act="rsgo">恢复</button></div>`,{rsgo:()=>restoreText($('#rst').value)}),
- wipe:async()=>{if(!(await ask('清空所有数据？人物、聊天、标注、事件、作息、安排、视频和照片都会删除，无法撤销。建议先备份。','全部清空',1)))return;
+ wipe:async()=>{if(!(await ask('清空所有数据？人物、聊天、标注、事件、作息、安排和收藏（包括照片）都会删除，无法撤销。建议先备份。','全部清空',1)))return;
   S=DEF();HC.clear();try{await IDB.run('media','readwrite',s=>s.clear())}catch(e){}for(const u of MURL.values())URL.revokeObjectURL(u);MURL.clear();await flush();await refreshPend();closeSheet();go('home');toast('已清空')}});
  refreshPend().then(picInfo);
  (async()=>{const el=$('#stinfo');if(!el)return;let t='';try{const e=await navigator.storage?.estimate?.();if(e?.usage)t=`这台设备上，聊天手帐一共占用 ${MB(e.usage)}。`}catch(x){}
@@ -1278,13 +1372,15 @@ const A={
  editsleep:el=>{const r=S.sleep.find(x=>x.id===el.dataset.id);if(r)sleepSheet(r)},
  sleepn:el=>{ui.sleepN=+el.dataset.v;render()},
  editp:el=>personEdit(P(el.dataset.v)),
- openvid:el=>{const v=S.videos.find(x=>x.id===el.dataset.id);if(v)vidSheet(v)},
- vtf:el=>{ui.vtype=el.dataset.id;render()},
+ openfav:el=>{const f=S.favs.find(x=>x.id===el.dataset.id);if(f)favSheet(f)},
+ ftf:el=>{ui.ftype=el.dataset.id;render()},
  qk:el=>quick(el.dataset.p,el.dataset.k),
  snedit:()=>{$('#snack').hidden=true;if(lastQ&&S.sleep.includes(lastQ.r))sleepSheet(lastQ.r)},
  snundo:()=>{$('#snack').hidden=true;if(!lastQ)return;if(lastQ.isNew)S.sleep=S.sleep.filter(x=>x!==lastQ.r);else Object.assign(lastQ.r,lastQ.prev);lastQ=null;save();render();toast('已撤销')},
  offday:el=>{const k=el.dataset.p+'|'+el.dataset.d,i=S.offdays.findIndex(x=>x.pid+'|'+x.d===k);i<0?S.offdays.push({pid:el.dataset.p,d:el.dataset.d}):S.offdays.splice(i,1);save();render()},
  selnote:()=>{if(curSel){const s=curSel;hideSel();noteSheet({spans:s})}},
+ selstar:()=>{if(curSel){const s=curSel;hideSel();starSpans(s)}},
+ mstar:()=>{const L=selList();if(!L.length)return toast('先点选消息');starSpans(L.map(m=>({m:m.id,s:0,e:m.text.length})))},
  mnote:()=>{const L=selList();if(!L.length)return toast('先点选消息');noteSheet({spans:L.map(m=>({m:m.id,s:0,e:m.text.length}))})},
  mswap:()=>{const L=selList();if(!L.length)return toast('先点选消息');L.forEach(m=>m.who=m.who==='me'?'them':'me');save();render()},
  mdel:async()=>{const L=selList();if(!L.length)return toast('先点选消息');if(await ask(`删除选中的 ${L.length} 条消息？上面的标注也会删除。`,'删除',1)){delMsgs(L.map(m=>m.id));ui.sel.clear();render()}},
@@ -1311,9 +1407,10 @@ document.addEventListener('input',e=>{const t=e.target;
 document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='vtz'){ui.viewTz=t.value;fillThread();return}
  if(t.id==='vfile'){const f=t.files[0];t.value='';if(f)vidSheet(null,f)}
+ if(t.id==='ffile'){const fs=[...t.files];t.value='';if(fs.length)photoSheet(fs)}
  if(t.id==='rsf'){const fs=[...t.files];t.value='';if(fs.length)restoreFiles(fs).catch(e=>toast('读取文件失败：'+(e?.message||e)))}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#dlg').hidden)$('#dno')?.click();else if(!$('#sheetBg').hidden)closeSheet()}});
-const TABS=['home','chats','events','time','videos'];
+const TABS=['home','chats','events','time','fav'];
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.includes(h)&&h!==tab)go(h)});
 setInterval(()=>{if(document.hidden||!$('#sheetBg').hidden)return;if(tab==='home'||(tab==='time'&&ui.timeSeg==='ov'&&!ui.ovDay)){const y=window.scrollY;render();window.scrollTo(0,y)}},60000);
 
@@ -1326,7 +1423,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{});
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!wantUpd)return;wantUpd=false;flush().finally(()=>location.reload())})}
 
-(async()=>{await load();sortMsgs();const h=location.hash.slice(1);if(TABS.includes(h))tab=h;render();if(tab==='chats')requestAnimationFrame(()=>window.scrollTo(0,document.body.scrollHeight));
+(async()=>{await load();sortMsgs();const h=location.hash.slice(1)==='videos'?'fav':location.hash.slice(1);if(TABS.includes(h))tab=h;render();if(tab==='chats')requestAnimationFrame(()=>window.scrollTo(0,document.body.scrollHeight));
  await extractInline();await refreshPend();if(tab==='home'&&$('#sheetBg').hidden)render()})();
 }
 </script>
