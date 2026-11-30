@@ -89,7 +89,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 0}label>input
 .clk{background:var(--bg);border-radius:16px;padding:12px 14px;display:grid;gap:2px}
 .clk .nm{display:flex;align-items:center;gap:8px;font-weight:600}
 .clk .tm{font-family:var(--serif);font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
-.clk small{color:var(--mute)}
+.clk small{color:var(--mute)}.clk small.dday,.dday{color:var(--rose);font-weight:700}
 .stt{font-style:normal;font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;justify-self:start;margin-top:4px}
 .stt.sleep{background:var(--paper);color:var(--mute)}.stt.busy{background:color-mix(in srgb,var(--amber) 18%,var(--bg));color:var(--amber)}.stt.free{background:color-mix(in srgb,var(--green) 16%,var(--bg));color:var(--green)}
 .ovline{margin:12px 0 0;font-size:15px}
@@ -177,18 +177,19 @@ details.fields summary{min-height:44px;display:flex;align-items:center;font-weig
 /* 时间 */
 .segbox{padding:4px max(4vw,16px) 0}
 .ovctl{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:16px 0 4px}
-.daynav{display:flex;align-items:center;gap:2px}.daynav b{min-width:96px;text-align:center;font-size:15px}
+.daynav{display:flex;align-items:center;gap:2px}.daynav b{min-width:128px;text-align:center;font-size:15px}
 .dial{display:block;width:100%;max-width:400px;margin:6px auto 0}
 .dial .rb{fill:none;stroke:var(--line)}
 .dial .lb{fill:var(--mute);font-size:12px;font-family:var(--sans)}
 .dial .ct{fill:var(--ink);font-family:var(--serif);font-size:30px}
 .dial .cs{fill:var(--mute);font-size:13px;font-family:var(--sans)}
+.dial .cs2{font-size:13.5px;font-weight:600;font-family:var(--sans)}.dial .dm{fill:var(--ink);font-size:11px;font-weight:700;font-family:var(--sans);paint-order:stroke;stroke:var(--bg);stroke-width:3px}
 .dial .hand{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
 .legend{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:8px 0}.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px;background:var(--c,var(--rose))}
 .legend i.half{opacity:.4}.legend i.r{background:none;border:1.2px dashed var(--mute)}
 .fig{position:relative;height:230px;margin-top:6px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .fig .gl{stroke:var(--line);stroke-width:1}.fig .tk{fill:var(--mute);font-size:11px;font-family:var(--sans)}.fig .tn{fill:var(--ink);font-size:12px;font-weight:600;font-family:var(--sans)}
-.fig .nowl{stroke:var(--ink);stroke-width:1.5}
+.fig .nowl{stroke:var(--ink);stroke-width:1.5}.fig .dt{fill:var(--ink);font-size:12px;font-weight:700;font-family:var(--sans)}.fig .mdl{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:3 3;opacity:.7}
 .ovl{list-style:none;margin:8px 0;padding:0}.ovl li{padding:10px 0;border-top:1px solid var(--line);display:grid;gap:2px}.ovl b{font-variant-numeric:tabular-nums}.ovl small{color:var(--mute)}
 .tzc{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:10px 0}
 .tzc div{background:var(--paper);border-radius:12px;padding:10px 12px;font-size:14px}.tzc b{display:block;font-size:15px}.tzc small{color:var(--mute);display:block}
@@ -222,7 +223,7 @@ details.fields summary{min-height:44px;display:flex;align-items:center;font-weig
 .qb{display:flex;gap:6px;margin-top:8px}.q{flex:1;min-height:40px;border-radius:10px;border:1.5px solid var(--c);background:var(--bg);color:var(--c);font-weight:700;font-size:14px;padding:0 6px;white-space:nowrap}.q.hot{background:var(--c);color:#fff}
 .stt.exp{opacity:.8;outline:1px dashed currentColor;outline-offset:-1px}
 .sl b.lt{color:var(--mute);font-size:18px}
-.legend i.lt{opacity:.3}.legend i.hatch{background:repeating-linear-gradient(45deg,var(--mute) 0 2px,transparent 2px 5px)}.legend i.mk{width:4px;opacity:.7}
+.legend i.lt{opacity:.3}.legend i.hatch{background:radial-gradient(circle,var(--bg) 1.3px,transparent 1.6px) 0 0/5px 5px,var(--mute)}.legend i.late{background:repeating-linear-gradient(-45deg,var(--c) 0 2px,color-mix(in srgb,var(--c) 22%,var(--bg)) 2px 5px)}.legend i.mk{width:4px;opacity:.7}
 .qrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:6px 0 4px}.qrow .qb{margin:0}
 .hint{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:4px}.hint .lnk{min-height:32px}
 .stats small{font-size:12px}
@@ -306,6 +307,8 @@ const okD=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'')&&!isNaN(D(s));
 const okT=s=>/^\d{2}:\d{2}$/.test(s||'');
 const fmtD=s=>{if(!okD(s))return'';const d=D(s),y=d.getFullYear()!==new Date().getFullYear()?d.getFullYear()+'年':'';return `${y}${d.getMonth()+1}月${d.getDate()}日 周${WK[d.getDay()]}`};
 const fmtMD=s=>{if(!okD(s))return'';const d=D(s);return `${d.getMonth()+1}月${d.getDate()}日`};
+const fmtSD=s=>{if(!okD(s))return'';const d=D(s);return `${d.getMonth()+1}/${d.getDate()}`};
+const fmtSDW=s=>okD(s)?`${fmtSD(s)} 周${WK[D(s).getDay()]}`:'';
 const fmtYMD=s=>{const d=D(s);return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`};
 const col=c=>/^#[0-9a-f]{3,8}$/i.test(c||'')?c:'#ffe066';
 const short=(s,n)=>{s=String(s||'');return s.length>n?s.slice(0,n)+'…':s};
@@ -502,7 +505,9 @@ const notesOn=ms=>{const ids=new Set(ms.map(m=>m.id));return S.notes.filter(n=>n
 const toggleArr=(o,k,v)=>{o[k]=o[k]||[];const i=o[k].indexOf(v);i<0?o[k].push(v):o[k].splice(i,1)};
 const planAt=p=>p.t?toUtc(p.d,p.t,p.tz||tzOn(P(p.pid)||S.me,p.d)):toUtc(p.d,'00:00',p.tz||tzOn(P(p.pid)||S.me,p.d));
 const sortPlans=L=>L.sort((a,b)=>planAt(a)-planAt(b));
-function relDay(d,base){const n=diffDays(base,d);return n===0?'':n===1?'次日 ':n===-1?'前一天 ':fmtMD(d)+' '}
+/* 和参照日期不同时，前面写上具体日期（不用「次日」这种容易看错的说法） */
+function relDay(d,base){return d===base?'':fmtSD(d)+' '}
+function midnights(x,start){const d0=parts(start,tzAt(x,start)).d,out=[];for(let i=1;i<=2;i++){const d=addDays(d0,i),ms=toUtc(d,'00:00',tzOn(x,d));if(ms>start&&ms<start+864e5)out.push({ms,d})}return out}
 
 /* ---------- 界面状态 ---------- */
 let tab='home';
@@ -573,11 +578,12 @@ function nextQ(p){const now=Date.now(),d=parts(now,tzAt(p,now)).d;let la=null;fo
  if(la&&now-la.act<20*36e5)return la.k==='sleep'?'wake':'sleep';return stAt(p,now).s==='sleep'?'wake':'sleep'}
 const qBtns=p=>{const nx=nextQ(p);return `<span class="qb" style="--c:${pcol(p.id)}">${['sleep','wake'].map(k=>`<button class="q${k===nx?' hot':''}" data-act="qk" data-p="${esc(p.id)}" data-k="${k}">${esc(p.name)}${k==='sleep'?'睡了':'醒了'}</button>`).join('')}</span>`};
 function clockCard(p){const n=nowIn(p),ds=dst(n.tz),st=stAt(p,Date.now());
- return `<div class="clk"><span class="nm">${avatar(p,'sm')}${esc(p.name)}</span><span class="tm">${n.t}</span><small>${esc(fmtD(n.d))}</small><small>${esc(n.place)} · ${offStr(ds.o)}${ds.has?' · '+ds.label:''}</small><i class="stt ${st.s}${st.a?'':' exp'}">${stLabel(st)}</i>${qBtns(p)}</div>`}
-function diffLine(p){const a=offNow(tzAt(S.me,Date.now())),b=tzOff(tzAt(p,Date.now()),Date.now()),h=(b-a)/60;return h===0?`${esc(p.name)}和你同一时间`:`${esc(p.name)}比你${h>0?'快':'慢'} ${Math.abs(h)} 小时`}
+ return `<div class="clk"><span class="nm">${avatar(p,'sm')}${esc(p.name)}</span><span class="tm">${n.t}</span><small class="${n.d!==nowIn(S.me).d?'dday':''}">${esc(fmtD(n.d))}</small><small>${esc(n.place)} · ${offStr(ds.o)}${ds.has?' · '+ds.label:''}</small><i class="stt ${st.s}${st.a?'':' exp'}">${stLabel(st)}</i>${qBtns(p)}</div>`}
+function diffLine(p){const a=offNow(tzAt(S.me,Date.now())),b=tzOff(tzAt(p,Date.now()),Date.now()),h=(b-a)/60,dm=nowIn(S.me).d,dp=nowIn(p).d,dd=diffDays(dm,dp);
+ return (h===0?`${esc(p.name)}和你同一时间`:`${esc(p.name)}比你${h>0?'快':'慢'} ${Math.abs(h)} 小时`)+(dd>0?`，那边已经是 <b class="dday">${esc(fmtMD(dp))}</b> 了`:dd<0?`，那边还是 <b class="dday">${esc(fmtMD(dp))}</b>`:'')}
 function freeLine(p){const r=nextBothFree(p),mt=tzAt(S.me,Date.now());if(!r)return'未来两天没有都有空的时间';
- if(r.now)return `<b>你们现在都有空</b>，还能聊 ${dur((r.end-Date.now())/6e4)}`;const q=parts(r.start,mt),t=parts(Date.now(),mt).d;
- return `下一段都有空：<b>${relDay(q.d,t).trim()||'今天'} ${q.t}</b>（你这边），还有 ${dur((r.start-Date.now())/6e4)}，持续 ${dur((r.end-r.start)/6e4)}`}
+ if(r.now)return `<b>你们现在都有空</b>，还能聊 ${dur((r.end-Date.now())/6e4)}`;const q=parts(r.start,mt),t=parts(Date.now(),mt).d,n=diffDays(t,q.d);
+ return `下一段都有空：<b>${n===0?'今天':n===1?'明天':fmtSD(q.d)} ${q.t}</b>（你这边），还有 ${dur((r.start-Date.now())/6e4)}，持续 ${dur((r.end-r.start)/6e4)}`}
 function vHome(){const s=S.settings,p=cur(),me=S.me,t=today();
  const up=sortPlans(S.plans.filter(x=>!x.done&&(x.pid===p.id||x.pid==='me')&&diffDays(nowIn(P(x.pid)||me).d,x.d)>=0&&diffDays(nowIn(P(x.pid)||me).d,x.d)<=14)).slice(0,6);
  const open=sortEv(S.events.filter(e=>e.pid===p.id)).slice(0,4);
@@ -652,7 +658,9 @@ function ovData(p){const R=ui.ovRef==='me'?S.me:p,rd=ui.ovDay||nowIn(R).d,tz=tzO
 const runs=(arr,f)=>{const r=[];let s=-1;for(let i=0;i<=arr.length;i++){const v=i<arr.length&&f(arr[i]);if(v&&s<0)s=i;if(!v&&s>=0){r.push([s,i]);s=-1}}return r};
 const runs2=(arr,key)=>{const r=[];let s=0;for(let i=1;i<=arr.length;i++)if(i===arr.length||key(arr[i])!==key(arr[s])){r.push([s,i,arr[s]]);s=i}return r};
 const kS=x=>x.s+'|'+x.a,kO=x=>x.v+'|'+x.a;
-const HATCH=id=>`<defs><pattern id="${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="7" fill="var(--bg)" fill-opacity=".75"/></pattern></defs>`;
+/* 忙碌用小圆点；斜纹留给「比预计晚」 */
+const HATCH=id=>`<defs><pattern id="${id}" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.3" fill="var(--bg)" fill-opacity=".8"/></pattern></defs>`;
+const LATE=(id,c)=>`<defs><pattern id="${id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="6" height="6" fill="${c}" fill-opacity=".22"/><rect width="2.6" height="6" fill="${c}"/></pattern></defs>`;
 function arcP(cx,cy,r,a,b,N){if(b-a>=N)return `M${cx} ${cy-r}A${r} ${r} 0 1 1 ${cx-.01} ${cy-r}`;const ang=i=>i/N*2*Math.PI-Math.PI/2,x0=cx+r*Math.cos(ang(a)),y0=cy+r*Math.sin(ang(a)),x1=cx+r*Math.cos(ang(b)),y1=cy+r*Math.sin(ang(b));return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 ${b-a>N/2?1:0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`}
 function dialSvg(o,p){const cx=200,cy=200,N=o.N;let g=HATCH('hd');
  const arc=(r,a,b,c,w,op=1)=>`<path d="${arcP(cx,cy,r,a,b,N)}" fill="none" stroke="${c}" stroke-opacity="${op}" stroke-width="${w}"/>`;
@@ -665,12 +673,17 @@ function dialSvg(o,p){const cx=200,cy=200,N=o.N;let g=HATCH('hd');
   if(h%3===0){const rr=192;g+=`<text class="lb" x="${(cx+rr*Math.cos(an)).toFixed(1)}" y="${(cy+rr*Math.sin(an)+4).toFixed(1)}" text-anchor="middle">${h}</text>`}}
  const now=Date.now(),isToday=now>=o.start&&now<o.start+864e5;
  if(isToday){const an=(now-o.start)/864e5*2*Math.PI-Math.PI/2;g+=`<line class="hand" x1="${(cx+76*Math.cos(an)).toFixed(1)}" y1="${(cy+76*Math.sin(an)).toFixed(1)}" x2="${(cx+170*Math.cos(an)).toFixed(1)}" y2="${(cy+170*Math.sin(an)).toFixed(1)}"/><circle cx="${(cx+170*Math.cos(an)).toFixed(1)}" cy="${(cy+170*Math.sin(an)).toFixed(1)}" r="4" fill="var(--ink)"/>`}
- const ct=isToday?parts(now,o.tz).t:fmtMD(o.rd);
- g+=`<text class="cs" x="${cx}" y="${cy-30}" text-anchor="middle">${esc(o.R.name)}的${isToday?'现在':'一天'}</text><text class="ct" x="${cx}" y="${cy+18}" text-anchor="middle">${esc(ct)}</text><text class="cs" x="${cx}" y="${cy+42}" text-anchor="middle">${esc(histOn(o.R,o.rd).place||city(o.tz))}</text>`;
+ const O=o.R===S.me?p:S.me,oc=O===S.me?pcol('me'):pcol(p.id),orr=O===S.me?156:130;
+ for(const m of midnights(O,o.start)){const an=(m.ms-o.start)/864e5*2*Math.PI-Math.PI/2,r1=orr-14,r2=orr+14,lr=orr,la=an+.13;
+  g+=`<line x1="${(cx+r1*Math.cos(an)).toFixed(1)}" y1="${(cy+r1*Math.sin(an)).toFixed(1)}" x2="${(cx+r2*Math.cos(an)).toFixed(1)}" y2="${(cy+r2*Math.sin(an)).toFixed(1)}" stroke="var(--ink)" stroke-width="2"/><text class="dm" x="${(cx+lr*Math.cos(la)).toFixed(1)}" y="${(cy+lr*Math.sin(la)+4).toFixed(1)}" text-anchor="middle">${+m.d.slice(8)}日</text>`}
+ if(isToday){const a=parts(now,o.tz),b=parts(now,tzAt(O,now));
+  g+=`<text class="cs" x="${cx}" y="${cy-36}" text-anchor="middle">${esc(o.R.name)} · ${esc(fmtSDW(a.d))}</text><text class="ct" x="${cx}" y="${cy-2}" text-anchor="middle">${a.t}</text><text class="cs2" x="${cx}" y="${cy+26}" text-anchor="middle" style="fill:${oc}">${esc(O.name)} · ${esc(fmtSDW(b.d))} ${b.t}</text>`}
+ else{const a=parts(o.start,tzAt(O,o.start)).d,b=parts(o.start+864e5-6e4,tzAt(O,o.start+864e5-6e4)).d;
+  g+=`<text class="cs" x="${cx}" y="${cy-36}" text-anchor="middle">${esc(o.R.name)}的一天</text><text class="ct" x="${cx}" y="${cy-2}" text-anchor="middle" style="font-size:26px">${esc(fmtSDW(o.rd))}</text><text class="cs2" x="${cx}" y="${cy+26}" text-anchor="middle" style="fill:${oc}">${esc(O.name)}：${esc(a===b?fmtSD(a):fmtSD(a)+' – '+fmtSD(b))}</text>`}
  return `<svg class="dial" viewBox="0 0 400 400" role="img" aria-label="${esc(S.me.name)}和${esc(p.name)}的24小时钟盘：外圈${esc(S.me.name)}，中圈${esc(p.name)}，内圈两人重叠；深色是已记录的实际，浅色是预计">${g}</svg>`}
 function vOverlap(){const p=cur(),o=ovData(p),me=S.me;
  const slotMs=i=>o.start+i*3e5;
- const span=(x,a,b)=>{const A=parts(slotMs(a),tzAt(x,slotMs(a))),tzb=tzAt(x,slotMs(b)-1),Bp=parts(slotMs(b),tzb),B=Bp.t==='00:00'?{d:parts(slotMs(b)-6e4,tzb).d,t:'24:00'}:Bp,base=parts(o.start,tzAt(x,o.start)).d;return `${relDay(A.d,base)}${A.t}–${relDay(B.d,A.d)}${B.t}`};
+ const span=(x,a,b)=>{const A=parts(slotMs(a),tzAt(x,slotMs(a))),tzb=tzAt(x,slotMs(b)-1),Bp=parts(slotMs(b),tzb),B=Bp.t==='00:00'?{d:parts(slotMs(b)-6e4,tzb).d,t:'24:00'}:Bp;return `${fmtSDW(A.d)} ${A.t}–${relDay(B.d,A.d)}${B.t}`};
  const both=runs(o.ov,x=>x.v===2),aw=runs(o.ov,x=>x.v>=1),tot=o.ov.filter(x=>x.v===2).length*5,totA=o.ov.filter(x=>x.v>=1).length*5;
  const li=(r,lab)=>`<li><b>${lab} ${dur((r[1]-r[0])*5)}${o.ov.slice(r[0],r[1]).every(x=>x.a)?'':' <small>（含预计）</small>'}</b><small>${esc(me.name)}（${esc(placeAt(me,slotMs(r[0])))}）${span(me,r[0],r[1])}</small><small>${esc(p.name)}（${esc(placeAt(p,slotMs(r[0])))}）${span(p,r[0],r[1])}</small></li>`;
  const tzCard=x=>{const tz=tzAt(x,Date.now()),d=dst(tz),ns=d.has?nextSwitch(tz):null;return `<div><b>${esc(x.name)} · ${esc(placeAt(x,Date.now()))}</b>${esc(zname(tz))}<br>${offStr(d.o)} · ${d.label}<small>${ns?`${fmtYMD(ns.d)} 起改为${dst(tz,ns.ms).label} ${offStr(ns.o)}`:'全年同一时间'}</small></div>`};
@@ -680,12 +693,12 @@ function vOverlap(){const p=cur(),o=ovData(p),me=S.me;
  const offChip=x=>{const d=parts(mid,tzAt(x,mid)).d,on=isOff(x.id,d);return `<button class="chip${on?' on':''}" data-act="offday" data-p="${esc(x.id)}" data-d="${d}" style="--c:${pcol(x.id)}">${esc(x.name)} ${esc(fmtD(d))}${on?' 休息日':' 设为休息日'}</button>`};
  const lg=x=>`<span><i style="--c:${pcol(x.id)}"></i><i class="lt" style="--c:${pcol(x.id)}"></i>${esc(x.name)}</span>`;
  return `<div class="ovctl"><div class="seg">${[['me',me.name],['them',p.name]].map(([k,n])=>`<button class="${ui.ovRef===k?'on':''}" data-act="ovref" data-v="${k}">按${esc(n)}的时间</button>`).join('')}</div>
- <div class="daynav"><button class="icon" data-act="ovday" data-v="-1" aria-label="前一天"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>${isToday?'今天':esc(fmtD(o.rd))}</b><button class="icon" data-act="ovday" data-v="1" aria-label="后一天"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+ <div class="daynav"><button class="icon" data-act="ovday" data-v="-1" aria-label="前一天"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>${isToday?'今天 · ':''}${esc(fmtSDW(o.rd))}</b><button class="icon" data-act="ovday" data-v="1" aria-label="后一天"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
  ${dialSvg(o,p)}
  <div class="legend">${lg(me)}${lg(p)}<span><i style="--c:var(--ov)"></i>都有空</span><span><i class="hatch"></i>忙碌</span><span><i style="--c:var(--sleepA)"></i><i style="--c:var(--line)"></i>睡觉</span><span><i class="mk" style="--c:var(--mute)"></i>预计时间</span></div>
  <p class="sub">深色＝已经记录的实际，浅色＝预计。短线标的是预计几点睡、几点起，固定不动；记了实际时间后，深色从实际时间开始。外圈${esc(me.name)}，中圈${esc(p.name)}，最里圈是重叠。这一天都有空 ${dur(tot)}，都醒着 ${dur(totA)}。</p>
  <div class="qrow">${[me,p].map(x=>`<div>${qBtns(x)}</div>`).join('')}</div>
- <div class="fig" id="tlFig"><svg role="img" aria-label="时间轴：${esc(me.name)}和${esc(p.name)}各自当地钟点对齐"></svg></div>
+ <div class="fig" id="tlFig" style="height:250px"><svg role="img" aria-label="时间轴：${esc(me.name)}和${esc(p.name)}各自当地钟点对齐"></svg></div>
  <h3>都有空的时段</h3>${both.length?`<ul class="ovl">${both.map(r=>li(r,'都有空')).join('')}</ul>`:'<p class="sub">这一天没有两人都有空的时段。</p>'}
  ${aw.length?`<details><summary class="sub" style="cursor:pointer;min-height:40px;display:flex;align-items:center">都醒着（包括有人在忙）的时段</summary><ul class="ovl">${aw.map(r=>li(r,'都醒着')).join('')}</ul></details>`:''}
  <h3>休息日</h3><div class="chips wrap">${offChip(me)}${offChip(p)}</div><p class="sub">请假、放假、旅行时设为休息日：那天按周末的预计作息算，不算忙碌。</p>
@@ -693,17 +706,22 @@ function vOverlap(){const p=cur(),o=ovData(p),me=S.me;
  <div class="btnrow"><button class="btn ghost" data-act="editp" data-v="me">改${esc(me.name)}的预计作息和所在地</button><button class="btn ghost" data-act="editp" data-v="${esc(p.id)}">改${esc(p.name)}的</button></div>`}
 let tlRO;
 function drawTimeline(){const box=$('#tlFig');if(!box)return;const svg=box.firstElementChild,p=cur();
- const draw=()=>{const W=box.clientWidth,H=box.clientHeight;if(!W)return;resetCaches();const o=ovData(p),N=o.N,L=52,R=10,pw=W-L-R,x=i=>L+i/N*pw,xm=ms=>L+(ms-o.start)/864e5*pw;let g=HATCH('ht');
+ const draw=()=>{const W=box.clientWidth,H=box.clientHeight;if(!W)return;resetCaches();const o=ovData(p),N=o.N,L=52,R=10,pw=W-L-R,x=i=>L+i/N*pw,xm=ms=>L+(ms-o.start)/864e5*pw;
+  let g=HATCH('ht')+LATE('lta',pcol('me'))+LATE('ltb',pcol(p.id));
   const rect=(a,b,y,c,op=1)=>`<rect x="${x(a).toFixed(1)}" y="${y}" width="${(x(b)-x(a)).toFixed(1)}" height="22" fill="${c}" fill-opacity="${op}"/>`;
-  const row=(arr,y,c,nm,who,marks)=>{g+=`<text class="tn" x="${L-8}" y="${y+15}" text-anchor="end">${esc(short(nm,4))}</text>`;
-   runs2(arr,kS).forEach(([a,b,v])=>{g+=v.s==='sleep'?rect(a,b,y,v.a?'var(--sleepA)':'var(--line)'):rect(a,b,y,c,v.a?1:.3);if(v.s==='busy')g+=rect(a,b,y,'url(#ht)')});
-   marks.forEach(e=>{const mx=xm(e.exp).toFixed(1);g+=`<line x1="${mx}" x2="${mx}" y1="${y-5}" y2="${y+27}" stroke="${c}" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>`});
-   const step=W<520?6:3;for(let h=0;h<24;h+=step){const ms=o.start+h*36e5,q=parts(ms,tzAt(who,ms));g+=`<text class="tk" x="${Math.min(W-R-8,Math.max(L+8,x(h*12)))}" y="${y+40}" text-anchor="middle">${+q.t.slice(0,2)}时</text>`}};
-  row(o.a,14,pcol('me'),S.me.name,S.me,o.mA);row(o.b,80,pcol(p.id),p.name,p,o.mB);
-  g+=`<text class="tn" x="${L-8}" y="${161}" text-anchor="end">重叠</text>`;
-  runs2(o.ov,kO).forEach(([a,b,v])=>{g+=v.v?rect(a,b,146,'var(--ov)',v.a?1:.33):rect(a,b,146,'var(--line)');if(v.v===1)g+=rect(a,b,146,'url(#ht)')});
-  const now=Date.now();if(now>=o.start&&now<o.start+864e5){const nx=xm(now);g+=`<line class="nowl" x1="${nx}" y1="6" x2="${nx}" y2="174"/><text class="tn" x="${Math.min(W-R-14,Math.max(L+14,nx))}" y="192" text-anchor="middle">现在</text>`}
-  g+=`<text class="tk" x="${L}" y="${H-6}">每条下面是那个人当地的钟点</text>`;
+  const row=(arr,y,c,nm,who,marks,lt)=>{g+=`<text class="tn" x="${L-8}" y="${y+15}" text-anchor="end">${esc(short(nm,4))}</text>`;
+   runs2(arr,kS).forEach(([a,b,v])=>{if(v.l){g+=rect(a,b,y,`url(#${lt})`);return}g+=v.s==='sleep'?rect(a,b,y,v.a?'var(--sleepA)':'var(--line)'):rect(a,b,y,c,v.a?1:.3);if(v.s==='busy')g+=rect(a,b,y,'url(#ht)')});
+   marks.forEach(e=>{const mx=xm(e.exp).toFixed(1);g+=`<line x1="${mx}" x2="${mx}" y1="${y-4}" y2="${y+26}" stroke="${c}" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"><title>${e.k==='sleep'?'建议入睡':'预计起床'}</title></line>`});
+   /* 日期：行首写这一行从哪天开始；这个人过了午夜的地方画虚线，标上新的日期 */
+   const ms=midnights(who,o.start),d0=parts(o.start,tzAt(who,o.start)).d;
+   if(!ms.length||xm(ms[0].ms)-L>86)g+=`<text class="dt" x="${L}" y="${y-7}">${esc(fmtSDW(d0))}</text>`;
+   ms.forEach(m=>{const mx=xm(m.ms);g+=`<line x1="${mx.toFixed(1)}" x2="${mx.toFixed(1)}" y1="${y-16}" y2="${y+26}" class="mdl"/><text class="dt" x="${Math.min(W-R-70,mx+4).toFixed(1)}" y="${y-7}">${esc(fmtSDW(m.d))}</text>`});
+   const step=W<520?6:3;for(let h=0;h<24;h+=step){const t=o.start+h*36e5,q=parts(t,tzAt(who,t));g+=`<text class="tk" x="${Math.min(W-R-8,Math.max(L+8,x(h*12)))}" y="${y+40}" text-anchor="middle">${+q.t.slice(0,2)}时</text>`}};
+  row(o.a,24,pcol('me'),S.me.name,S.me,o.mA,'lta');row(o.b,98,pcol(p.id),p.name,p,o.mB,'ltb');
+  g+=`<text class="tn" x="${L-8}" y="${181}" text-anchor="end">重叠</text>`;
+  runs2(o.ov,kO).forEach(([a,b,v])=>{g+=v.v?rect(a,b,166,'var(--ov)',v.a?1:.33):rect(a,b,166,'var(--line)');if(v.v===1)g+=rect(a,b,166,'url(#ht)')});
+  const now=Date.now();if(now>=o.start&&now<o.start+864e5){const nx=xm(now);g+=`<line class="nowl" x1="${nx}" y1="10" x2="${nx}" y2="194"/><text class="tn" x="${Math.min(W-R-14,Math.max(L+14,nx))}" y="210" text-anchor="middle">现在</text>`}
+  g+=`<text class="tk" x="${L}" y="${H-6}">每条下面是那个人当地的钟点；虚线处那个人过了午夜</text>`;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g};
  tlRO?.disconnect();tlRO=new ResizeObserver(draw);tlRO.observe(box);draw()}
 function vPlans(){const p=cur(),[y,mo]=ui.calM.split('-').map(Number),first=new Date(y,mo-1,1),off=(first.getDay()+6)%7,nd=new Date(y,mo,0).getDate(),t=today();
