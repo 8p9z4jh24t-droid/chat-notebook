@@ -311,6 +311,10 @@ textarea.noteta{font-family:var(--serif);color:var(--note);font-size:17px}
 /* 天空：两张卡片是两边头顶此刻的天，时间轴里是一整天的天 */
 .skh{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:22px 0 6px}.skh b{font-family:var(--serif);font-size:20px;margin-right:auto}.skh small{color:var(--mute);text-align:end}
 .skr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.skv{position:relative;overflow:hidden}.fall,.fla{position:absolute;inset:0;overflow:hidden;pointer-events:none}.fall b{position:absolute;inset:-256px 0 0;background-repeat:repeat;will-change:transform;animation:wxf 8s linear infinite}.fall.s{inset:0 -14px;animation:wxs 5s ease-in-out infinite alternate}.fall.s b:first-child{animation-duration:13s}
+#wxN a{color:inherit}.fall.r{inset:-44px -24px;transform:rotate(7deg)}.fall.r b{animation-duration:.6s}.fall.r b:first-child{animation-duration:.9s}.fla{opacity:0;background:no-repeat 0 0/100% 100%;animation:wxl 9s linear infinite}#wxl1{animation-delay:-4s}
+@keyframes wxf{to{transform:translate3d(0,256px,0)}}@keyframes wxs{from{transform:translateX(-8px)}to{transform:translateX(8px)}}@keyframes wxl{0%,88%,90.4%,92%,100%{opacity:0}88.7%{opacity:.95}89.5%{opacity:.25}90%{opacity:.8}}
+@media (prefers-reduced-motion:reduce){.fall,.fall b,.fla{animation:none!important}}
 .skc{background:var(--paper);border-radius:16px;overflow:hidden}.skw{display:block;width:100%;height:104px}#tlSky{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}#tlFig>svg{position:relative}
 .skc .in{display:grid;gap:6px;padding:8px 12px 12px}.skc .nm{display:flex;align-items:center;flex-wrap:wrap;gap:0 8px}.skc .nm .lnk{min-height:44px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .skc .tm{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 10px}.skc .tm b{font-family:var(--serif);font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}.skc .tm small{color:var(--mute)}
@@ -486,14 +490,14 @@ const IDB={db:null,
  get(k){return this.run('kv','readonly',s=>s.get(k))},
  put(k,v){return this.run('kv','readwrite',s=>s.put(v,k))}};
 async function load(){
- try{await IDB.open();const v=await IDB.get('state');if(v){S=migrate(v);if((v.v||1)<2)await IDB.put('state-v1-backup',v)}store='idb'}
+ try{await IDB.open();const v=await IDB.get('state');if(v){S=migrate(v);if((v.v||1)<2)await IDB.put('state-v1-backup',v)}store='idb';try{WX=wxClean(await IDB.get('wx'))}catch(e){}}
  catch(e){try{const v=localStorage.getItem('chat-notebook');localStorage.setItem('chat-notebook-t','1');if(v)S=migrate(JSON.parse(v));store='ls'}catch(e2){store='none'}}
  try{if(navigator.storage?.persist)persisted=(await navigator.storage.persisted())||(await navigator.storage.persist())}catch(e){}}
 let saveT,saveErr='';
 const flush=async()=>{clearTimeout(saveT);try{if(store==='idb')await IDB.put('state',S);else if(store==='ls')localStorage.setItem('chat-notebook',JSON.stringify(S));if(saveErr){saveErr='';updDot()}}
  catch(e){saveErr=String(e?.message||e||'未知原因');toast('没保存上：'+saveErr+'。先别关 App，去设置里备份一次');updDot()}};
 const save=()=>{clearTimeout(saveT);saveT=setTimeout(flush,250)};
-document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else if($('#tlFig'))wxLoad()});
 window.addEventListener('pagehide',()=>flush());
 
 /* ---------- 照片：存在 media 表；数据里只记 "idb:<id>"，界面先放占位图，渲染完再填上 ---------- */
@@ -772,10 +776,10 @@ function vEvent(e){const ms=evMsgs(e.id),p=P(e.pid)||cur(),c=catOf(e),tt=evTimes
 
 /* ---------- 天空 ----------
    太阳、月亮在哪儿只用日期和经纬度算（《天文年历》的低精度公式：太阳准到 0.01°，月亮约 0.3°），不联网。
-   WC 是可以直接点选的世界城市（名字 国家 时区 纬度 经度；加州按硅谷算），ZC 是其余时区的代表城市（时区数据库 zone.tab，公有领域）。
-   坐标从哪来：这段所在地选过的城市 h.sky={n,la,lo} → 地点名里写着的城市 → 这个时区在 WC 里的第一个 → ZC。 */
+   WC 是可以直接点选的世界城市（名字 国家 时区 纬度 经度；加州按圣何塞算），ZC 是其余时区的代表城市（时区数据库 zone.tab，公有领域）。
+   坐标从哪来：这段所在地选过的城市 h.sky={n,la,lo}（WC 里有同名的就用 WC 的坐标）→ 地点名里写着的城市 → 这个时区在 WC 里的第一个 → ZC。 */
 const WC=[['亚洲',[['上海','中国','Asia/Shanghai',31.23,121.47],['香港','中国','Asia/Hong_Kong',22.28,114.17],['台北','中国','Asia/Taipei',25.04,121.53],['东京','日本','Asia/Tokyo',35.68,139.69],['首尔','韩国','Asia/Seoul',37.57,126.98],['曼谷','泰国','Asia/Bangkok',13.76,100.5],['吉隆坡','马来西亚','Asia/Kuala_Lumpur',3.14,101.69],['新加坡','','Asia/Singapore',1.29,103.85],['迪拜','阿联酋','Asia/Dubai',25.2,55.27]]],
-['美洲',[['加州','美国','America/Los_Angeles',37.39,-122.08],['西雅图','美国','America/Los_Angeles',47.61,-122.33],['芝加哥','美国','America/Chicago',41.88,-87.63],['纽约','美国','America/New_York',40.71,-74.01],['多伦多','加拿大','America/Toronto',43.65,-79.38],['温哥华','加拿大','America/Vancouver',49.28,-123.12],['檀香山','美国','Pacific/Honolulu',21.31,-157.86]]],
+['美洲',[['加州','美国','America/Los_Angeles',37.34,-121.89],['旧金山','美国','America/Los_Angeles',37.77,-122.42],['洛杉矶','美国','America/Los_Angeles',34.05,-118.24],['西雅图','美国','America/Los_Angeles',47.61,-122.33],['芝加哥','美国','America/Chicago',41.88,-87.63],['纽约','美国','America/New_York',40.71,-74.01],['多伦多','加拿大','America/Toronto',43.65,-79.38],['温哥华','加拿大','America/Vancouver',49.28,-123.12],['檀香山','美国','Pacific/Honolulu',21.31,-157.86]]],
 ['欧洲',[['伦敦','英国','Europe/London',51.51,-0.13],['巴黎','法国','Europe/Paris',48.85,2.35],['柏林','德国','Europe/Berlin',52.52,13.41],['罗马','意大利','Europe/Rome',41.9,12.5]]],
 ['大洋洲',[['墨尔本','澳大利亚','Australia/Melbourne',-37.81,144.96],['悉尼','澳大利亚','Australia/Sydney',-33.87,151.21],['奥克兰','新西兰','Pacific/Auckland',-36.85,174.76]]]];
 const WCL=WC.flatMap(([g,L])=>L.map(([n,c,tz,la,lo])=>({g,n,c,tz,la,lo})));
@@ -785,7 +789,7 @@ const CTC={};
 function citiesOf(tz){if(CTC[tz])return CTC[tz];let L=WCL.filter(c=>c.tz===tz);
  if(!L.length){const i=tz.indexOf('/'),g=ZC.split(';').find(x=>x.startsWith((i<0?'':tz.slice(0,i))+':')),hit=g&&g.slice(g.indexOf(':')+1).split(',').find(x=>x.startsWith(tz.slice(i+1)+' '));if(hit){const[,a,b]=hit.split(' ');L=[{n:city(tz),tz,la:+a,lo:+b}]}}
  return CTC[tz]=L}
-const skyOf=h=>okSky(h.sky)?h.sky:(h.place&&citiesOf(h.tz).find(c=>h.place.includes(c.n)))||citiesOf(h.tz)[0]||null;
+const skyOf=h=>okSky(h.sky)?citiesOf(h.tz).find(c=>c.n===h.sky.n)||h.sky:(h.place&&citiesOf(h.tz).find(c=>h.place.includes(c.n)))||citiesOf(h.tz)[0]||null;
 const RAD=Math.PI/180,sn=x=>Math.sin(x*RAD),cs=x=>Math.cos(x*RAD),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const nOf=ms=>ms/864e5-10957.5;/* 从 2000 年 1 月 1 日正午（世界时）起算的天数 */
 /* 太阳、月亮的赤经 r、赤纬 d、黄经 l（都是度） */
@@ -808,7 +812,7 @@ function sunDay(c,d,tz){const key=[c.la,c.lo,d,tz].join();if(SRC.has(key))return
  for(let t=a;t<b;t+=6e5){const y1=f(t+6e5);if(y0<0!==y1<0){let lo=t,hi=t+6e5;while(hi-lo>5e3){const x=(lo+hi)/2;f(x)<0===y0<0?lo=x:hi=x}y0<0?r=hi:s=hi}y0=y1}
  const v={r,s,up:y0>0};SRC.set(key,v);return v}
 const sunTxt=(c,d,tz)=>{const v=sunDay(c,d,tz),t=(w,ms)=>ms===null?'':`<span>${w} ${parts(ms+3e4,tz).t}</span>`;return v.r===null&&v.s===null?`<span>${v.up?'这天太阳不落山':'这天太阳不出来'}</span>`:t('日出',v.r)+t('日落',v.s)};
-const skyWd=q=>{const h=q.s.h;return h>=8?'白天':h>=-.833?(q.up?'太阳刚出来':'太阳快下山'):h>=-6?(q.up?'天快亮了':'天快黑了'):h>=-12?(q.up?'天边微亮':'天刚黑'):q.m.h>0?'夜里，有月亮':'夜里'};
+const skyWd=q=>{const h=q.s.h,x=q.x;return h>=8?'白天':h>=-.833?(q.up?'太阳刚出来':'太阳快下山'):h>=-6?(q.up?'天快亮了':'天快黑了'):h>=-12?(q.up?'天边微亮':'天刚黑'):q.m.h>0&&!(x&&wxG(x)>.5)?'夜里，有月亮':'夜里'};
 /* 画图的零件：星星（位置固定，不会每次重画都跳）、太阳、月亮（按当天的圆缺） */
 const rnd=i=>{const v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)};
 const starOp=h=>clamp((-h-7)/8);
@@ -848,9 +852,9 @@ const cuGroup=(O,r,X,Y,U,M,dp,o={})=>{const as=o.as||1.06,G=M.map(([a,b,q])=>[X+
    for(let t=-3+r()*1.1;t<-.2-r()*.9;){const v=z*(.2+.32*r()**1.5);add(x+Math.cos(t)*z*.88,y+Math.sin(t)*z*.88,v,1,4,f*1.04);t+=v/z*(1+1.6*r())}}})};
 /* 天边的一长条矮云 */
 const cuBank=(O,r,x,l,Y,U,t,dp)=>{const M=[],n=cuX(3,cuR(l/t*.95));for(let j=0;j<n;j++){const p=(j+.2+.6*r())/n*2-1,e=1-p*p;M.push([p*l,t*(.1+.35*r()*e),t*(.3+.4*r())*(.4+.6*e)])}cuGroup(O,r,x,Y,U,M,dp,{as:2.6,m:0,b:Y})};
-/* 把云团叠成几张光照图，留最近 12 份 */
-const cuMC=new Map();
-function cuBake(key,w,h,K,sd,fill){const W=cuX(1,cuR(w*K)),H=cuX(1,cuR(h*K)),n=W*H;key=[key,W,H].join();if(cuMC.has(key))return cuMC.get(key);
+/* 把云团叠成几张光照图，留最近用过的 18 份 */
+const cuMC=new Map(),cuOld=k=>{const M=cuMC.get(k);if(M){cuMC.delete(k);cuMC.set(k,M)}return M},cuKeep=(k,M)=>{cuMC.set(k,M);if(cuMC.size>18)cuMC.delete(cuMC.keys().next().value);return M};
+function cuBake(key,w,h,K,sd,fill){const W=cuX(1,cuR(w*K)),H=cuX(1,cuR(h*K)),n=W*H;key=[key,W,H].join();const old=cuOld(key);if(old)return old;
  const{P,B,X:TX,Y:TY}=cuTex(),O=[],[A,T,L,R,D,N,V,PX,PY,b0,bx,by,Q]=[...Array(13)].map(()=>cuF(n)),hu=h<150?h*.5+75:h,q=256/hu/.95;let s=sd*917,a,b,c,d,no=0,m=0;const Wi=fill(O,()=>rnd(s+=1.37));
  const put=(o,i,t,l,r,d,a)=>{T[o]=T[o]*i+t;L[o]=L[o]*i+l;R[o]=R[o]*i+r;D[o]=D[o]*i+d;A[o]+=a*(1-A[o])};
  /* wp：这一点被扭开多少；box：云团只在自己的方框里画 */
@@ -873,7 +877,7 @@ function cuBake(key,w,h,K,sd,fill){const W=cuX(1,cuR(w*K)),H=cuX(1,cuR(h*K)),n=W
  const rb=cuX(2,cuR(h*.05*K)),blur=(I,J,n,m,s,t)=>{for(let j=0;j<m;j++){const r=j*t,e=r+(n-1)*s;let a=I[r]*(rb+1);for(let k=1;k<=rb;k++)a+=I[r+k*s];for(let i=0,o=r;i<n;i++,o+=s){J[o]=a/(rb*2+1);a+=I[i+rb+1<n?o+(rb+1)*s:e]-I[i>rb?o-rb*s:r]}}};for(let p=0;p<2;p++){blur(N,Q,W,H,1,W);blur(Q,N,H,W,W,1)}
  for(let o=0;o<n;o++)if(A[o]>.008)m++;const C=()=>cuB(m),M={W,H,ix:new Uint32Array(m),rw:new Uint32Array(H+1),A:C(),T:C(),L:C(),R:C(),E:C(),D:C(),cv:document.createElement('canvas')};
  for(let y=0,o=0,i=0;y<H;y++){for(let x=0;x<W;x++,o++){const a=A[o],z=255/a;if(a<=.008)continue;M.ix[i]=o;M.A[i]=a*255;M.T[i]=T[o]*z;M.L[i]=L[o]*z;M.R[i]=R[o]*z;M.D[i]=D[o]*z;M.E[i++]=clamp(1.78-N[o]*1.9)*255}M.rw[y+1]=i}
- M.cv.width=W;M.cv.height=H;M.cx=M.cv.getContext('2d');M.im=M.cx.createImageData(W,H);M.px=new Uint32Array(M.im.data.buffer);cuMC.set(key,M);if(cuMC.size>12)cuMC.delete(cuMC.keys().next().value);return M}
+ M.cv.width=W;M.cv.height=H;M.cx=M.cv.getContext('2d');M.im=M.cx.createImageData(W,H);M.px=new Uint32Array(M.im.data.buffer);return cuKeep(key,M)}
 /* 色表：反光、最暗、暗、半明、亮、最亮 */
 const cuTone=(C,n)=>{const t=cuB(n*3),S=[0,.15,.34,.56,.78,1];for(let i=0;i<n;i++){const v=i/(n-1);let k=0;while(k<4&&v>S[k+1])k++;const z=(v-S[k])/(S[k+1]-S[k]);t.set(mixC(k?C[k]:mixC(C[1],C[0],.55),C[k+1],k?cuS(.12,.88,z):z),i*3)}return t};
 /* 太阳高度 → 上光、侧光、底光 */
@@ -916,35 +920,129 @@ function putMoon(g,x,y,r,q,o){g.save();g.globalAlpha=o;cuOp(g,'lighter');glow(g,
  g.clip();for(const[a,b,z]of[[.3,-.35,.3],[.45,.2,.22],[-.1,.35,.26],[-.4,-.2,.2]]){g.fillStyle='rgba(206,186,150,.12)';g.beginPath();g.arc(a*r,b*r,z*r,0,7);g.fill()}g.restore()}
 /* 星星和银河画在透明的纸上，留着反复用 */
 const LYR=new Map(),lay=(k,g,w,h,sig,f)=>{const D=g.getTransform().a,W=Math.ceil(w*D),H=Math.ceil(h*D);k+=W;let c=LYR.get(k);if(!c)LYR.set(k,c=document.createElement('canvas'));const t=[W,H,sig].join();if(c.t!==t){c.t=t;c.width=W;c.height=H;const l=c.getContext('2d');l.setTransform(D,0,0,D,0,0);f(l)}return c},put2=(g,c,w,h,a=1)=>{if(a<=.01)return;g.globalAlpha=a;g.drawImage(c,0,0,w,h);g.globalAlpha=1};
+/* ---------- 天气 ----------
+   q.x 是那一刻的天气，都是 0 到 1：c 中低云，n 大朵的云在不在，v 高处的薄云，r 雨，s 雪，f 雾，b 打雷。没有天气资料时没有 q.x，照平常的天空画。 */
+/* 天气变了才重画：每半小时取一组数，拼成钥匙 */
+const wxKey=wx=>wx.map((X,i)=>i%3?"":X?[X.c,X.r,X.s,X.f,X.b].map(v=>Math.round(v*9)).join(""):"-").join("");
+const wxG=X=>cuX(cuS(.7,.95,X.c),.92*cuI(1,X.r*8),.92*cuI(1,X.s*8),X.f*.85);
+/* 阴天的天色和云色，按太阳高度；雨大就再暗一点，下雪亮一点 */
+const wxSk=keyed([[-17,'0b1127 131c3a 1f2b50 2f3d64'],[-9,'181f40 2f3661 4d527c 686789'],[-4,'333a62 5d6088 8b83a1 b9a1ac'],[0,'525d7e 8186a3 b4a7b7 dac1b8'],[6,'66758f 919eb3 bcc5cf dfdad1'],[15,'6b7f99 98a8ba bfcad4 dfe6ea'],[35,'748aa3 a2b2c3 c8d2dc e4ebef']]),
+ wxTn=keyed([[-17,'27345c 151d3b 222d52 34436d 4e6089 6d80a4'],[-9,'464b72 2a3058 464b70 5f628a 7e7ba3 9d96b1'],[-4,'736e90 42466d 63658b 89849f b3a3b1 d4bbb9'],[0,'9b8fa6 5c6486 82839f aba4b3 d0bfbf ebd9cf'],[6,'9ba7b9 66758f 8c9ab0 b3bdca d6d9dc f0ece5'],[15,'96a7bb 627690 8a9bb0 b0becb d5dde3 f1f5f6'],[35,'9fb0c2 6b8098 92a3b6 b9c6d1 dbe3e9 f5f8f9']]),
+ wxDk=(c,X,H)=>{const d=.5+.5*clamp((H+12)/16),k=1-(.2*X.r+.12*X.b)*d+.05*X.s;return c.map((v,i)=>v*(1-(1-k)*[1.18,1.02,.78][i]))},wxSky=(H,X)=>wxSk(H).map(c=>wxDk(c,X,H)),wxTone=(H,X,f)=>{const T=wxTn(H).map(c=>wxDk(c,X,H));return f?T.map((c,i)=>i>2?mixC(c,T[i-1],.4+.35*X.r):c):T};
+/* 晴天留在天边的几朵小云 */
+const wxFew=(w,h,i)=>(O,r)=>{const U=h*cuI(1,.45+w/h/5),c=(x,y,z,M,d,o)=>cuGroup(O,r,w*x,h*y,U*z,M,d,o),b=(x,l,y,t,d)=>cuBank(O,r,w*x,l,h*y,U,t,d);
+ if(!i){b(.45,.85,.9,.06,.68);b(.4,.6,.97,.1,.45);c(.13,1.03,.8,[[.04,.13,.09],[-.17,.06,.1],[.2,.05,.09],[.02,.02,.13]],.2);c(.8,1.04,.85,[[.02,.24,.12],[-.17,.15,.11],[.2,.14,.12],[.02,.06,.17],[-.38,.03,.09],[.42,.03,.1]],.08);c(.45,.74,1,[[-.05,.02,.03],[.02,.03,.045],[.1,.012,.03]],.3,{as:2,b:h*.745,k:5});return[[w*.3,h*.17,h*.72,h*.1,-.12,.5,.8]]}
+ b(.62,.95,.9,.06,.68);b(.7,.6,.97,.1,.42);c(.88,1.03,.85,[[.02,.18,.11],[-.15,.09,.1],[.17,.1,.12],[.02,.02,.14]],.16);c(.22,1.04,.85,[[0,.22,.12],[-.2,.14,.12],[.19,.12,.11],[.02,.05,.17],[-.42,.03,.1],[.4,.03,.09]],.06);c(.57,.68,1,[[-.1,.012,.03],[-.01,.035,.05],[.1,.015,.035]],.28,{as:2,b:h*.685,k:5});return[[w*.66,h*.16,h*.85,h*.11,-.14,.4,.8]]};
+/* 阴天的云层：像抬头看天花板，越靠近天边越小越扁。亮的一层底上叠两层暗云团，边上薄、透光，中间厚、发暗 */
+function wxDeck(key,w,h,K,sd,flat){const W=cuX(1,cuR(w*K)),H=cuX(1,cuR(h*K)),n=W*H;key=[key,W,H].join();const old=cuOld(key);if(old)return old;const{P,B,X:TX,Y:TY}=cuTex(),C=()=>cuB(n),M={W,H,ix:new Uint32Array(n),rw:new Uint32Array(H+1),A:C(),T:C(),L:C(),R:C(),E:C(),D:C(),cv:document.createElement('canvas')},hz=h*.98;
+ for(let y=0,o=0;y<H;y++){const p=cuI(.99,(y+.5)/K/hz),s=flat?1.25:1/(1.16-p),V=flat?p*2.6:-Math.log(1.16-p)*2.5,fa=cuS(.6,1,p)*(flat?.6:1);for(let x=0;x<W;x++,o++){const u=((x+.5)/K-w/2)/h*s,e=cuN(P,u*70+sd*61,V*70+20);let t=.74+e*.34,D=0;
+  for(const[f,a,b,th,dk]of[[40,17,3,.02,.3],[58,71,119,.12,.4]]){const wx=cuN(P,u*90+a*3,V*90+b)*34,wy=cuN(P,u*90+a+90,V*90+b+50)*24,U=u*f+a*sd+wx,Q=V*f*1.15+b+wy,d=cuN(B,U,Q)*.95+.16*cuN(B,U*2.7+40,Q*2.7+9)+e*.5,m=cuS(th-.2,th+.16,d),c=cuS(th-.05,th+.5,d),l=clamp(.5-cuN(TY,U,Q)*.6);t+=(1-m)*cuS(th-.5,th-.16,d)*.1;t+=(.66-dk*c+.26*(l-.5)-t)*m}
+  M.ix[o]=o;M.A[o]=255;M.T[o]=clamp(t)*255;M.D[o]=(.06+.74*fa)*255}M.rw[y+1]=o}
+ M.cv.width=W;M.cv.height=H;M.cx=M.cv.getContext('2d');M.im=M.cx.createImageData(W,H);M.px=new Uint32Array(M.im.data.buffer);return cuKeep(key,M)}
+/* 高处的薄云：一层淡淡的纱，太阳和月亮外面有一圈光晕，画在日月后面 */
+function wxVeil(g,w,h,X,H,C,sx,sy,sa,mx,my,ma){if(X.v<=.02)return;const c=mixC(C[2],[255,255,255],.1+.28*clamp((H+6)/14)),G=g.createLinearGradient(0,0,0,h);G.addColorStop(0,cssC(c,.26*X.v));G.addColorStop(.55,cssC(c,.5*X.v));G.addColorStop(1,cssC(c,.2*X.v));g.fillStyle=G;g.fillRect(0,0,w,h);
+ for(const[x,y,a,q]of[[sx,sy,sa,[255,250,238]],[mx,my,ma,[206,220,255]]]){if(a<.02)continue;const r=h*.5,R=g.createRadialGradient(x,y,0,x,y,r*1.35);for(const[p,k]of[[0,0],[.62,.02],[.71,.1],[.745,.42],[.79,.2],[1,0]])R.addColorStop(p,cssC(q,k*a*X.v));cuOp(g,'screen');g.fillStyle=R;g.fillRect(x-r*1.4,y-r*1.4,r*2.8,r*2.8);cuOp(g,'source-over')}}
+/* 云层，画在前面那几朵云的后面。日月被云挡住，只透出一团光 */
+function wxBack(g,w,h,X,H,C,gr,i,sx,sy,mx,my,ml){const day=clamp((H+6)/14);
+ if(gr>.01){const M=wxDeck('k'+i,w,h,cuPR(g),i+1),sk=cuB(M.H*3);for(let y=0;y<M.H;y++)sk.set(cuSky(C,y/M.H),y*3);g.globalAlpha=gr;cuPaint(g,w,h,M,()=>[.86,0,0,0,14],()=>0,cuTone(wxTone(H,X),256),256,new Uint32Array(M.W),sk,0);g.globalAlpha=1;
+  if(H>-4){cuOp(g,'screen');glow(g,sx,cuI(sy,h*.7),h*.9,mixC([255,206,170],[255,255,250],day),.26*gr*(1-.7*X.r)*clamp((H+4)/6));cuOp(g,'source-over')}
+  if(ml>.02&&H<-4){cuOp(g,'screen');glow(g,mx,my,h*.7,[150,172,235],.34*gr*ml*(1-.8*X.r));glow(g,mx,my,h*.24,[214,224,255],.3*gr*ml*(1-.9*X.r));cuOp(g,'source-over')}}}
+/* 雾、低处的水汽：在很小的画布上算出浓淡，再放大，边就是软的。F(x) 多浓，K(x) 什么颜色，lo 顶上有多少，bd 横着的雾带有多明显 */
+function wxMist(g,w,h,F,K,sd,lo,bd=0){const W=cuX(2,cuR(w/8)),H=cuX(2,cuR(h/8)),c=document.createElement('canvas'),{P}=cuTex();c.width=W;c.height=H;const l=c.getContext('2d'),I=l.createImageData(W,H),D=I.data;
+ for(let x=0;x<W;x++){const u=(x+.5)/W*w,f=F(u);if(f<=.01)continue;const C=K(u);for(let y=0;y<H;y++){const p=(y+.5)/H,o=(y*W+x)*4;D[o]=C[0];D[o+1]=C[1];D[o+2]=C[2];const z=cuN(P,u/h*24+sd*40,p*78+sd*9);D[o+3]=f*clamp(lo+p*1.15+.95*z+bd*Math.sin(p*15+z*7+u/h*.35))*250}}
+ l.putImageData(I,0,0);g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(c,0,0,w,h);g.restore()}
+function wxFront(g,w,h,X,H,C,gr,i){const m=cuX(X.f,.34*X.r,.3*X.s);if(m<=.02)return;const c=mixC(mixC(C[2],C[3],.55),[96,112,156],.42*clamp((-H-4)/8));wxMist(g,w,h,()=>m,()=>c,i+2,.26,.1*X.f)}
+/* 落下来的雨和雪：一小块四方连续的图，铺满以后由 CSS 往下移（见 .fall），不用每帧重画 */
+const wxTL={};
+function wxTile(k,far){const key=k+far;if(wxTL[key])return wxTL[key];const c=document.createElement('canvas'),Z=256,Y=far?380:520;c.width=Y*2;c.height=Z*2;const g=c.getContext('2d');g.scale(2,2);
+ for(let i=0,n=k==='r'?(far?110:58):(far?70:34);i<n;i++){const x=rnd(i*3.7+far*50)*Y,y=rnd(i*5.1+far*70)*Z,z=rnd(i*7.3+far*90);
+  for(const dy of[0,-Z])if(k==='r'){const l=far?9+9*z:20+24*z,G=g.createLinearGradient(0,y+dy,0,y+dy+l),a=far?.22+.2*z:.34+.34*z;G.addColorStop(0,'rgba(240,246,255,0)');G.addColorStop(.8,`rgba(240,246,255,${a.toFixed(2)})`);G.addColorStop(1,'rgba(240,246,255,0)');g.fillStyle=G;const b=far?.8:1.2+.5*z;g.fillRect(x-b/2,y+dy,b,l)}
+  else for(const dx of[0,-Y,Y]){const r=far?.8+.7*z:1.7+1.5*z,G=g.createRadialGradient(x+dx,y+dy,0,x+dx,y+dy,r);G.addColorStop(0,'rgba(255,255,255,.95)');G.addColorStop(far?.6:.45,'rgba(255,255,255,.85)');G.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=G;g.fillRect(x+dx-r,y+dy-r,r*2,r*2)}}
+ return wxTL[key]=c}
+/* 一道闪电：从 (x,y) 往下劈 l 高，带两根小叉 */
+function wxBolt(g,x,y,l,sd,z=1){const go=(x,y,l,w,k)=>{const P=[[x,y]];let a=x;for(let i=1;i<=7;i++){a+=(rnd(sd+i*3.3+k)-.5)*l*.2;P.push([a,y+l*i/7])}for(const[b,al]of[[w*7,.08],[w*3.4,.18],[w,1]]){g.strokeStyle=`rgba(${al===1?'255,252,238':'206,190,255'},${al})`;g.lineWidth=b;g.beginPath();P.forEach(([u,v],i)=>i?g.lineTo(u,v):g.moveTo(u,v));g.stroke()}return P};
+ g.save();g.lineCap=g.lineJoin='round';const P=go(x,y,l,1.7*z,0);go(...P[2],l*.42,.9*z,11);go(...P[4],l*.3,.8*z,23);g.restore()}
+/* 长条里按钟点画天气：wx 是每 10 分钟一份。云多的钟点云就大，晴的钟点没有云 */
+const wxDay=(w,h,sd,wx)=>(O,r)=>{const n=wx.length-1,at=x=>wx[cuX(0,cuI(n,cuR(x/w*n)))];
+ for(let x=h*(.05+.3*r());x<w+h*.2;){const X=at(x),c=X?cuX(X.c,X.r||X.s?.9:0):.45,a=r(),b=r(),q=r(),e=r(),x0=x;
+  if(c<.12){if(a<.4)cuBank(O,r,x0,.2+.2*b,h*.985,h,.07,.6);x+=h*(.5+.4*q);continue}
+  if(c<.3||a>c*.9+.42){cuBank(O,r,x0,.3+.4*q,h*(.93+.04*b),h,.1,.42);x+=h*(.35+.35*e);continue}
+  const z=(.36+.62*c)*(q<.4?.5+.5*q:q<.8?.8+.6*(q-.4):1.2+.7*(q-.8)),f=b<.5?-1:1;x+=h*(.16+.62*z)*(.8+.5*e);
+  cuGroup(O,r,x0,h*1.04,h*z,[[.04,.34,.14],[-.17,.24,.15],[.24,.19,.14],[.05,.12,.19],[-.42,.07,.14],[.5,.05,.13],[-.68,.02,.1],[.76,.015,.09]].map(([u,v,k])=>[u*f,v+.07*(b-.5),k]),.05+.16*e,{m:1,as:1.2})}return[]};
+function wxFall(g,w,h,wx,sd){const n=wx.length-1,at=x=>wx[cuX(0,cuI(n,cuR(x/w*n)))];g.save();g.lineCap='round';
+ for(let i=0,m=w*2.4|0;i<m;i++){const x=rnd(i*2.3+sd*40)*w,X=at(x),z=rnd(i*4.1+sd*9),y=h*(.12+.88*rnd(i*6.7+sd));
+  if(X.r>rnd(i*8.9)*.95){const l=h*(.07+.11*z);g.strokeStyle=`rgba(238,245,255,${(.16+.26*z).toFixed(2)})`;g.lineWidth=.5+.35*z;g.beginPath();g.moveTo(x,y);g.lineTo(x-l*.16,y+l);g.stroke()}
+  else if(X.s>rnd(i*8.9)*.95){g.fillStyle=`rgba(255,255,255,${(.55+.4*z).toFixed(2)})`;g.beginPath();g.arc(x,y,.6+.7*z,0,7);g.fill()}}
+ for(let i=0,l=-1e9;i<=n;i++){const X=wx[i],x=i/n*w;if(X.b>.5&&x-l>h*1.3){l=x;wxBolt(g,x+h*.3,h*.16,h*.46,i+sd*7,.55)}}g.restore()}
 /* 一扇窗：那个人头顶此刻的天 */
-function paintWin(g,w,h,q,i){const H=q.s.h,hz=h*.97,C=(q.up?SKrise:SKset)(H),n=starOp(H),xs=o=>w/2+o.a/Math.max(o.w,8)*w*.4,ym=v=>skyY(v,hz,h*.17),sx=xs(q.s),sy=ym(H),mx=xs(q.m),my=ym(q.m.h),sf=clamp((H+4)/1.5),sun=sf>0,mf=clamp((q.m.h+2)/8),moon=mf>0,mr=h*.08,sr=h*(.066+.03*clamp((12-H)/14));
+function paintWin(g,w,h,q,i){const X=q.x,gr=X?wxG(X):0,bg=X?X.n:1,cl=1-gr,H=q.s.h,hz=h*.97,C0=(q.up?SKrise:SKset)(H),C=gr?C0.map((c,k)=>mixC(c,wxSky(H,X)[k],gr*.94)):C0,n=starOp(H)*cl*(X?1-.6*X.v:1),xs=o=>w/2+o.a/Math.max(o.w,8)*w*.4,ym=v=>skyY(v,hz,h*.17),sx=xs(q.s),sy=ym(H),mx=xs(q.m),my=ym(q.m.h),th=clamp(1-2.4*gr),sf=clamp((H+4)/1.5)*th,sun=sf>0,ml=clamp((q.m.h+2)/8),mf=ml*th,moon=mf>0,mr=h*.08,sr=h*(.066+.03*clamp((12-H)/14));
  const G=g.createLinearGradient(0,0,0,h);[0,.36,.72,1].forEach((p,k)=>G.addColorStop(p,cssC(C[k])));g.fillStyle=G;g.fillRect(0,0,w,h);
  if(n>.02){cuOp(g,'lighter');put2(g,lay('m'+i,g,w,h,'',l=>putMilky(l,w,h,1,i+3)),w,h,n*(1-.6*mf*q.k));cuOp(g,'source-over');put2(g,lay('s'+i,g,w,h,'',l=>putStars(l,0,0,w,h*.95,i*50+7,()=>1)),w,h,n)}
  if(n>.6){const x=w*(i?.2:.7),y=h*.14,l=h*.42,u=clamp((x-mx+(my-y)*.42)/l/1.1764),fa=1-mf*(1-clamp(Math.hypot(mx-x+u*l,my-y-u*l*.42)/mr/1.3-1))/* 月亮挨近流星时，流星淡掉 */,E=g.createLinearGradient(x,y,x-l,y+l*.42);E.addColorStop(0,'rgba(255,255,255,0)');E.addColorStop(1,`rgba(255,255,255,${(.85*fa*(n-.6)/.4).toFixed(2)})`);g.strokeStyle=E;g.lineWidth=1.1;g.lineCap='round';g.beginPath();g.moveTo(x,y);g.lineTo(x-l,y+l*.42);g.stroke()}
- if(H>-10&&H<16){g.save();g.translate(sx,hz);g.scale(3,1);glow(g,0,0,h*.85,q.up?[255,178,158]:[255,132,78],.62*clamp((H+10)/7)*clamp((16-H)/12));g.restore()}
+ if(X)wxVeil(g,w,h,X,H,C,sx,sy,sf*cl*clamp((H+1)/9),mx,my,mf*cl*q.k*clamp((-H-5)/6));
+ if(H>-10&&H<16){g.save();g.translate(sx,hz);g.scale(3,1);glow(g,0,0,h*.85,q.up?[255,178,158]:[255,132,78],.62*cl*clamp((H+10)/7)*clamp((16-H)/12));g.restore()}
  if(moon)putMoon(g,mx,my,mr,q,clamp(.5-H/16,.42,1)*cuI(1,mf*3));if(sun){g.globalAlpha=sf;putSun(g,sx,sy,sr,H,q.up);g.globalAlpha=1}
- const M=cuBake('w'+i,w,h,cuPR(g),7+i,cuWin(w,h,i)),mo=mf*q.k*clamp((-H-6)/6),kd=clamp((H+11)/5),day=H>-9,A=cuLit(H),B=[.5-.12*mo,(.3+.4*mo)*mf,5],mix=j=>B[j]+(A[j]-B[j])*kd,lx=day?sx:mx,ly=day?sy:my,rm=day?1.15*clamp((H+9)/5):.9*mo*clamp((-9-H)/3),sk=cuB(M.H*3),sd=(x,o,v)=>{const s=(o-x)/h;return s/Math.sqrt(s*s+.09)*v};for(let y=0;y<M.H;y++)sk.set(cuSky(C,y/M.H),y*3);
- cuPaint(g,w,h,M,x=>{const k=sd(x,sx,A[1]*kd)+sd(x,mx,B[1]*(1-kd));return[mix(0),cuX(0,-k),cuX(0,k),Math.exp(-(((lx-x)/h)**2)*2),mix(2)]},y=>rm*Math.exp(-(((ly-y)/h)**2)*2.5),cuTone((q.up?cuMor:cuEve)(H).map((c,k)=>mixC(c,cuMo[k],mo)),256),256,new Uint32Array(M.W),sk,0);
+ if(X)wxBack(g,w,h,X,H,C,gr,i,sx,sy,mx,my,ml*q.k);
+ const mo=mf*q.k*clamp((-H-6)/6),kd=clamp((H+11)/5),day=H>-9,A=cuLit(H),B=[.5-.12*mo,(.3+.4*mo)*mf,5],mix=j=>B[j]+(A[j]-B[j])*kd,lx=day?sx:mx,ly=day?sy:my,rm=day?1.15*clamp((H+9)/5):.9*mo*clamp((-9-H)/3),sd=(x,o,v)=>{const s=(o-x)/h;return s/Math.sqrt(s*s+.09)*v},tn=cuTone((q.up?cuMor:cuEve)(H).map((c,k)=>{c=mixC(c,cuMo[k],mo);return gr?mixC(c,wxTone(H,X,1)[k],gr):c}),256),
+  put=(M,a)=>{if(a<=.01)return;const sk=cuB(M.H*3);for(let y=0;y<M.H;y++)sk.set(cuSky(C,y/M.H),y*3);g.globalAlpha=a;cuPaint(g,w,h,M,x=>{const k=sd(x,sx,A[1]*kd)+sd(x,mx,B[1]*(1-kd));return[mix(0),cuX(0,-k),cuX(0,k),Math.exp(-(((lx-x)/h)**2)*2),mix(2)]},y=>rm*cl*Math.exp(-(((ly-y)/h)**2)*2.5),tn,256,new Uint32Array(M.W),sk,0);g.globalAlpha=1};
+ if(bg<1)put(cuBake('f'+i,w,h,cuPR(g),7+i,wxFew(w,h,i)),clamp((1-bg)*2.5));put(cuBake('w'+i,w,h,cuPR(g),7+i,cuWin(w,h,i)),bg);
  const Z=g.createLinearGradient(0,h*.7,0,h);Z.addColorStop(0,cssC(C[3],0));Z.addColorStop(1,cssC(C[3],.3));g.fillStyle=Z;g.fillRect(0,h*.7,w,h*.3);
  if(sun){g.globalAlpha=sf;const lo=clamp((14-H)/9),E=g.createRadialGradient(sx,sy,0,sx,sy,sr*3),c=mixC([236,250,255],q.up?[255,214,172]:[255,204,118],lo);cuOp(g,'lighter');glow(g,sx,sy,sr*7,[120,150,190],.28*(1-lo));cuOp(g,'screen');glow(g,sx,sy,sr*8,q.up?[255,170,130]:[255,138,66],.72*lo);cuOp(g,'source-over');
   [[0,.98,0],[.17,.92,.05],[.26,.66,.45],[.4,.36,.9],[.62,.12,1],[1,0,1]].forEach(([p,a,k])=>E.addColorStop(p,cssC(mixC([255,254,246],c,k),a)));g.fillStyle=E;g.fillRect(sx-sr*3,sy-sr*3,sr*6,sr*6);g.globalAlpha=1}
- if(H>6&&H<55){g.save();cuOp(g,'lighter');[[.7,.035],[1.05,.075],[1.5,.03]].forEach(([t,r],k)=>{g.fillStyle=`rgba(${['255,236,190','170,220,255','255,210,220'][k]},.09)`;g.beginPath();g.arc(sx+(w/2-sx)*t*1.5+w*.05*t,sy+(h*.7-sy)*t,h*r,0,7);g.fill()});g.restore()}}
+ if(X)wxFront(g,w,h,X,H,C,gr,i);
+ if(H>6&&H<55&&cl>.02){g.save();g.globalAlpha=cl*(X?1-.7*X.v:1);cuOp(g,'lighter');[[.7,.035],[1.05,.075],[1.5,.03]].forEach(([t,r],k)=>{g.fillStyle=`rgba(${['255,236,190','170,220,255','255,210,220'][k]},.09)`;g.beginPath();g.arc(sx+(w/2-sx)*t*1.5+w*.05*t,sy+(h*.7-sy)*t,h*r,0,7);g.fill()});g.restore()}}
 /* 一整天的长条：每一列按当时的太阳高度上色，云色前后匀开 */
-function paintStrip(g,w,h,al,up,seed){const n=al.length-1,wi=Math.ceil(w),sc=al.map((v,i)=>(up[i]?SKrise:SKset)(v)),c0=al.map((v,i)=>cuTone((up[i]?cuMor:cuEve)(v).map((c,k)=>mixC(c,cuMo[k],.55*clamp((-v-7)/8))),64)),rs=2*cuX(1,cuR(h*.3/w*n)),ct=c0.map((_,i)=>{const o=cuF(192);let z=0;for(let j=-rs;j<=rs;j++){const q=rs+1-Math.abs(j),a=c0[cuX(0,cuI(n,i+j))];z+=q;for(let k=0;k<192;k++)o[k]+=a[k]*q}return o.map(v=>v/z)}),pos=x=>{const t=clamp(x/w)*n,i=cuI(n-1,t|0);return[i,t-i]},hat=x=>{const[i,k]=pos(x);return al[i]+(al[i+1]-al[i])*k},col=x=>{const[i,k]=pos(x);return sc[i].map((c,j)=>mixC(c,sc[i+1][j],k))};
+function paintStrip(g,w,h,al,up,seed,wx){const n=al.length-1,wi=Math.ceil(w),sm=(F,e=9)=>{const v=al.map((_,i)=>wx&&wx[i]?F(wx[i]):0);return wx?v.map((_,i)=>{let a=0,b=0;for(let j=-e;j<=e;j++){const k=e+1-Math.abs(j);a+=k*v[cuX(0,cuI(n,i+j))];b+=k}return a/b}):v},gr=sm(X=>wxG({...X,f:0})),sR=sm(X=>X.r),sS=sm(X=>X.s),sB=sm(X=>X.b),wq=i=>({r:sR[i],s:sS[i],b:sB[i]}),sc=al.map((v,i)=>{const C=(up[i]?SKrise:SKset)(v),S=gr[i]&&wxSky(v,wq(i));return S?C.map((c,k)=>mixC(c,S[k],gr[i]*.94)):C}),c0=al.map((v,i)=>{const T=gr[i]&&wxTone(v,wq(i),1);return cuTone((up[i]?cuMor:cuEve)(v).map((c,k)=>{c=mixC(c,cuMo[k],.55*clamp((-v-7)/8));return T?mixC(c,T[k],gr[i]):c}),64)}),rs=2*cuX(1,cuR(h*.3/w*n)),ct=c0.map((_,i)=>{const o=cuF(192);let z=0;for(let j=-rs;j<=rs;j++){const q=rs+1-Math.abs(j),a=c0[cuX(0,cuI(n,i+j))];z+=q;for(let k=0;k<192;k++)o[k]+=a[k]*q}return o.map(v=>v/z)}),pos=x=>{const t=clamp(x/w)*n,i=cuI(n-1,t|0);return[i,t-i]},hat=x=>{const[i,k]=pos(x);return al[i]+(al[i+1]-al[i])*k},col=x=>{const[i,k]=pos(x);return sc[i].map((c,j)=>mixC(c,sc[i+1][j],k))};
  for(let x=0;x<w;x++){const C=col(x),G=g.createLinearGradient(0,0,0,h);[0,.36,.74,1].forEach((p,k)=>G.addColorStop(p,cssC(C[k])));g.fillStyle=G;g.fillRect(x,0,1.6,h)}
- putStars(g,0,0,w,h*.76,seed*50+3,f=>starOp(hat(f*w)),.8);
- const lx=al.indexOf(cuX(...al))/n*w,M=cuBake('d'+seed,w,h,cuPR(g),31+seed*7,cuDay(w,h,seed)),t=cuB(wi*192),bx=new Uint32Array(M.W),sk=cuB(M.W*3);
+ putStars(g,0,0,w,h*.76,seed*50+3,f=>starOp(hat(f*w))*(1-gr[cuR(f*n)]),.8);
+ if(gr.some(v=>v>.02)){/* 阴的钟点叠上云层，左右慢慢化开 */const c=document.createElement('canvas'),D=cuPR(g);c.width=cuR(w*D);c.height=cuR(h*D);const l=c.getContext('2d');l.scale(D,D);const M=wxDeck('e'+seed,w,h,D,seed+4,1),t=cuB(wi*192),bx=new Uint32Array(M.W),sk=cuB(M.W*3);for(let x=0;x<wi;x++){t.set(cuTone(wxTone(hat(x),wq(cuR(x/w*n))),64),x*192)}for(let x=0;x<M.W;x++){const u=x/M.W*w;bx[x]=(u|0)*64;sk.set(cuSky(col(u),.6),x*3)}cuPaint(l,w,h,M,()=>[.86,0,0,0,14],()=>0,t,64,bx,sk,3);const G=l.createLinearGradient(0,0,w,0);gr.forEach((v,i)=>G.addColorStop(i/n,`rgba(0,0,0,${v.toFixed(2)})`));cuOp(l,'destination-in');l.fillStyle=G;l.fillRect(0,0,w,h);g.drawImage(c,0,0,w,h)}
+ const lx=al.indexOf(cuX(...al))/n*w,M=wx?cuBake('x'+seed+wxKey(wx),w,h,cuPR(g),31+seed*7,wxDay(w,h,seed,wx)):cuBake('d'+seed,w,h,cuPR(g),31+seed*7,cuDay(w,h,seed)),t=cuB(wi*192),bx=new Uint32Array(M.W),sk=cuB(M.W*3);
  for(let x=0;x<wi;x++){const[i,k]=pos(x),a=ct[i],b=ct[i+1];for(let j=0;j<192;j++)t[x*192+j]=a[j]+(b[j]-a[j])*k}for(let x=0;x<M.W;x++){const u=x/M.W*w;bx[x]=(u|0)*64;sk.set(cuSky(col(u),.9),x*3)}
- cuPaint(g,w,h,M,x=>{const H=hat(x),z=clamp((H+12)/10),[a,b,c]=cuLit(H).map((v,i)=>{const q=[.6,.36,8][i];return q+(v-q)*z}),s=(lx-x)/w*5,k=s/Math.sqrt(s*s+.3)*b;return[a,cuX(0,-k),cuX(0,k),Math.exp(-((H/6)**2)),c]},()=>.9,t,64,bx,sk,3)}
+ cuPaint(g,w,h,M,x=>{const H=hat(x),z=clamp((H+12)/10),[a,b,c]=cuLit(H).map((v,i)=>{const q=[.6,.36,8][i];return q+(v-q)*z}),s=(lx-x)/w*5,k=s/Math.sqrt(s*s+.3)*b;return[a,cuX(0,-k),cuX(0,k),Math.exp(-((H/6)**2))*(1-gr[cuR(clamp(x/w)*n)]),c]},()=>.9,t,64,bx,sk,3);
+ if(wx){const f4=sm(X=>X.f,5),r4=sm(X=>X.r,3),s4=sm(X=>X.s,3),fa=x=>{const t=clamp(x/w)*n,i=cuI(n-1,t|0);return f4[i]+(f4[i+1]-f4[i])*(t-i)};if(f4.some(v=>v>.02))wxMist(g,w,h,fa,x=>{const C=col(x);return mixC(mixC(C[2],C[3],.5),mixC([112,126,168],[246,248,251],cuS(-13,5,hat(x))),.62)},seed+6,-.02,.26);wxFall(g,w,h,al.map((_,i)=>({r:r4[i],s:s4[i],b:wx[i]?.b||0})),seed+1)}}
 const skDpr=()=>Math.min(2,devicePixelRatio||1)*(tlDrag?.on?.62:1);/* 拖动时画得粗一点，松手再画细 */
 const fitCv=(c,w,h)=>{const d=skDpr(),W=Math.round(w*d),H=Math.round(h*d);if(c.width!==W||c.height!==H){c.width=W;c.height=H}const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);return g};
 /* 卡片上的小窗：那个人头顶此刻的天，从左到右是升起到落下 */
 const putWin=(i,q,w,h)=>{const g=fitCv($('#skw'+i),w,h);g.clearRect(0,0,w,h);paintWin(g,w,h,q,i)};
 /* 时间轴上一整天的长条：画一次就留着，重画页面时直接贴上 */
 const SKS=new Map();
-function putStrip(cv,i,x,y,w,h,al,up){const k=[w,h,skDpr(),al.map(v=>v.toFixed(1)).join()].join('|');let c=SKS.get(i);if(!c||c.k!==k){c=document.createElement('canvas');c.k=k;paintStrip(fitCv(c,w,h),w,h,al,up,i);SKS.set(i,c)}
+function putStrip(cv,i,x,y,w,h,al,up,wx){const k=[w,h,skDpr(),al.map(v=>v.toFixed(1)).join(),wx?wxKey(wx):''].join('|');let c=SKS.get(i);if(!c||c.k!==k){c=document.createElement('canvas');c.k=k;paintStrip(fitCv(c,w,h),w,h,al,up,i,wx);SKS.set(i,c)}
  const g=cv.getContext('2d');g.save();g.beginPath();g.moveTo(x,y+h);g.lineTo(x,y+9);g.quadraticCurveTo(x,y,x+9,y);g.lineTo(x+w-9,y);g.quadraticCurveTo(x+w,y,x+w,y+9);g.lineTo(x+w,y+h);g.clip();g.drawImage(c,x,y,w,h);g.restore()}
-/* 换城市：钟点、时差和天空都跟着城市走。同一个时区里换，直接记下；换了时区要问从哪天起，以前的聊天和作息才不会跟着变。
+/* ---------- 天气的资料 ----------
+   来自 Open-Meteo（免费，不用密钥，CC BY 4.0，显示的地方要写来源）。只发城市的经纬度，不发名字和聊天；设置里可以关。
+   存在 kv 表的 wx 里，不进 S，也不进备份。没网就用上次拿到的；没有资料的钟点照平常的天空画。
+   时间一定用 unixtime 拿：它给的当地钟点整段只用一个时差，跨过夏令时会差一小时。 */
+let WX={},wxBusy=false,wxNext=0,wxBad=false,wxSeen=0;const WXQ=new Map(),WXF=['T','k','l','m','h'];
+const wxOn=()=>S.settings.wx!==false,wxK=c=>c.la.toFixed(2)+','+c.lo.toFixed(2),wxAsk=c=>{if(c)WXQ.set(wxK(c),c)};
+const wxClean=o=>Object.fromEntries(Object.entries(o&&typeof o==='object'?o:{}).filter(([,d])=>d&&typeof d.at==='number'&&d.at>Date.now()-8*864e5&&typeof d.t0==='number'&&WXF.every(k=>Array.isArray(d[k])&&d[k].length===d.k.length&&d[k].every(v=>v===null||typeof v==='number'))));
+/* 天气代码（WMO）：名字、雨、雪、雾、雷 */
+const WXC={45:['雾',0,0,1],48:['冻雾',0,0,1],51:['毛毛雨',.18],53:['毛毛雨',.24],55:['毛毛雨',.32],56:['冻雨',.3],57:['冻雨',.45],61:['小雨',.42],63:['中雨',.65],65:['大雨',1],66:['冻雨',.5],67:['冻雨',.85],71:['小雪',0,.42],73:['中雪',0,.7],75:['大雪',0,1],77:['小雪',0,.36],80:['阵雨',.5],81:['阵雨',.7],82:['强阵雨',1],85:['阵雪',0,.5],86:['大阵雪',0,.95],95:['雷雨',.75,0,0,1],96:['雷雨夹冰雹',.85,0,0,1],97:['强雷雨',1,0,0,1],99:['雷雨夹冰雹',1,0,0,1]};
+const wxHr=(d,i)=>{const k=WXC[d.k[i]],c=1-(1-d.l[i]/100)*(1-d.m[i]/100);return{c,v:d.h[i]/100*(1-c),r:k?.[1]||0,s:k?.[2]||0,f:k?.[3]||0,b:k?.[4]||0,n:c>=.25||k?1:0,w:k?k[0]:''}};
+/* 某个城市某一刻的天气。云、雾、气温是整点那一刻的，前后匀着变；雨雪的代码说的是前面那一个小时 */
+function wxAt(c,ms){const d=wxOn()&&WX[wxK(c)];if(!d)return null;const p=(ms/1e3-d.t0)/3600,i=Math.floor(p),u=p-i;if(i<0||i+1>=d.k.length||[i,i+1].some(j=>WXF.some(k=>d[k][j]===null)))return null;
+ const A=wxHr(d,i),B=wxHr(d,i+1),N=i+2<d.k.length&&d.k[i+2]!==null?wxHr(d,i+2):B,q=cuS(.3,.7,u),mx=(k,t)=>A[k]+(B[k]-A[k])*t,fall=k=>u<.15?mx(k,.5+u/.3):u>.85?B[k]+(N[k]-B[k])*(u-.85)/.3:B[k],near=u<.5?A:B;
+ const x={c:mx('c',u),v:mx('v',u),n:mx('n',q),f:mx('f',q),r:fall('r'),s:fall('s'),b:B.b,t:d.T[i]+(d.T[i+1]-d.T[i])*u};
+ x.w=B.r||B.s?B.w:near.f?near.w:x.c>=.85?'阴':x.c>=.25?'多云':x.v>=.5?'薄云':'晴';return x}
+/* 两个人的城市各要一份，一小时更新一次；没拿到就过五分钟再试 */
+async function wxLoad(){const now=Date.now(),L=[...WXQ.values()].filter(c=>!(WX[wxK(c)]?.at>now-36e5)).slice(0,6);if(!wxOn()||wxBusy||now<wxNext||document.hidden||!L.length)return;wxBusy=true;
+ const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),15e3),q=k=>L.map(c=>c[k].toFixed(2)).join();
+ try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${q('la')}&longitude=${q('lo')}&hourly=temperature_2m,weather_code,cloud_cover_low,cloud_cover_mid,cloud_cover_high&past_days=2&forecast_days=8&timeformat=unixtime&timezone=GMT`,{signal:ac.signal,credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)throw new Error(r.status);
+  const j=await r.json(),o={};(Array.isArray(j)?j:[j]).forEach((e,i)=>{const h=e?.hourly;if(h&&L[i])o[wxK(L[i])]={at:Date.now(),t0:h.time?.[0],T:h.temperature_2m,k:h.weather_code,l:h.cloud_cover_low,m:h.cloud_cover_mid,h:h.cloud_cover_high}});
+  const got=wxClean(o);if(Object.keys(got).length<L.length)throw new Error('缺资料');WX=wxClean({...WX,...got});wxBad=false;wxNext=0;if(store==='idb')IDB.put('wx',WX).catch(()=>{})}
+ catch(e){wxBad=true;wxNext=Date.now()+3e5}
+ clearTimeout(tm);wxBusy=false;wxDone()}
+/* 拿到以后重画；正在拖就等松手 */
+function wxDone(){if(tab!=='time'||ui.timeSeg!=='ov'||!$('#tlFig'))return;if(tlDrag)return void setTimeout(wxDone,600);if(wxBad)wxNote();else drawTimeline()}
+/* 图下面那句：资料从哪来，什么时候拿的 */
+function wxNote(){const el=$('#wxN');if(!el)return;const at=[...WXQ.keys()].map(k=>WX[k]?.at||0),L=at.filter(Boolean),min=Math.round((Date.now()-Math.min(...L))/6e4),all=L.length===at.length,a=(u,t)=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`;
+ el.innerHTML=!wxOn()||!at.length?'':(wxSeen?`云、雨、雪按 ${a('https://open-meteo.com/','Open-Meteo.com')} 的天气数据画（${a('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')}），${min<1?'刚刚':dur(min)+'前'}更新。`:all&&!wxBad?'天气只有前两天到后七天的，这一天照平常的天空画。':'')
+  +(wxBad&&(!all||min>90)?'现在拿不到新的天气，过几分钟再试。':all||wxBad?'':'正在拿天气…')}
+/* 窗前落下来的雨雪、闪电：是盖在画上的几层，只换图和浓淡，动起来交给 CSS */
+const wxUrl=(()=>{const U={};return(k,f)=>U[k]||(U[k]=`url(${f().toDataURL()})`)})();
+function wxShow(i,x,w,h){const f=$('#wxf'+i),l=$('#wxl'+i),k=x?x.s>.02?'s':x.r>.02?'r':'':'';f.hidden=!k;l.hidden=!(x&&x.b);
+ if(k){if(f.dataset.k!==k){f.dataset.k=k;f.className='fall '+k;[...f.children].forEach((b,j)=>{const far=!j,t=wxTile(k,far);b.style.animationDelay=-(Date.now()%117e3)+'ms';b.style.backgroundImage=wxUrl(k+far,()=>t);b.style.backgroundSize=t.width/2+'px 256px'})}const v=x[k];f.children[0].style.opacity=cuI(1,.4+v*.8).toFixed(2);f.children[1].style.opacity=cuI(1,v*1.4).toFixed(2)}
+ if(!l.hidden&&!l.style.backgroundImage)l.style.backgroundImage=wxUrl('b'+i+Math.round(w),()=>{const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const g=c.getContext('2d'),X=w*(i?.68:.34);g.scale(2,2);glow(g,X,h*.2,h*1.5,[214,206,255],.62);wxBolt(g,X,-2,h*.74,i*13+5,h/150);return c})}
+/* 换城市：钟点、时差、天空和天气都跟着城市走。同一个时区里换，直接记下；换了时区要问从哪天起，以前的聊天和作息才不会跟着变。
    你们用过的城市排在最前面，从两个人的所在地里自动取 */
 const isCityName=s=>WCL.some(c=>c.n===s)||ZONES.some(z=>z[2].split('、').includes(s));
 function citySheet(pid,ms){const p=P(pid);if(!p)return;const h=histAt(p,ms),at=skyOf(h),same=(a,b)=>a.n===b.n&&a.tz===b.tz,used=[];
@@ -956,10 +1054,10 @@ function citySheet(pid,ms){const p=P(pid);if(!p)return;const h=histAt(p,ms),at=s
   back:()=>citySheet(pid,ms),
   from:()=>{const v=$('#cyd').value,d=okD(v)?v:d0;p.tzHist=[...p.tzHist.filter(e=>e.from!==d&&(e.from<d||e.from>h.from)),{from:d,tz:c.tz,place:'',sky}].sort((a,b)=>a.from.localeCompare(b.from));done(`${p.name} ${fmtMD(d)}起在${c.n}`)},
   fix:()=>{const old=h.place;Object.assign(h,{tz:c.tz,place:'',sky});done(said(c,old))}})};
- sheet(`<h2>${esc(p.name)}在哪个城市</h2><p class="sub">${at&&placeOf(h)!==at.n?`「${esc(placeOf(h))}」的天空现在按${esc(at.n)}算。`:'钟点、时差和天空都按这个城市算。'}</p><h3>你们用过的</h3>${chips(used)}${WC.map(([g])=>{const L=all.filter(c=>c.g===g);return L.length?`<h3>${g}</h3>${chips(L)}`:''}).join('')}
+ sheet(`<h2>${esc(p.name)}在哪个城市</h2><p class="sub">${at&&placeOf(h)!==at.n?`「${esc(placeOf(h))}」的天空现在按${esc(at.n)}算。`:'钟点、时差、天空和天气都按这个城市算。'}</p><h3>你们用过的</h3>${chips(used)}${WC.map(([g])=>{const L=all.filter(c=>c.g===g);return L.length?`<h3>${g}</h3>${chips(L)}`:''}).join('')}
  <h3>都不是</h3><button class="btn ghost" data-act="cyz">自己选时区</button><div class="actions"><button class="btn ghost" data-act="close">关闭</button></div>`,{
  cy:el=>{const c=all[+el.dataset.i],sky={n:c.n,la:c.la,lo:c.lo};if(c.tz!==h.tz)return from(c,sky);const old=h.place;h.place='';h.sky=sky;done(said(c,old))},cyz:()=>personEdit(p)})}
-const skyCard=(x,i)=>`<div class="skc"><canvas class="skw" id="skw${i}" role="img" aria-label="${esc(x.name)}头顶的天空"></canvas><div class="in"><span class="nm">${avatar(x,'sm')}<b>${esc(x.name)}</b><button class="lnk" data-act="skycity" data-p="${esc(x.id)}" id="skn${i}"></button></span><span class="tm" id="skt${i}"></span><span class="sd" id="skd${i}"></span></div></div>`;
+const skyCard=(x,i)=>`<div class="skc"><div class="skv"><canvas class="skw" id="skw${i}" role="img" aria-label="${esc(x.name)}头顶的天空"></canvas><i class="fall" id="wxf${i}" hidden><b></b><b></b></i><i class="fla" id="wxl${i}" hidden></i></div><div class="in"><span class="nm">${avatar(x,'sm')}<b>${esc(x.name)}</b><button class="lnk" data-act="skycity" data-p="${esc(x.id)}" id="skn${i}"></button></span><span class="tm" id="skt${i}"></span><span class="sd" id="skd${i}"></span></div></div>`;
 
 /* 我与她的时间 */
 function vTime(){const p=cur();return `<div class="pagehead"><h1>我与${esc(p.name)}的时间</h1></div><div class="segbox"><div class="seg wide">${[['ov','时差与重叠'],['plan','日程'],['sleep','作息']].map(([k,n])=>`<button class="${ui.timeSeg===k?'on':''}" data-act="seg" data-v="${k}">${n}</button>`).join('')}</div>${ui.timeSeg==='ov'?vOverlap():ui.timeSeg==='plan'?vPlans():vSleep()}</div>`}
@@ -1016,7 +1114,7 @@ function vOverlap(){const p=cur(),o=ovData(p),me=S.me;
  <div class="skh"><b id="skW"></b><small id="skTip">拖动下面的把手，看别的时刻</small><button class="btn ghost" id="skBack" data-act="skynow" hidden>回到现在</button></div>
  <div class="skr">${skyCard(me,0)}${skyCard(p,1)}</div>
  <div class="fig" id="tlFig"><canvas id="tlSky" aria-hidden="true"></canvas><svg role="img" aria-label="时间轴：${esc(me.name)}和${esc(p.name)}两边一整天的天空和作息，各自当地钟点对齐"></svg><div class="knob" id="tlKnob" role="slider" tabindex="0" aria-label="选一个时刻" aria-valuemin="0" aria-valuemax="1435"><svg viewBox="0 0 24 24"><path d="m9 7-5 5 5 5M15 7l5 5-5 5"/></svg></div></div>
- <p class="sub">天空按太阳和月亮的真实位置算，不用联网。每条下面是那个人当地的钟点，虚线处那个人过了午夜。</p>
+ <p class="sub">太阳和月亮按真实位置算。<span id="wxN"></span>每条下面是那个人当地的钟点，虚线处那个人过了午夜。</p>
  ${bothHtml()}
  ${aw.length?`<details><summary class="sub" style="cursor:pointer;min-height:40px;display:flex;align-items:center">都醒着（包括有人在忙）的时段</summary><ul class="ovl">${aw.map(r=>li(r,'都醒着')).join('')}</ul></details>`:''}
  <h3>休息日</h3><div class="chips wrap">${offChip(me)}${offChip(p)}</div><p class="sub">请假、放假、旅行时设为休息日：那天按周末的预计作息算，不算忙碌。</p>
@@ -1026,14 +1124,14 @@ function vOverlap(){const p=cur(),o=ovData(p),me=S.me;
 function tlPos(o){const now=Date.now(),inD=t=>t>=o.start&&t<o.start+864e5,own=ui.tlAt!==null&&inD(ui.tlAt);return{at:own?ui.tlAt:inD(now)?now:o.start+parts(now,o.tz).m*6e4,live:!own&&inD(now)}}
 let tlRO,tlDrag=null,tlMs=Date.now();
 function drawTimeline(){const box=$('#tlFig');if(!box)return;const svg=$('svg',box),kn=$('#tlKnob'),p=cur(),who=[S.me,p];let G=null,raf=0;tlDrag=null;
- const draw=()=>{const W=box.clientWidth;if(!W)return;resetCaches();const o=ovData(p),N=o.N,big=W>=600,SH=big?84:56,RH=SH+80,Y0=[0,1].map(i=>32+i*RH+SH+3),OY=32+2*RH-8,H=OY+74,L=52,R=10,pw=W-L-R,x=i=>L+i/N*pw,xm=ms=>L+(ms-o.start)/864e5*pw,sr=big?8:6.5;
+ const draw=()=>{const W=box.clientWidth;if(!W)return;resetCaches();WXQ.clear();wxSeen=0;const o=ovData(p),N=o.N,big=W>=600,SH=big?84:56,RH=SH+80,Y0=[0,1].map(i=>32+i*RH+SH+3),OY=32+2*RH-8,H=OY+74,L=52,R=10,pw=W-L-R,x=i=>L+i/N*pw,xm=ms=>L+(ms-o.start)/864e5*pw,sr=big?8:6.5;
   let g=HATCH('ht')+LATE('lta',pcol('me'))+LATE('ltb',pcol(p.id));const cv=$('#tlSky',box);fitCv(cv,W,H).clearRect(0,0,W,H);
   const rect=(a,b,y,c,op=1)=>`<rect x="${x(a).toFixed(1)}" y="${y}" width="${(x(b)-x(a)).toFixed(1)}" height="22" fill="${c}" fill-opacity="${op}"/>`;
   /* 一整天的天空：每 10 分钟算一次太阳高度，画在底下的画布上；虚线是太阳走过的路 */
-  const sky=(w,y,i)=>{const M=144,al=[],up=[];let arc='',pen=0;
-   for(let j=0;j<=M;j++){const ms=o.start+j*6e5,c=skyOf(histAt(w,ms)),q=c&&skyAt(c,ms),h=q?q.s.h:null;al.push(h);up.push(!!q&&q.up);if(h!==null&&h>=0){arc+=`${pen?'L':'M'}${(L+j/M*pw).toFixed(1)} ${skyY(h,y+SH-3,y+14).toFixed(1)}`;pen=1}else pen=0}
+  const sky=(w,y,i)=>{const M=144,al=[],up=[],wx=[];let arc='',pen=0;
+   for(let j=0;j<=M;j++){const ms=o.start+j*6e5,c=skyOf(histAt(w,ms)),q=c&&skyAt(c,ms),h=q?q.s.h:null;al.push(h);up.push(!!q&&q.up);wx.push(c&&wxAt(c,ms));wxAsk(c);if(h!==null&&h>=0){arc+=`${pen?'L':'M'}${(L+j/M*pw).toFixed(1)} ${skyY(h,y+SH-3,y+14).toFixed(1)}`;pen=1}else pen=0}
    if(al.includes(null))return `<rect x="${L}" y="${y}" width="${pw}" height="${SH}" rx="8" fill="var(--paper)"/><text class="tk" x="${L+pw/2}" y="${y+SH/2+4}" text-anchor="middle">这个时区没有城市资料，画不了天空</text>`;
-   putStrip(cv,i,L,y,pw,SH,al,up);
+   const has=wx.some(Boolean);wxSeen+=has;putStrip(cv,i,L,y,pw,SH,al,up,has?wx:null);
    return `<defs><clipPath id="skc${i}"><path d="M${L} ${y+SH}V${y+9}a9 9 0 0 1 9-9H${L+pw-9}a9 9 0 0 1 9 9V${y+SH}Z"/></clipPath></defs><g clip-path="url(#skc${i})" class="skb" id="skb${i}"><rect x="${L}" y="${y}" width="${pw}" height="${SH}" class="sdim"/><path d="${arc}" class="arc"/>${moonG('mg'+i,sr)}${sunG('sg'+i,sr)}</g>`};
   const row=(arr,y,c,nm,who,marks,lt,i)=>{g+=sky(who,y-SH-3,i)+`<text class="tn" x="${L-8}" y="${y+15}" text-anchor="end">${esc(short(nm,4))}</text>`;
    runs2(arr,kS).forEach(([a,b,v])=>{if(v.l){g+=rect(a,b,y,`url(#${lt})`);return}g+=v.s==='sleep'?rect(a,b,y,v.a?'var(--sleepA)':'var(--line)'):rect(a,b,y,c,v.a?1:.3);if(v.s==='busy')g+=rect(a,b,y,'url(#ht)')});
@@ -1049,13 +1147,13 @@ function drawTimeline(){const box=$('#tlFig');if(!box)return;const svg=$('svg',b
   const now=Date.now();if(now>=o.start&&now<o.start+864e5){const nx=xm(now).toFixed(1);g+=`<g id="tlNow"><line class="nowl" x1="${nx}" y1="14" x2="${nx}" y2="${OY+22}"/><text class="tn" x="${Math.min(W-R-14,Math.max(L+14,nx))}" y="10" text-anchor="middle">现在</text></g>`}
   g+=`<line class="tlh" y1="14" y2="${OY+30}"/><line class="tln" y1="14" y2="${OY+30}"/>`;
   box.style.height=H+'px';svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;kn.style.top=OY+48+'px';
-  const ww=$('#skw0').clientWidth,wh=$('#skw0').clientHeight;G={W,L,pw,o,xm,SH,Y0,sr,ww,wh};put()};
+  const ww=$('#skw0').clientWidth,wh=$('#skw0').clientHeight;G={W,L,pw,o,xm,SH,Y0,sr,ww,wh};put();wxLoad();wxNote()};
  /* 把时刻线、太阳月亮、两张卡片挪到选中的时刻：拖动时只改这些，不重画整张图 */
  const put=()=>{raf=0;const{at,live}=tlPos(G.o),X=G.xm(at);tlMs=at;G.X=X;for(const c of['.tlh','.tln'])for(const k of['x1','x2'])$(c,svg).setAttribute(k,X.toFixed(1));kn.style.left=X+'px';const nw=$('#tlNow');if(nw)nw.style.display=live?'none':'';
-  who.forEach((w,i)=>{const h=histAt(w,at),c=skyOf(h),q=c&&skyAt(c,at),n=parts(at,h.tz),st=stAt(w,at),y=G.Y0[i]-3,b=$('#skb'+i);
+  who.forEach((w,i)=>{const h=histAt(w,at),c=skyOf(h),q=c&&skyAt(c,at),x=c&&wxAt(c,at),n=parts(at,h.tz),st=stAt(w,at),y=G.Y0[i]-3,b=$('#skb'+i);if(q&&x)q.x=x;wxShow(i,q&&x,G.ww,G.wh);
    $('#skw'+i).toggleAttribute('hidden',!q);if(q){putWin(i,q,G.ww,G.wh);if(b)putOrb(b,q,()=>X,H=>skyY(H,y-3,y-G.SH+14),G.sr)}
    $('#skn'+i).textContent=c?placeOf(h)+' ›':'选城市 ›';$('#skt'+i).innerHTML=`<b>${n.t}</b><small>${esc(fmtSDW(n.d))}</small>`;
-   $('#skd'+i).innerHTML=`<i class="stt ${st.s}${st.a?'':' exp'}">${stLabel(st)}</i>${q?`<span class="wd">${skyWd(q)}</span><small>${sunTxt(c,n.d,h.tz)}</small>`:''}`});
+   $('#skd'+i).innerHTML=`<i class="stt ${st.s}${st.a?'':' exp'}">${stLabel(st)}</i>${q?`<span class="wd">${skyWd(q)}${x?`，<b>${x.w} ${Math.round(x.t)}°</b>`:''}</span><small>${sunTxt(c,n.d,h.tz)}</small>`:''}`});
   const df=at-Date.now();$('#skW').textContent=live?'现在':agoTxt(df)+(df>0?'后':'前');$('#skBack').hidden=live;$('#skTip').hidden=!live;
   kn.setAttribute('aria-valuenow',Math.round((at-G.o.start)/6e4));kn.setAttribute('aria-valuetext',who.map(w=>w.name+' '+lclT(w,at)).join('，'))};
  const later=()=>{raf=raf||requestAnimationFrame(put)};
@@ -1506,26 +1604,29 @@ function jumpMsg(id){const m=byId(id);if(!m)return toast('原来的消息已经�
  ui.evOpen='';ui.date=msgTimes(m,p).day;ui.cat='all';ui.q='';go('chats');setTimeout(()=>{const el=$(`.row[data-id="${CSS.escape(id)}"]`);if(el){el.scrollIntoView({block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),2400)}},120)}
 
 function listEditor(list,key){return list.map((c,i)=>`<div class="catr"><input type="color" data-${key}c="${i}" value="${col(c.color)}" aria-label="颜色"><input data-${key}n="${i}" value="${esc(c.name)}" aria-label="名称"><button class="x" data-act="${key}del" data-i="${i}">删除</button></div>`).join('')}
-function settingsSheet(){const s=S.settings;let cats=S.cats.map(c=>({...c})),vts=S.ftypes.map(c=>({...c})),ink=s.ink||'';
+function settingsSheet(){const s=S.settings;let cats=S.cats.map(c=>({...c})),vts=S.ftypes.map(c=>({...c})),ink=s.ink||'',wxv=wxOn();
  const readL=()=>{$$('[data-cn]').forEach(i=>cats[+i.dataset.cn].name=i.value);$$('[data-cc]').forEach(i=>cats[+i.dataset.cc].color=i.value);$$('[data-vn]').forEach(i=>vts[+i.dataset.vn].name=i.value);$$('[data-vc]').forEach(i=>vts[+i.dataset.vc].color=i.value)};
  sheet(`<h2>设置</h2>
  <div class="btnrow"><button class="btn ghost" data-act="pme">我自己的资料、时区和作息</button><button class="btn ghost" data-act="pall">人物管理</button></div>
  <h3>微信名识别</h3><p class="sub">粘贴的聊天里出现这些名字，就自动认出是谁说的。有多个用逗号隔开。</p>
  <div class="grid2"><label>${esc(S.me.name)}（我）的微信名<input id="wx-me" value="${esc(S.me.wxNames.join('，'))}" placeholder="比如：小明"></label>${S.people.map(x=>`<label>${esc(x.name)}的微信名<input data-wxp="${esc(x.id)}" value="${esc(x.wxNames.join('，'))}"></label>`).join('')}</div>
  <h3>看法文字的默认颜色</h3><div class="sw" id="sink"><button class="auto${ink?'':' on'}" data-act="sink" data-c="">默认朱红</button>${INKS.map(c=>swatch(c,c===ink,'sink')).join('')}</div>
+ <h3>天气</h3><p class="sub">天空里的云、雨、雪按真实的天气画。只把你们城市的位置发给天气服务 Open-Meteo，不发名字和聊天。</p>
+ <div class="seg" id="wxsw">${[[1,'显示天气'],[0,'不显示']].map(([v,n])=>`<button class="${wxv===!!v?'on':''}" data-act="wxsw" data-v="${v}">${n}</button>`).join('')}</div>
  <h3>大类（事件的分类）</h3><div id="catl">${listEditor(cats,'c')}</div><button class="lnk" data-act="cadd">+ 新大类</button>
  <h3>收藏的类型</h3><div id="vtl">${listEditor(vts,'v')}</div><button class="lnk" data-act="vadd">+ 新类型</button>
  <div class="actions" style="justify-content:stretch"><button class="btn" style="flex:1" data-act="sset">保存设置</button></div>
- <h3>数据与备份</h3><p class="sub">所有内容只存在这台设备上，不会上传到任何地方。记得定期备份。</p>
+ <h3>数据与备份</h3><p class="sub">聊天、照片和记录只存在这台设备上，不会上传到任何地方。记得定期备份。</p>
  <div class="btnrow"><button class="btn" data-act="bk">备份与恢复</button></div>`,{
  bk:()=>backupSheet(),
  pme:()=>personEdit(S.me),pall:()=>personsSheet(),
  sink:el=>{ink=el.dataset.c||'';$$('#sink [data-act=sink]').forEach(b=>b.classList.toggle('on',(b.dataset.c||'')===ink))},
+ wxsw:el=>{wxv=el.dataset.v==='1';$$('#wxsw button').forEach(b=>b.classList.toggle('on',b===el))},
  cadd:()=>{readL();cats.push({id:uid(),name:'新大类',color:CATCOL[cats.length%CATCOL.length]});$('#catl').innerHTML=listEditor(cats,'c')},
  cdel:async el=>{readL();const c=cats[+el.dataset.i],n=S.events.filter(e=>e.cat===c.id).length;if(n&&!(await ask(`「${c.name}」里有 ${n} 个事件。删除大类后这些事件会变成「未分类」，事件和聊天都还在。`,'删除大类',1)))return;cats.splice(+el.dataset.i,1);$('#catl').innerHTML=listEditor(cats,'c')},
  vadd:()=>{readL();vts.push({id:uid(),name:'新类型',color:'#5c7cfa'});$('#vtl').innerHTML=listEditor(vts,'v')},
  vdel:async el=>{readL();const c=vts[+el.dataset.i],n=S.favs.filter(v=>v.type===c.id).length;if(n&&!(await ask(`「${c.name}」下有 ${n} 条收藏。删除类型后这些收藏仍保留，只是不再有类型。`,'删除类型',1)))return;vts.splice(+el.dataset.i,1);$('#vtl').innerHTML=listEditor(vts,'v')},
- sset:()=>{readL();s.ink=ink;cats.forEach(c=>c.name=c.name.trim()||'未命名');vts.forEach(c=>c.name=c.name.trim()||'未命名');
+ sset:()=>{readL();s.ink=ink;s.wx=wxv;cats.forEach(c=>c.name=c.name.trim()||'未命名');vts.forEach(c=>c.name=c.name.trim()||'未命名');
   const ids=new Set(cats.map(c=>c.id));S.cats=cats;S.events.forEach(e=>{if(e.cat&&!ids.has(e.cat))e.cat=''});if(!ids.has(ui.cat))ui.cat='all';if(ui.catOpen&&ui.catOpen!=='__none'&&!ids.has(ui.catOpen))ui.catOpen='';
   S.me.wxNames=splitNames($('#wx-me').value);$$('[data-wxp]').forEach(i=>{const x=P(i.dataset.wxp);if(x)x.wxNames=splitNames(i.value).filter(n=>!S.me.wxNames.includes(n))});
   const vids=new Set(vts.map(c=>c.id));S.ftypes=vts;S.favs.forEach(v=>{if(!vids.has(v.type))v.type=''});if(!vids.has(ui.ftype))ui.ftype='all';
@@ -1572,7 +1673,7 @@ function backupSheet(){const bk=bkDays(),dsz=JSON.stringify(S).length;let ready=
    if(st==='gesture'){ready=r;btn.textContent='文件好了，点这里保存';btn.dataset.act='bkpicgo';msg(`照片打包好了（${r.ids.length} 张，${MB(r.size)}）。再点一下按钮保存。`);return}
    await picDone(st,r,btn)}finally{bkBusy=false}};
  sheet(`<h2>备份与恢复</h2>
- <p class="sub">所有内容只存在这台设备上，不会上传到任何地方。备份时在分享菜单里选「存储到文件」，放进 iCloud 云盘或「我的 iPad」。</p>
+ <p class="sub">聊天、照片和记录只存在这台设备上，不会上传到任何地方。备份时在分享菜单里选「存储到文件」，放进 iCloud 云盘或「我的 iPad」。</p>
  <div class="bkc"><div><b>文字数据</b><small>聊天、标注、事件、作息、安排、设置 · ${MB(dsz)}<br>上次备份：${bk===null?'从未':bk===0?'今天':bk+' 天前'}</small></div><button class="btn" data-act="bkdata">备份数据</button></div>
  <div class="bkc"><div><b>照片</b><small id="bkpinfo">正在统计…</small></div><button class="btn" id="bkpic" data-act="bkpic">备份新照片</button></div>
  <p class="sub" id="bkmsg" role="status" style="color:var(--ink)"></p>
@@ -1589,7 +1690,7 @@ function backupSheet(){const bk=bkDays(),dsz=JSON.stringify(S).length;let ready=
  bkcopy:async()=>{const t=backupText();try{await navigator.clipboard.writeText(t);markBackup();msg('已复制。粘贴到备忘录，或者发给自己保存。')}catch(e){showText(t)}},
  rspaste:()=>sheet(`<h2>粘贴数据文本恢复</h2><textarea id="rst" rows="8" placeholder="把之前复制的备份文本粘贴到这里"></textarea><div class="actions"><button class="btn ghost" data-act="close">取消</button><button class="btn" data-act="rsgo">恢复</button></div>`,{rsgo:()=>restoreText($('#rst').value)}),
  wipe:async()=>{if(!(await ask('清空所有数据？人物、聊天、标注、事件、作息、安排和收藏（包括照片）都会删除，无法撤销。建议先备份。','全部清空',1)))return;
-  S=DEF();HC.clear();try{await IDB.run('media','readwrite',s=>s.clear())}catch(e){}for(const u of MURL.values())URL.revokeObjectURL(u);MURL.clear();await flush();await refreshPend();closeSheet();go('home');toast('已清空')}});
+  S=DEF();HC.clear();WX={};try{await IDB.run('media','readwrite',s=>s.clear());await IDB.put('wx',{})}catch(e){}for(const u of MURL.values())URL.revokeObjectURL(u);MURL.clear();await flush();await refreshPend();closeSheet();go('home');toast('已清空')}});
  refreshPend().then(picInfo);
  (async()=>{const el=$('#stinfo');if(!el)return;let t='';try{const e=await navigator.storage?.estimate?.();if(e?.usage)t=`这台设备上，聊天手帐一共占用 ${MB(e.usage)}。`}catch(x){}
   t+=persisted?'已开启「长期保存」，系统清理空间时不会删掉这里的数据。':'';el.textContent=t})()}
