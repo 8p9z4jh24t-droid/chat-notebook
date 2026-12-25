@@ -24,6 +24,14 @@
 - 推荐入睡 `recRel(p,d)`：前一晚实际（没记就用前一晚的推荐）比模版晚超过 `thr`，推荐「前一晚 − step」，不早于模版。`nightEv(p,d)` 的 `exp` 是建议入睡 / 预计起床（＝实际或建议入睡＋时长），`act` 是记录，`eff` 用来画图。`stAt` 的 `l` 表示「比预计晚」那段（画斜纹）。
 - 收藏 `favs`：`{id,pid,kind:'photo'|'video'|'chat',type(ftypes 的 id),d,pic,w,h,dur,place,tag,note,where,spans?,quote?,at}`。聊天收藏的 `quote` 是原文快照，原消息删了也还在。旧版的 `videos/vtypes` 由 `fixFavs` 并进来。
 
+## 天空（时间 → 时差与重叠）
+
+- 太阳月亮只用日期和经纬度算（`skyAt`、`sunDay`），不联网，没有图片，都画在 canvas 上：`paintWin` 画两张卡片的窗，`paintStrip` 画时间轴里一整天的长条。
+- `cu` 开头的是云：`cuBake` 把几十个云团叠成几张光照图（每种大小只算一次，约 0.1 秒），之后 `cuPaint` 按太阳高度上色。构图在 `cuWin`、`cuDay`。存亮度要用 `Uint8ClampedArray`，普通的 `Uint8Array` 超过 255 会绕回去变成黑点。
+- 拖动时 `skDpr` 只用 0.62 的精细度，松手再画细。
+- 城市：`WC` 是可以选的，`ZC` 是其余时区的代表城市（时区数据库 zone.tab，公有领域）。选过的记在 `tzHist[].sky={n,la,lo}`；没选过就看地点名里有没有城市名，再没有就用这个时区的第一个。中国大陆只列上海，香港和台北后面写「中国」。
+- `ZONES` 里每个时区的第一个城市要和 `WC` 里同一个时区的第一个同名，不然首页和天空写的地点会不一样。
+
 ## 备份格式
 
 - 数据：`{app:'chat-notebook', kind:'data', format:3, exported, data:S}`。旧版（Claude 版）导出的 `{app, exported, data}` 也能恢复，里面直接写着的图片会自动挪进 media 表。
