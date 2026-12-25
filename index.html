@@ -1943,7 +1943,7 @@ function parseChat(text,base,known){
   if(open){open.text+=(open.text?'\n':'')+l;continue}
   items.push({name:last,text:l,d:cur.d,t:cur.t})}
  const out=items.filter(i=>i.text.trim());return{items:out,names:[...new Set(out.map(i=>i.name).filter(Boolean))]}}
-const knownNames=p=>({me:[S.me.name,'我',...S.me.wxNames].filter(Boolean),them:[p.name,...p.wxNames].filter(Boolean)});
+const knownNames=p=>({me:[S.me.name,'我',...(live(p)?[Y.p.me]:[]),...S.me.wxNames].filter(Boolean),them:[p.name,...(live(p)?[Y.p.n]:[]),...p.wxNames].filter(Boolean)});
 function guessMap(list,p){const nm=knownNames(p),map={},used=new Set();
  for(const n of list){if(nm.me.includes(n)){map[n]='me';used.add('me')}else if(nm.them.includes(n)){map[n]='them';used.add('them')}}
  for(const n of list)if(!map[n]){const side=!used.has('them')?'them':!used.has('me')?'me':'them';map[n]=side;used.add(side)}return map}
