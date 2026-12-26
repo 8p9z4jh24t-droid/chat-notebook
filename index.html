@@ -451,6 +451,8 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .pkgo{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));margin:14px -18px 0;padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
 #cc,#cshow{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;line-height:1.5;overflow-wrap:anywhere}
 @keyframes dside{from{opacity:0;transform:translateX(-10px)}}@keyframes dsideL{from{opacity:0;transform:translateX(10px)}}@keyframes doff{to{opacity:0}}
+/* 下面弹的那一句：照字数撑开，最宽 88vw。以前在手机上只占得到一半，挤成又窄又高的几行，还挡住别的 */
+#toast{width:max-content}
 @media(max-width:899px){.duoT .mg,.duoT .wires{display:none}.shut.bare{min-height:110px}body:has(#thBg:not([hidden])) #toast{bottom:auto;top:calc(112px + env(safe-area-inset-top))}}
 @media(min-width:900px){
  .duow main{max-width:1240px}.ehd{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:0 30px}.estat{flex-direction:column;align-items:flex-end}
@@ -474,6 +476,13 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 #pnk .chip{min-height:44px}
 /* 最近删除 */
 .bnr{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.bnr>div{flex:1;min-width:0}.bnr b{display:block;font-weight:600;line-height:1.4;overflow-wrap:anywhere}.bnr b i{margin-right:8px;font-style:normal;font-weight:500;font-size:13px;color:var(--mute)}.bnr small{display:block;margin-top:3px;color:var(--mute);line-height:1.45}.bnr img{flex:none;width:52px;height:52px;border-radius:10px;object-fit:cover}.bnr>span{flex:none;display:flex;flex-direction:column;align-items:stretch}.bnr .btn{min-height:44px;padding:0 14px;white-space:nowrap}.bnr .lnk{min-height:44px;font-size:14px;color:var(--mute)}
+/* 对方删掉、收回了什么 */
+.told{margin-bottom:14px;padding:4px 18px 14px;border:1px solid color-mix(in srgb,var(--c) 40%,var(--bg));border-radius:var(--r);background:color-mix(in srgb,var(--c) 5%,var(--bg))}.told ul{list-style:none;margin:0;padding:0}.told li{padding:10px 0;border-top:1px solid var(--line)}.told li:first-child{border-top:0}
+.told b{display:block;font-family:var(--serif);font-weight:600;font-size:16px;line-height:1.5;color:var(--k);overflow-wrap:anywhere}.told small{display:block;margin-top:2px;color:var(--mute);line-height:1.5}.told>div{display:flex;gap:10px;margin-top:4px}
+@media(min-width:700px){.told{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;padding:4px 14px 4px 18px}.told>div{margin:0}}
+/* 安排：共同、偷偷。小字：a.m.、p.m. */
+#pold button{min-height:44px}#poldN{margin:6px 0 0}.vtk{margin:6px 0 0}.seg+.dnote,.field+.dnote,label+.dnote{margin-top:12px}.vis.ps button{min-height:54px;text-align:start}.vis.ps small{display:block;font-size:12px;font-weight:400;line-height:1.35;color:var(--mute)}.vis.ps .on[data-v="0"]{color:var(--k)}
+.ap{margin-left:3px;font-family:var(--sans);font-style:normal;font-weight:500;font-size:11px;letter-spacing:0;color:var(--mute);white-space:nowrap}.vau{margin:10px 0 0;font-size:13px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -564,8 +573,8 @@ const DEF=()=>({v:2,q:0,
  settings:{ink:'',hl:['#ffe066','#ffb3c1','#a5d8ff','#b2f2bb','#d0bfff','#ffc078'],lastBackup:0,cur:'p1'},
  cats:[{id:'daily',name:'日常',color:'#868e96'},{id:'dream',name:'梦',color:'#7048e8'},{id:'plan',name:'安排',color:'#1971c2'},{id:'sweet',name:'甜甜的',color:'#d6336c'}],
  ftypes:[{id:'chat',name:'聊天',color:'#c2345a'},{id:'meal',name:'三餐',color:'#f08c00'},{id:'climb',name:'攀岩',color:'#e8590c'},{id:'travel',name:'旅行',color:'#1971c2'},{id:'life',name:'日常',color:'#868e96'}],
- msgs:[],notes:[],events:[],sleep:[],plans:[],favs:[],offdays:[],trash:[]});
-const ARR=['cats','ftypes','msgs','notes','events','sleep','plans','favs','offdays','trash'];
+ msgs:[],notes:[],events:[],sleep:[],plans:[],favs:[],offdays:[],trash:[],told:[]});
+const ARR=['cats','ftypes','msgs','notes','events','sleep','plans','favs','offdays','trash','told'];
 function fixPerson(p,base){p={...base,...p};if(!Array.isArray(p.wxNames))p.wxNames=[];
  if(!Array.isArray(p.tzHist)||!p.tzHist.length||!p.tzHist.every(h=>okD(h.from)&&okTZ(h.tz)))p.tzHist=base.tzHist;
  p.tzHist=[...p.tzHist].sort((a,b)=>a.from.localeCompare(b.from));p.tzHist[0]={...p.tzHist[0],from:'1970-01-01'};
@@ -590,7 +599,7 @@ function fixFavs(o){const vt=Array.isArray(o.vtypes)?o.vtypes:[];
  for(const f of o.favs){if(!['photo','video','chat'].includes(f.kind))f.kind='photo';if(!okD(f.d))f.d=today();if(f.kind==='chat'&&!Array.isArray(f.spans))f.spans=[]}
  return o}
 function migrate0(v){const d=DEF();if(!v||typeof v!=='object')return d;
- if((v.v||1)>=2){const o={...d,...v};for(const k of ARR)if(!Array.isArray(o[k]))o[k]=d[k];o.trash=o.trash.filter(x=>x?.id&&x.d&&typeof x.d==='object');o.settings={...d.settings,...(v.settings||{})};
+ if((v.v||1)>=2){const o={...d,...v};for(const k of ARR)if(!Array.isArray(o[k]))o[k]=d[k];o.trash=o.trash.filter(x=>x?.id&&x.d&&typeof x.d==='object');o.told=o.told.filter(t=>t?.id&&Array.isArray(t.r));o.settings={...d.settings,...(v.settings||{})};
   o.me=fixPerson({...v.me,id:'me'},d.me);o.people=(Array.isArray(v.people)&&v.people.length?v.people:d.people).map((p,i)=>fixPerson(p,{...d.people[0],id:p.id||'p'+i,color:PCOL[i%PCOL.length]}));
   if(!o.people.some(p=>p.id===o.settings.cur))o.settings.cur=o.people[0].id;o.q=Math.max(+o.q||0,o.msgs.length);return o}
  const s=v.settings||{},p=d.people[0],me=d.me;
@@ -760,7 +769,6 @@ const splitNames=v=>String(v||'').split(/[,，、]+/).map(x=>x.trim()).filter(Bo
 const notesOn=ms=>{const ids=new Set(ms.map(m=>m.id));return S.notes.filter(n=>n.spans.some(s=>ids.has(s.m))).length};
 const toggleArr=(o,k,v)=>{o[k]=o[k]||[];const i=o[k].indexOf(v);i<0?o[k].push(v):o[k].splice(i,1)};
 const planAt=p=>p.t?toUtc(p.d,p.t,p.tz||tzOn(P(p.pid)||S.me,p.d)):toUtc(p.d,'00:00',p.tz||tzOn(P(p.pid)||S.me,p.d));
-const sortPlans=L=>L.sort((a,b)=>planAt(a)-planAt(b));
 /* 和参照日期不同时，前面写上具体日期（不用「次日」这种容易看错的说法） */
 function relDay(d,base){return d===base?'':fmtSD(d)+' '}
 function midnights(x,start){const d0=parts(start,tzAt(x,start)).d,out=[];for(let i=1;i<=2;i++){const d=addDays(d0,i),ms=toUtc(d,'00:00',tzOn(x,d));if(ms>start&&ms<start+864e5)out.push({ms,d})}return out}
@@ -809,7 +817,7 @@ function things(){const O=new Map(),Q=new Map(),dp=Y.p?.pid||'',duo=!!dp,o=(n,v)
  const inP=p=>duo&&(p.id==='me'||p.id===dp);
  const per=(p,i)=>({i,n:p.name,wx:p.wxNames,av:isRef(p.avatar)?p.avatar:'',...(p.was?{was:1}:{}),...(p.nick?{nk:p.nick}:{}),...(p.avw===0||p.avw===1?{aw:p.avw}:{}),...(inP(p)?{}:{...(isRef(p.avatar2)?{a2:p.avatar2}:{}),...profOf(p)})}),face=(w,p)=>{if(isRef(p?.avatar))q('V:'+w+':'+sq,{i:p.avatar})};
  o('me',per(S.me,0));S.people.forEach((p,i)=>o('h:'+p.id,per(p,i)));o('cats',S.cats);o('ft',S.ftypes);o('cfg',{ink:S.settings.ink,hl:S.settings.hl,wx:S.settings.wx!==false,stz:S.settings.sleepTz||'',gv:S.settings.give||0});
- if(duo){o('pair',{b:Y.p.b,k:Y.p.k,s:Y.p.s,pid:dp,at:Y.p.at,me:Y.p.me||'',n:Y.p.n||'',on:Y.p.on?1:0,pk:Y.p.pk?1:0});q('P:'+sq,profOf(S.me));const p=P(dp);if(p)q('P:'+seatO(),profOf(p));/* 我给两个人选的头像 */face(sq,S.me);face(seatO(),p);q('N:'+sq,{n:Y.p.me||S.me.name})}
+ if(duo){o('pair',{b:Y.p.b,k:Y.p.k,s:Y.p.s,pid:dp,at:Y.p.at,me:Y.p.me||'',n:Y.p.n||'',on:Y.p.on?1:0,pk:Y.p.pk?1:0,...(Y.p.pl?{pl:1}:{})});q('P:'+sq,profOf(S.me));const p=P(dp);if(p)q('P:'+seatO(),profOf(p));/* 我给两个人选的头像 */face(sq,S.me);face(seatO(),p);q('N:'+sq,{n:Y.p.me||S.me.name})}
  const pe=new Set(duo?S.events.filter(e=>e.pub).map(e=>e.id):[]),pm=new Set(duo?S.msgs.filter(m=>m.pub).map(m=>m.id):[]),sp=(L,f)=>(L||[]).filter(s=>pm.has(s.m)).map(s=>[s.m,s.s,s.e]),my=new Set(S.events.filter(e=>!e.pub).map(e=>e.id));
  /* m.se 是我悄悄归的：那件事对方看得到，但不知道里面有这一句 */
  const ofE=u=>unI(u).split('@')[0],mk=(L,f)=>(L||[]).filter(u=>f(ofE(u),u));
@@ -821,25 +829,25 @@ function things(){const O=new Map(),Q=new Map(),dp=Y.p?.pid||'',duo=!!dp,o=(n,v)
   if(mv.show||mv.done)q(`v:${e.id}:${sq}`,{...say,p:(mv.add||[]).map(x=>[x.at,x.text])},mv.show?{}:{hold:1});else if(say.c||say.r||say.m)o('v:'+e.id,say);
   if(mv.ask||mv.ans||mv.done)q(`k:${e.id}:${sq}`,{q:mv.ask||0,n:mv.ans?[mv.ans.to,mv.ans.y?1:0,mv.ans.at]:0,d:mv.done||0})}
  for(const n of S.notes){if(n.back||!mine(n)){if(!duo){o('n:'+n.id,bare(n));continue}}else if(n.pub&&duo&&n.spans.some(s=>pm.has(s.m))){const s=sp(n.spans);if(s.length<n.spans.length)o('y:'+n.id,{s:n.spans});q('n:'+n.id,{s,x:n.text||'',h:n.sh??1,a:n.at||0,y:sq,k:[n.color||'',n.ink||'']})}else o('n:'+n.id,bare(n));
-  if(duo&&n.back&&n.re?.some(mine))o('y:'+n.id,{s:n.spans,a:n.at||0,...(n.back===2?{b:2}:{})});if(duo&&(n.back||(n.pub&&(!mine(n)||n.spans.some(s=>pm.has(s.m))))))for(const r of n.re||[])if(mine(r))q(`r:${n.id}:${r.id}`,{x:r.text,a:r.at,y:sq,s:sp(n.spans)})}
+  if(duo&&n.back&&n.re?.some(mine))o('y:'+n.id,{s:n.spans,a:n.at||0,...(n.back>1?{b:n.back}:{})});if(duo&&(n.back||(n.pub&&(!mine(n)||n.spans.some(s=>pm.has(s.m))))))for(const r of n.re||[])if(mine(r))q(`r:${n.id}:${r.id}`,{x:r.text,a:r.at,y:sq,s:sp(n.spans)})}
  for(const r of S.sleep)if(!r.pub||!duo||(r.pid!=='me'&&r.pid!==dp))o('s:'+r.id,r);else if(mine(r))q(`s:${ps(r.pid)}:${r.d}:${sq}`,{s:r.sleep||'',w:r.wake||'',n:r.note||'',l:+r.len||0});
- for(const x of S.plans)if(!x.pub||!duo||(x.pid!=='me'&&x.pid!==dp))o('l:'+x.id,x);else{q('l:'+x.id,{w:ps(x.pid),d:x.d,t:x.t||'',z:x.tz||'',n:x.title,o:x.note||'',k:x.kind,x:x.done?1:0,f:pm.has(x.from)?x.from:'',y:wst(x.by)});if(x.from&&mine(x)&&!pm.has(x.from))o('y:'+x.id,{f:x.from})}
+ for(const x of S.plans)if(!x.pub||!duo||(x.pid!=='me'&&x.pid!==dp))o('l:'+x.id,bare(x));else{q('l:'+x.id,{w:ps(x.pid),d:x.d,t:x.t||'',z:x.tz||'',n:x.title,o:x.note||'',k:x.kind,x:x.done?1:0,f:pm.has(x.from)?x.from:'',y:wst(x.by)});if(x.from&&mine(x)&&!pm.has(x.from))o('y:'+x.id,{f:x.from})}
  for(const f of S.favs){if(!f.pub||!duo)o('f:'+f.id,bare(f));else if(mine(f)){const t=ftOf(f.type),s=sp(f.spans);if(s.length<(f.spans||[]).length)o('y:'+f.id,{s:f.spans});
    q('f:'+f.id,{k:f.kind,g:t?.name||'',d:f.d,i:isRef(f.pic)?f.pic:'',w:+f.w||0,h:+f.h||0,u:+f.dur||0,p:f.place||'',t:f.tag||'',n:f.note||'',s,o:(f.kind==='chat'?(f.quote?.length?f.quote:favQuote(f)):[]).map(x=>[wst(x.who),x.text,x.at||0,x.t||'',x.d||'']),a:f.at||0,y:sq},{c:t?.color||''})}
   else if(f.mn)f.mnp?q(`g:${f.id}:${sq}`,{x:f.mn,a:f.mna||0}):o('g:'+f.id,{x:f.mn,a:f.mna||0})}
  return[O,Q]}
 
 /* 和上次同步时的影子比：不一样的就是改过的，记下改的时间。影子 B.m[名字]=[云端的顺序号,时间,指纹（0 是这里没有）,1 表示对方写的,搬走的搬去叫什么]；
-   B.d 是还没传上去的 [时间,指纹（0 是没有了）,1 表示搬到了别处,搬过去叫什么]；B.w 是先到了、等着别的东西的；B.p 是传过的图；B.n 表示这台设备还没整本拿过，先拿再比。
+   B.d 是还没传上去的 [时间,指纹（0 是没有了）,1 表示搬到了别处,搬过去叫什么,怎么没有的（whyGone）]；B.w 是先到了、等着别的东西的；B.p 是传过的图；B.n 表示这台设备还没整本拿过，先拿再比。
    「搬走」（给对方看、收回来、换了号）和「删掉」一定要分清：搬走的，别的设备留着自己那份，直到看见它在那边 */
 /* B.k：这台设备认得哪几种。旧版不认得的，云端早就给过、那时没放，更新以后要再拿一次（pullNew） */
 const KV=2,NEWK={o:/^(me|h)$/,q:/^V$/},newBox=()=>({c:[0,'~'],m:{},d:{},k:KV});
 /* 不在这个信箱里了，那它在另一头叫什么 */
 function goal(b,n,t){if(n[0]==='m')return MOVED.get(n)||t||n;if(!n.startsWith('s:'))return n;const[,p,d]=n.split(':'),r=b==='o'?S.sleep.find(x=>x.id===p&&x.pub):S.sleep.find(x=>!x.pub&&mine(x)&&x.d===d&&(x.pid==='me')===(p===seat()));return!r?n:b==='o'?`s:${r.pid==='me'?seat():seatO()}:${r.d}:${seat()}`:'s:'+r.id}
-function scan(T=things()){const now=Date.now();let gone=0,all=0;
+function scan(T=things()){const now=Date.now();let gone=0,all=0,BX;
  for(const[b,M,N]of[['o',T[0],T[1]],['q',T[1],T[0]]]){const B=Y[b];if(!B||B.n)continue;const D=B.d;
   for(const[n,x]of M){x.j??=JSON.stringify(x.v);const h=cy(x.j+(x.hold?'#':'')),s=B.m[n],d=D[n];x.hs=h;if(s&&s[2]===h){if(d)delete D[n];continue}if(!d||d[1]!==h)D[n]=[Math.max(now,(s?.[1]||0)+1),h]}
-  for(const n in B.m){const s=B.m[n];if(!s[2]||s[3]){if(D[n]&&!M.has(n))delete D[n];continue}const real=/^[menslfh]:/.test(n);if(real)all++;if(M.has(n))continue;const o=D[n]?.[1]===0?D[n]:(D[n]=[Math.max(now,s[1]+1),0]),g=real?goal(b,n,o[3]):n;o[2]=real&&(N.has(g)||(g!==n&&M.has(g)))?1:0;if(o[2]&&g!==n)o[3]=g;if(real&&!o[2])gone++}
+  for(const n in B.m){const s=B.m[n];if(!s[2]||s[3]){if(D[n]&&!M.has(n))delete D[n];continue}const real=/^[menslfh]:/.test(n);if(real)all++;if(M.has(n))continue;const o=D[n]?.[1]===0?D[n]:(D[n]=[Math.max(now,s[1]+1),0]),g=real?goal(b,n,o[3]):n;o[2]=real&&(N.has(g)||(g!==n&&M.has(g)))?1:0;if(o[2]&&g!==n)o[3]=g;/* 给对方看的那条没有了：是删掉的，还是别的 */if(b==='q'&&!o[2]&&o[4]===undefined)o[4]=whyGone(n,s[1],BX??=binIx());if(real&&!o[2])gone++}
   for(const n in D)if(!M.has(n)&&!B.m[n])delete D[n]}
  return Y.sure||gone<=60||gone<all*.3?0:gone}
 
@@ -873,19 +881,19 @@ function joinEv(m,L,A,U,ix){const un=uMap(m.un,U),ad=uMap(m.ad,A);m.ev=[...new S
 /* 这一条里写着的归类。合完以后我这里多出来的，要再交一次 */
 const evAll=(n,v)=>/^[mx]:/.test(n)&&v?[...arr(v.e),...arr(v.h),...arr(v.ev),...arr(v.un||v.u).map(u=>'-'+u),...arr(v.ad||v.f).map(u=>'+'+u),...(v.o===1?['o']:[])]:[];
 function openL(m,i){if(!m.se)return;m.se=m.se.filter(x=>x!==i);if(!m.se.length)delete m.se}
-function remap(map){for(const k in map)MOVED.set('m:'+k,'m:'+map[k]);const f=L=>{const K=new Set();return L.map(s=>map[s.m]?{...s,m:map[s.m]}:s).filter(z=>{const k=z.m+'|'+z.s+'|'+z.e;return!K.has(k)&&K.add(k)})};for(const n of S.notes)n.spans=f(n.spans);for(const v of S.favs)if(v.spans)v.spans=f(v.spans);for(const x of S.plans)if(map[x.from])x.from=map[x.from];
+function remap(map){for(const k in map)MOVED.set('m:'+k,'m:'+map[k]);const f=L=>{const K=new Set();return L.map(s=>map[s.m]?{...s,m:map[s.m]}:s).filter(z=>{const k=z.m+'|'+z.s+'|'+z.e;return!K.has(k)&&K.add(k)})};for(const n of S.notes)n.spans=f(n.spans);for(const v of S.favs)if(v.spans)v.spans=f(v.spans);for(const x of S.plans)if(map[x.from])x.from=map[x.from];for(const a of Y?.lt||[])a[0]=map[a[0]]||a[0];
  for(const z of S.trash){for(const n of z.d.notes||[])n.spans=f(n.spans);for(const v of z.d.favs||[])if(v.spans)v.spans=f(v.spans);for(const x of z.d.plans||[])if(map[x.from])x.from=map[x.from];for(const a of z.L?.ev||[])a[0]=map[a[0]]||a[0];for(const a of z.L?.sp||[])a[2]=f(a[2])}}
 /* 批注、收藏、安排里还写着老号的（另一台设备那时还不知道换过号）：换成新的 */
 function oldIds(){const M=new Set(S.msgs.map(m=>m.id)),map={},see=i=>{if(!i||M.has(i))return;const n='m:'+i,g=MOVED.get(n)||Y.o.d[n]?.[3]||Y.o.m[n]?.[4];if(g?.startsWith('m:'))map[i]=g.slice(2)};for(const x of[...S.notes,...S.favs])for(const s of x.spans||[])see(s.m);for(const x of S.plans)see(x.from);for(const _ in map)return remap(map)}
-/* 同一句并成一条：m 归进的事件都带过去，对方不知道的还是悄悄的 */
-function fold(t,m,ix){if(!mine(t))t.own=1;const h=t.pub?arr(m.ev).filter(i=>okI(i)&&!t.ev?.includes(i)&&ix.e.get(i)?.pub):[];if(h.length)t.se=[...(t.se||[]),...h];joinEv(t,m.ev,m.ad,m.un,ix)}
+/* 同一句并成一条：m 归进的事件都带过去，对方不知道的还是悄悄的。那件事这会儿不在这里的也算：它可能正在「最近删除」里，放回来时不能让对方看出来 */
+function fold(t,m,ix){if(!mine(t))t.own=1;const h=t.pub?arr(m.ev).filter(i=>okI(i)&&!t.ev?.includes(i)&&(!ix.e.has(i)||ix.e.get(i).pub)):[];if(h.length)t.se=[...(t.se||[]),...h];joinEv(t,m.ev,m.ad,m.un,ix)}
 /* 同一条东西，自己的信箱里又冒出一份只有我看到的：里面多出来的归类和我的话，并进手上这条 */
 function mixIn(K,x,v,ix){if(K==='m')fold(x,v,ix);else if(K==='e')words(x,v);else spare(K,x,v,ix)}
 /* 两台设备各写了几个字：一份包着另一份就用长的，不然两份都留 */
 const joinT=(a,b)=>{a=tx(a);b=tx(b);return!b||a.includes(b)?a:b.includes(a)?b:a+'\n'+b};
 function words(e,v){if(!e.mv?.show&&!e.mv?.done)for(const f of['cause','result','summary'])e[f]=joinT(e[f],v[f])}
 /* 给出去的那条里没有的、我在另一台设备上写的字：另留一条只有我看到的，不丢，也不漏给对方。两台设备各自留的是同一条 */
-function spare(K,x,v,ix){const T={n:'text',l:'note',f:'note'}[K],a=T?tx(v?.[T]).trim():'';if(!a||tx(x?.[T]).includes(a))return;const id='c'+cy(v.id+'|'+a);if(ix[K].has(id))return;const c=JSON.parse(JSON.stringify({...v,id}));for(const k of['pub','by','own','nw','re'])delete c[k];S[ARRS[K]].push(c);ix[K].set(id,c)}
+function spare(K,x,v,ix){const T={n:'text',l:'note',f:'note'}[K],a=T?tx(v?.[T]).trim():'';if(!a||tx(x?.[T]).includes(a))return;const id='c'+cy(v.id+'|'+a);if(ix[K].has(id))return;const c=JSON.parse(JSON.stringify({...v,id}));for(const k of['pub','by','own','nw','re'])delete c[k];if(K==='l')c.sec=1;S[ARRS[K]].push(c);ix[K].set(id,c)}
 function giveMsgs(L){let X;const dp=Y?.p?.pid,map={},drop=new Set(),ix=new Map(S.msgs.map(m=>[m.id,m]));L=L.filter(m=>!m.pub&&m.pid===dp);if(!dp||!L.length)return map;const want=new Set(L.map(m=>m.id)),open=m=>{m.pub=1;delete m.by;delete m.se};
  for(const[k,A]of groups()){for(const m of A)if(want.has(m.id)&&isW(m.id))open(m);
   for(const[id,m]of slots(k,A)){if(!want.has(m.id))continue;const t=ix.get(id);map[m.id]=id;/* 对方给过同一句：合到它上面 */if(t){for(const i of m.ev||[])openL(t,i);joinEv(t,m.ev,m.ad,m.un,X??=mkIx());t.own=1;drop.add(m.id)}else{m.id=id;open(m);ix.set(id,m)}}}
@@ -899,10 +907,10 @@ function applyO(n,v,ix,mv,g){const i=n.indexOf(':'),k=i<0?n:n.slice(0,i),id=i<0?
  if(k==='h'){if(!okI(id))return;let p=P(id);if(!v){if(S.people.length>1)S.people=S.people.filter(x=>x!==p);return}if(!p){p=fixPerson({id,name:''},{...DEF().people[0],id});S.people.push(p)}setP(p,v);delete p.tmp;p._i=nu(v.i);return}
  if(k==='cats'||k==='ft'){const L=arr(v).filter(c=>c&&okI(c.id)).map(c=>({id:c.id,name:tx(c.name,40)||'未命名',color:col(c.color)}));if(v){const K=k==='ft'?'ftypes':'cats',use=new Set(k==='ft'?S.favs.map(f=>f.type):S.events.map(e=>e.cat));for(const c of S[K])if(use.has(c.id)&&!L.some(x=>x.id===c.id))L.push(c);S[K]=L}return}
  if(k==='cfg'){if(v)Object.assign(S.settings,{ink:v.ink?col(v.ink):'',hl:arr(v.hl).length?v.hl.map(col):S.settings.hl,wx:v.wx!==false,...(v.stz?{sleepTz:v.stz}:{}),...(v.gv&&typeof v.gv==='object'?{give:v.gv}:{})});return}
- if(k==='pair'){if(v&&!Y.p&&okS(v.s)&&okI(v.pid)&&typeof v.k==='string'){Y.p={b:v.b,k:v.k,s:v.s,pid:v.pid,at:nu(v.at),me:tx(v.me,40),n:tx(v.n,40),on:v.on?1:0,...(v.pk?{pk:1}:{})};Y.q={...newBox(),n:1}}else if(v?.pk&&Y.p?.b===v.b)Y.p.pk=1;else if(!v&&Y.p){endPair();Object.assign(ix,mkIx())}return}
+ if(k==='pair'){if(v&&!Y.p&&okS(v.s)&&okI(v.pid)&&typeof v.k==='string'){Y.p={b:v.b,k:v.k,s:v.s,pid:v.pid,at:nu(v.at),me:tx(v.me,40),n:tx(v.n,40),on:v.on?1:0,...(v.pk?{pk:1}:{}),...(v.pl?{pl:1}:{})};Y.q={...newBox(),n:1}}else if(v?.pk&&Y.p?.b===v.b)Y.p.pk=1;else if(!v&&Y.p){endPair();Object.assign(ix,mkIx())}return}
  if(k==='x'){const m=ix.m.get(id);if(!m)return v?'wait':0;if(!v)return;/* 整行没有了不算拿出来；这里还有的，下面会再交一次 */
   if(m.pub){const h=arr(v.h).filter(i=>okI(i)&&!m.se?.includes(i)&&!(m.ev?.includes(i)&&ix.e.get(i)?.pub));if(h.length)m.se=[...(m.se||[]),...h];if(mine(m))delete m.own;else if(v.o)m.own=1}joinEv(m,[...arr(v.e),...arr(v.h)],v.f,v.u,ix);return}
- if(k==='y'){const x=ix.n.get(id)||ix.f.get(id)||ix.l.get(id);if(!x?.pub&&!x?.back)return v?'wait':0;if(x.back&&nu(v?.a))x.at=v.a;if(x.back&&v?.b===2)x.back=2;if(okI(v?.f))x.from=v.f;if(v?.s&&x.spans){const s=arr(v.s).filter(s=>okI(s?.m)).map(s=>({m:s.m,s:nu(s.s),e:nu(s.e)}));x.spans=ix.n.has(id)?spJoin(x,s,ix):s;return x.spans===s?0:'mix'}return}
+ if(k==='y'){const x=ix.n.get(id)||ix.f.get(id)||ix.l.get(id);if(!x?.pub&&!x?.back)return v?'wait':0;if(x.back&&nu(v?.a))x.at=v.a;/* 我另一台设备那时只看到「没有了」，不知道是删掉还是收回：听知道的这边，再写回去 */const up=x.back>1&&v&&!(v.b>1);if(x.back&&(v?.b===2||v?.b===3))x.back=v.b;if(okI(v?.f))x.from=v.f;if(v?.s&&x.spans){const s=arr(v.s).filter(s=>okI(s?.m)).map(s=>({m:s.m,s:nu(s.s),e:nu(s.e)}));x.spans=ix.n.has(id)?spJoin(x,s,ix):s;return x.spans===s&&!up?0:'mix'}return up?'mix':0}
  if(k==='v'){const e=ix.e.get(id);if(!e?.pub)return v?'wait':0;if(!v&&Y.o.m['e:'+id]?.[2])return;if(!e.mv?.show&&!e.mv?.done)Object.assign(e,{cause:tx(v?.c),result:tx(v?.r),summary:tx(v?.m)});return}
  if(k==='g'){const f=ix.f.get(id);if(!f?.pub||mine(f))return v?'wait':0;if(f.mnp)return;if(v){f.mn=tx(v.x);f.mna=nu(v.a)}else{delete f.mn;delete f.mna}return}
  const A=ARRS[k];if(!A||!okI(id))return;const x=ix[k].get(id);
@@ -955,14 +963,17 @@ function applyQ(n,v,y,ix,held,first,mv){const[k,id,c,d]=n.split(':'),dp=Y.p.pid,
   if(c===seat()){e.mv={...e.mv,add};Object.assign(e,w);if(held)e.mv.done=e.mv.done||Date.now();else{e.mv.show=e.mv.show||Date.now();}}
   else{const more=e.tv&&add.length>(e.tv.add?.length||0),had=!!e.tv;e.tv={...w,add};if(e.mv?.done&&!e.mv.show)e.mv.show=Date.now();if(!first&&(!had||more))e.vn=had?'add':vs(e).deal?'open':'show'}return}
  if(k==='k'){const s={ask:nu(v?.q),ans:arr(v?.n).length===3?{to:nu(v.n[0]),y:v.n[1]?1:0,at:nu(v.n[2])}:null,done:nu(v?.d)};if(c===seat())e.mv={...e.mv,...s};else{const o=e.tk||{};e.tk=s;if(s.ans&&!s.ans.y&&s.ans.to===e.mv?.ask&&e.mv.done&&!e.mv.show)delete e.mv.done;if(!first){if(s.ask>(o.ask||0))e.vn='ask';else if(s.ans&&s.ans.to!==o.ans?.to)e.vn=s.ans.y?'yes':'no';else if(s.done&&!o.done&&!e.tv)e.vn='done'}}return}
- if(k==='n'){let x=ix.n.get(id);if(!v){if(!x||(!x.pub&&!x.back))return;if(own){if(x.pub){if(mv){delete x.pub;delete x.nw}else rm('n',x)}return}if(x.own)return back(x);const R=(x.re||[]).filter(mine);if(R.length)/* 2：那句话是我删的、我收回的，TA 的批注才跟着没有；不是 TA 要收回 */Object.assign(x,{back:ix.or&&!x.spans.some(s=>ix.tk?.has(s.m)||ix.m.get(s.m)?.by)?2:1,text:'',re:R}),delete x.pub,delete x.nw;else rm('n',x);return}
+ if(k==='n'){let x=ix.n.get(id);if(!v){if(!x||(!x.pub&&!x.back))return;if(own){if(x.pub){if(mv){delete x.pub;delete x.nw}else rm('n',x)}return}if(x.own)return back(x);const R=(x.re||[]).filter(mine);if(R.length)/* 3：TA 删掉了；2：那句话是我删的、我收回的，TA 的批注才跟着没有，不是 TA 要收回 */Object.assign(x,{back:ix.gw===2?3:ix.or&&!x.spans.some(s=>ix.tk?.has(s.m)||ix.m.get(s.m)?.by)?2:1,text:'',re:R}),delete x.pub,delete x.nw;else rm('n',x);return}
   const s0=spansOf(v.s),o={spans:v.y===seat()?spJoin(x,s0,ix):s0,text:tx(v.x),sh:clamp(nu(v.h,1)|0,0,2),at:nu(v.a),pub:1,color:v.k?.[0]?col(v.k[0]):'',ink:v.k?.[1]?col(v.k[1]):''};if(!o.spans.length)return;if(!x)x=put('n',{id,color:'',ink:'',re:[],...(nw?{nw:1}:{})});else if(nw&&x.text!==o.text)x.nw=1;Object.assign(x,o);delete x.back;them(x);return o.spans!==s0&&o.spans.some(z=>ix.m.get(z.m)?.pub&&!s0.some(y=>y.m===z.m))?'mix':0}
  if(k==='r'){if(!okI(c))return;let x=ix.n.get(id);if(!v){if(x)x.re=(x.re||[]).filter(r=>r.id!==c);if(x?.back&&!x.re.length)rm('n',x);return}
   if(!x&&!own&&!(x=binNote(id)))return;if(!x)x=put('n',{id,by:'them',back:1,color:'',ink:'',spans:spansOf(v.s),text:'',sh:1,at:nu(v.a),re:[]});x.re??=[];let r=x.re.find(r=>r.id===c);if(!r){r={id:c,...(nw?{nw:1}:{})};x.re.push(r)}Object.assign(r,{at:nu(v.a),text:tx(v.x)});if(own)delete r.by;else r.by='them';x.re.sort((a,b)=>a.at-b.at);return}
  if(k==='s'){if(!okS(id)||!okD(c)||!okS(d))return;const pid=id===seat()?'me':dp,me=d===seat();let r=S.sleep.find(r=>r.pub&&r.pid===pid&&r.d===c&&mine(r)===me);if(!v){if(r){if(own&&mv)delete r.pub;else S.sleep=S.sleep.filter(x=>x!==r)}return}
   if(!r&&me)r=S.sleep.find(r=>r.pid===pid&&r.d===c&&mine(r));if(!r){r={id:uid(),pid,d:c};S.sleep.push(r)}Object.assign(r,{sleep:okT(v.s)?v.s:'',wake:okT(v.w)?v.w:'',note:tx(v.n,500),pub:1});if(nu(v.l)>0)r.len=nu(v.l);else delete r.len;if(!me)r.by='them';return}
- if(k==='l'){let x=ix.l.get(id);if(!v){if(x?.pub){if(own&&mv)delete x.pub;else if(!own&&x.own)back(x);else rm('l',x)}return}if(!okS(v.w)||!okD(v.d))return;if(!x)x=put('l',{id,...(nw&&v.y!==seat()&&v.d>=today()?{nw:1}:{})});const pid=v.w===seat()?'me':dp;
-  Object.assign(x,{pid,d:v.d,t:okT(v.t)?v.t:'',tz:okTZ(v.z)?v.z:tzOn(P(pid)||S.me,v.d),title:tx(v.n,300),note:tx(v.o,5000),kind:KINDS.includes(v.k)?v.k:'日常',done:!!v.x,from:okI(v.f)?v.f:x.from||'',pub:1});them(x,v.y===seat());return}
+ if(k==='l'){let x=ix.l.get(id);if(!v){if(x?.pub){if(own&&mv)delete x.pub;else if(!own&&x.own)back(x);else rm('l',x)}return}if(!okS(v.w)||!okD(v.d))return;if(!x)x=put('l',{id,...(nw&&v.y!==seat()&&v.d>=today()?{nw:1}:{})});const pid=v.w===seat()?'me':dp;/* 对方打了勾：首页那一行会不见，在「TA 新写的」里说一声 */if(nw&&!isNewQ.has(x)&&!!v.x!==!!x.done){if(v.x)x.nw=2;else if(x.nw===2)delete x.nw}
+  const me=v.y===seat(),o={pid,d:v.d,t:okT(v.t)?v.t:'',tz:okTZ(v.z)?v.z:tzOn(P(pid)||S.me,v.d),title:tx(v.n,300),note:tx(v.o,5000),kind:KINDS.includes(v.k)?v.k:'日常',done:!!v.x,from:okI(v.f)?v.f:x.from||'',pub:1};
+  /* 又一起用时，对方把 TA 留着的那一份给了我，可我自己的这一条后来改过、没给：我改的另留一份，还是只有我看到。原来选了偷偷的，记号也留着，对方收回以后还是偷偷的 */
+  if(!me&&!x.by&&!x.pub&&!isNewQ.has(x)&&['d','t','title','note'].some(f=>(x[f]||'')!==(o[f]||''))){const c={...x,id:'c'+cy(id+'|'+seat()),sec:1};if(!ix.l.has(c.id)){S.plans.push(c);ix.l.set(c.id,c)}}
+  Object.assign(x,o);if(me)delete x.sec;them(x,me);return}
  if(k==='f'){let f=ix.f.get(id);if(!v){if(f?.pub){if(own&&mv)delete f.pub;else if(!own&&f.own)back(f);else{/* 我写在旁边的话先收着，对方又放回来时接上 */if(!own&&f.mn){const G=Y.g??={};for(const i in G)if(G[i][3]<Date.now()-31*864e5)delete G[i];G[id]=[f.mn,f.mna||0,f.mnp?1:0,Date.now()]}rm('f',f)}}return}if(!f){f=put('f',{id,pid:dp,where:'相册',...(nw?{nw:1}:{})});const g=Y.g?.[id];if(g&&v.y!==seat()){f.mn=g[0];f.mna=g[1];if(g[2])f.mnp=1;delete Y.g[id]}}
   Object.assign(f,{kind:['photo','video','chat'].includes(v.k)?v.k:'photo',type:byName(S.ftypes,tx(v.g,40),v._c),d:okD(v.d)?v.d:today(),pic:isRef(v.i)?v.i:'',w:nu(v.w),h:nu(v.h),dur:nu(v.u),place:tx(v.p,200),tag:tx(v.t,200),note:tx(v.n),at:nu(v.a),pub:1});if(f.kind==='chat'){f.spans=v.y===seat()?spKeep(f,spansOf(v.s),ix):spansOf(v.s);f.quote=arr(v.o).filter(x=>arr(x).length===5&&okS(x[0])).map(x=>({who:lst(x[0]),text:tx(x[1]),at:nu(x[2]),t:okT(x[3])?x[3]:'',d:okD(x[4])?x[4]:''}))}them(f);return}
  if(k==='g'){const f=ix.f.get(id);if(!f)return v?'wait':0;if(c===seat()){if(v){f.mn=tx(v.x);f.mna=nu(v.a);f.mnp=1}else delete f.mnp}else if(v){if(nw&&f.tn?.text!==v.x)f.tnw=1;f.tn={text:tx(v.x),at:nu(v.a)}}else{delete f.tn;delete f.tnw}}}
@@ -982,8 +993,8 @@ async function pack(b,T,lim=250,max=4e5){const B=Y[b],K0=await boxKeys(AC.r),K=b
  for(const n of Object.keys(B.d).sort((x,y)=>ordOf(b,x)-ordOf(b,y))){if(out.length>=lim||size>max)break;const[t,hs,mv,g=n]=B.d[n]||[],x=M.get(n);if(t===undefined||(hs&&(!x||x.hs!==hs)))continue;
   /* 给了对方的：那边真的放好了，这边才拿走 */if(b==='o'&&!hs&&mv&&Y.q&&(T[1].has(g)&&(Y.q.d[g]||!Y.q.m[g]?.[2]))){wait=1;continue}
   /* 这句话归在哪里改了：对方看得到的那一条先放好，我自己的那份再改，中间别的设备才不会少一件 */if(b==='o'&&n[0]==='x'&&B.m[n]?.[2]&&Y.q?.d['m:'+n.slice(2)]){wait=1;continue}
-  /* 双人信箱里不写明是藏起来还是删掉：z 只有我自己的设备打得开，里面还有它原来归在哪些事件里 */
-  const i=await rowId(K,n),gone=hs?0:b==='o'?{d:mv?2:1,...(mv&&g!==n?{g}:{})}:{d:1,o:orph(n),z:await lock8(K0,'z|'+i+'|'+t,TE.encode(zOf(n,mv)))},v=await lock8(K,bx+'|'+i,TE.encode(JSON.stringify({n,t,y:seat(),...(gone||{v:x.v,...(x.c?{c:x.c}:{})})})));if(v.length>1.6e6){CS.big=n;continue}
+  /* 双人信箱里：goneSay 告诉对方是删掉还是收回；z 只有我自己的设备打得开，里面还有它原来归在哪些事件里 */
+  const i=await rowId(K,n),gone=hs?0:b==='o'?{d:mv?2:1,...(mv&&g!==n?{g}:{})}:{d:1,o:orph(n),...goneSay(n,B.d[n]),z:await lock8(K0,'z|'+i+'|'+t,TE.encode(zOf(n,mv)))},v=await lock8(K,bx+'|'+i,TE.encode(JSON.stringify({n,t,y:seat(),...(gone||{v:x.v,...(x.c?{c:x.c}:{})})})));if(v.length>1.6e6){CS.big=n;continue}
   const row=[i,B.m[n]?.[0]||0,v];if(hs&&x.hold){row.push(await rowId(K,'hold|'+n.split(':')[1]));h=1}out.push(row);/* 第四项：这一条算谁放的。对方放的，我绝不去云端删 */by.set(i,[n,t,hs,hs&&b==='q'&&/^[mel]$/.test(kindOf(n))?+(x.v.y!==seat()):B.m[n]?.[3]||0,mv&&g!==n?g:'']);size+=v.length+80}
  return{line:out.length?JSON.stringify(out):'',by,h,wait}}
 /* 我的批注不是我要收回，是它写在的那句话没有了，才跟着收走的：说一声，对方那边就不会写「收回了这条」 */
@@ -994,7 +1005,7 @@ const ordOf=(b,n)=>{const i=(b==='o'?OWNORD:ORDER).indexOf(kindOf(n));return i<0
 const zOf=(n,mv)=>{const m=mv&&n[0]==='m'&&byId(n.slice(2)),e=m?(m.ev||[]).filter(i=>!m.se?.includes(i)&&S.events.find(e=>e.id===i)?.pub).slice(0,40):[],f=(m?.ad||[]).filter(u=>e.includes(u.split('@')[0])),s=JSON.stringify({mv:mv?1:0,e,...(f.length?{f}:{})});return s.padEnd(Math.ceil(s.length/256)*256)};
 async function unpack(b,rows){const K0=await boxKeys(AC.r),K=b==='o'?K0:await boxKeys(Y.p.k),bx=b==='o'?AC.o:Y.p.b,out=[];
  for(const[i,s,body,held]of rows){try{const o=JSON.parse(TD.decode(await open8(K,bx+'|'+i,body)));if(typeof o.n!=='string'||!isFinite(o.t))continue;if(o.v&&typeof o.v==='object'&&o.c)Object.defineProperty(o.v,'_c',{value:o.c,enumerable:false});let mv=o.d===2,e0,f0;if(b==='q'){mv=false;if(o.d&&o.z&&o.y===seat())try{const z=JSON.parse(TD.decode(await open8(K0,'z|'+i+'|'+o.t,o.z)));mv=z.mv===1;e0=z.e;f0=z.f}catch(e){}}
-  out.push({n:o.n,s,t:o.t,y:o.y,v:o.d?undefined:o.v,mv,e0,f0,g:o.g,or:o.d&&o.o===1?1:0,held:!!held,h:o.d?0:cy(JSON.stringify(o.v)+(held?'#':''))})}catch(e){CS.odd=(CS.odd||0)+1}}return out}
+  out.push({n:o.n,s,t:o.t,y:o.y,v:o.d?undefined:o.v,mv,e0,f0,g:o.g,or:o.d&&o.o===1?1:0,w:o.d&&(o.w===1||o.w===2)?o.w:0,b:o.d&&okI(o.b)?o.b:'',held:!!held,h:o.d?0:cy(JSON.stringify(o.v)+(held?'#':''))})}catch(e){CS.odd=(CS.odd||0)+1}}return out}
 /* 从旧版更新上来，只做一次：从头拿一遍，只放旧版不认得的那几种 */
 async function pullNew(b,IN){let c=[0,'~'],more=1;while(more){const r=(await api('x',{x:[{b:b==='o'?AC.o:Y.p.b,s:c[0],i:c[1],l:300}]},[''])).x[0];if(!Y?.[b]||r.gone)return;for(const x of await unpack(b,r.r))if(NEWK[b].test(kindOf(x.n)))IN[b].set(x.n,x);const l=r.r[r.r.length-1];more=r.m&&l;if(l)c=[l[1],l[0]]}}
 async function sync(){if(!Y||store!=='idb'||!SUB)return;if(CS.busy){CS.again=true;return}clearTimeout(syT);if(navigator.onLine===false)return setCS('off');CS.busy=true;CS.again=false;CS.up=new Set();const Y0=Y,ok=()=>Y===Y0;let left=0;
@@ -1013,7 +1024,7 @@ async function sync(){if(!Y||store!=='idb'||!SUB)return;if(CS.busy){CS.again=tru
   if(has&&!calm()){CS.late=1;setCS('ok');await flush();return}
   const hadQ=!!Y.q;if(has)applyAll(IN);let chg=has;for(const b in cu)if(Y[b]&&(b!=='q'||hadQ)){if(sent[b]||Y[b].n||Y[b].k!==KV||Y[b].c.join()!==cu[b].join())chg=1;Y[b].c=cu[b];Y[b].k=KV;delete Y[b].n;if(sent[b]>40)CS.again=true}
   if(!guard){CS.gone=0;delete Y.sure}Y.at=Date.now();if(chg)await flush();if(!ok())return;
-  if(has){resetCaches();again();const e=tab==='events'&&ui.evOpen&&S.events.find(e=>e.id===ui.evOpen);if(e?.vn==='open'){DU.opened=e.id;delete e.vn;again();toast('都写好了，看法一起打开了')}}if(!hadQ&&Y.q)CS.again=true;if(dirtyN()&&!guard&&has)CS.again=true;
+  if(has){resetCaches();again(1);tellSay();const e=tab==='events'&&ui.evOpen&&S.events.find(e=>e.id===ui.evOpen);if(e?.vn==='open'){DU.opened=e.id;delete e.vn;again();toast('都写好了，看法一起打开了')}}if(!hadQ&&Y.q)CS.again=true;if(dirtyN()&&!guard&&has)CS.again=true;
   if(!guard)setCS('ok');CS.fail=0;if(!CS.again){await pics();try{await sealPut()}catch(e){}}}
  catch(e){if(ok()){CS.fail=(CS.fail||0)+1;setCS(e.c==='net'?'off':'err',why(e));CS.code=e.c;await flush()}}
  finally{CS.busy=false;if(!Y)return;if(CS.late){CS.late=0;const w=()=>{clearTimeout(syT);if(calm())sync();else syT=setTimeout(w,700)};w()}else if(CS.again){CS.again=false;bump(300)}else poll()}}
@@ -1031,7 +1042,7 @@ function iWin(b,K,s,d,r,th){const off=!d[1],del=!r.h;
  if(!off&&del&&r.mv&&(b==='o'||s?.[2]))return false;/* 反过来：别的设备搬走了，我改的时候还不知道 */
  return d[0]>=r.t}
 /* 先把这台上刚改的记下来（可能还没来得及存），再放收到的：免得把刚改的盖掉 */
-function applyAll(IN){scan();const ix=Object.assign(mkIx(),{q:IN.q,want:new Set()}),L=[],done=[],mix=new Set();
+function applyAll(IN){scan();const ix=Object.assign(mkIx(),{q:IN.q,want:new Set(),rq:new Set(),ro:new Set()}),L=[],done=[],mix=new Set();
  /* 这一趟里，我在别的设备上刚写的批注、收藏盖着哪几句：对方正好收走了那句，也要替我留着 */for(const M of[IN.o,IN.q])for(const[n,r]of M)if(r.v&&/^[nfr]:/.test(n)&&(M===IN.o||r.y===seat()))for(const s of arr(r.v.spans||r.v.s))ix.want.add(Array.isArray(s)?s[0]:s?.m);
  ix.dead=new Set([...IN.o].filter(([n,r])=>n.startsWith('e:')&&!r.h&&!r.mv).map(([n])=>n.slice(2)));
  for(const b of['q','o']){const B=Y[b];if(!B)continue;for(const n in B.w||{})if(!IN[b].has(n))L.push([b,n,B.w[n],1]);for(const[n,r]of IN[b])L.push([b,n,r])}
@@ -1039,7 +1050,7 @@ function applyAll(IN){scan();const ix=Object.assign(mkIx(),{q:IN.q,want:new Set(
  const un=new Set();for(const[b,n,r,old]of L)if(b==='q'&&!old&&!r.h&&r.y!==seat()&&unread(n,ix))un.add(n);
  for(const[b,n,r,old]of L){const B=Y[b];if(!B)continue;const s=B.m[n],d=B.d[n],K=kindOf(n),id=n.slice(2),th=b==='q'&&r.y!==seat()?1:0,del=!old&&!r.h,
    /* 云端那一条是谁放进来的：别人放的，我这台设备绝不会去云端删；我放的，收回时一定要删得掉 */whose=()=>b!=='q'?0:/^[mel]$/.test(K)?(r.v?+(r.v.y!==seat()):0):K==='t'?+(ix.e.get(id)?.by==='them'):th;
-  ix.or=r.or;if(del&&th)binGone(n,r.or);/* 等着的那一份先取下来，还放不进去会再记上；不取下来，以后翻出旧的来，位置就倒退了 */if(B.w)delete B.w[n];
+  ix.or=r.or;ix.gw=r.w;if(del&&th)binGone(n,r.or);if(!del&&!old&&(th||b==='o'))(b==='o'?ix.ro:ix.rq).add(n);/* 等着的那一份先取下来，还放不进去会再记上；不取下来，以后翻出旧的来，位置就倒退了 */if(B.w)delete B.w[n];
   if(old&&(d?.[1]||s?.[0]>r.s)){/* 等的时候这里已经写了新的：归类并进来，看法两份都留，别的听新的 */if(K==='v'&&b==='o'&&ix.e.get(id))words(ix.e.get(id),{cause:r.v.c,result:r.v.r,summary:r.v.m});if(K!=='x')continue;r.s=Math.max(r.s,s?.[0]||0);r.h=0}
   /* 同一件事，这里也刚改过 */const ev2=b==='q'&&K==='e'&&!old&&!del&&d?.[1],e0=ev2&&ix.e.get(id)?{...ix.e.get(id)}:null;
   if(!old){if(s&&s[0]===r.s&&!r.held&&s[2]===r.h)continue;if(del&&th&&has(n)){B.m[n]=[r.s,r.t,1];continue}/* 对方收回的是我自己也放进来的：我的还在 */
@@ -1053,12 +1064,14 @@ function applyAll(IN){scan();const ix=Object.assign(mkIx(),{q:IN.q,want:new Set(
    if(b==='o'&&!del&&/^[menlfs]$/.test(K)){const x=ix[K].get(id),c=x?.pub&&mine(x)?(CS.re??=new Map()).get(n)||0:9;if(c<3){CS.re.set(n,c+1);mixIn(K,x,r.v,ix);B.m[n]=[r.s,r.t,1,0];continue}/* 说了三次还是这样：听收回的 */}}
   /* 另一台设备刚把这一条给了对方，这台上正好也改过它：给出去的以那边为准，这边写的字留着 */
   const z=b==='q'&&!del&&!th&&/^[enlf]$/.test(K)&&ix[K].get(id),z0=z&&!z.pub&&mine(z)&&(Y.o.d[n]?.[1]||CS.up?.has(n))?{...z}:null;
-  const l0=new Set(evAll(n,r.v));let w;try{w=b==='q'?applyQ(n,r.v,r.y,ix,r.held,!!B.n||/* 收走过、又一模一样回来的，我看过了，不算新的 */(th&&!del&&s?.[5]===r.h),r.mv):applyO(n,r.v,ix,r.mv,r.g)}catch(e){CS.odd=(CS.odd||0)+1}
+  if(th&&del&&r.w&&!B.n)tellIt(n,r,ix);const l0=new Set(evAll(n,r.v));let w;try{w=b==='q'?applyQ(n,r.v,r.y,ix,r.held,!!B.n||/* 收走过、又一模一样回来的，我看过了，不算新的 */(th&&!del&&s?.[5]===r.h),r.mv):applyO(n,r.v,ix,r.mv,r.g)}catch(e){CS.odd=(CS.odd||0)+1}
   if(e0&&ix.e.get(id)&&bothEv(ix.e.get(id),e0,'me'))w='mix';if(z0){if(K==='e')(ix.w0??=new Map()).set(id,z0);else spare(K,z,z0,ix)}if(b==='o'&&K==='v'&&ix.w0?.has(id)&&ix.e.get(id)){words(ix.e.get(id),ix.w0.get(id));mix.add(b+n)}
   /* 对方的这一条是什么样，记个指纹；没看过就被收走的不记 */const h0=th&&/^[nrgflev]$/.test(K)&&(r.h||(!un.has(n)&&s?.[5]));if(w==='wait')(B.w??={})[n]={s:r.s,t:r.t,y:r.y,v:r.v,held:r.held,h:r.h};if(w==='mix')mix.add(b+n);done.push([b,n,r,whose(),w==='dup',l0,h0])}
- if(ix.map)remap(ix.map);oldIds();if(ix.no){const M=new Set(S.msgs.map(m=>m.id)),ok=z=>!ix.no.has(z.m)||M.has(z.m);for(const x of[...S.notes,...S.favs])if(mine(x)&&!x.back&&x.spans)x.spans=x.spans.filter(ok);S.notes=S.notes.filter(n=>n.spans.length||n.back||!mine(n))}for(const m of S.msgs)if(m.q>S.q)S.q=m.q;sortMsgs();if(S.people.some(p=>p.tmp)&&S.people.some(p=>!p.tmp))S.people=S.people.filter(p=>!p.tmp);if(S.people.some(p=>p._i!==undefined)){S.people.sort((a,b)=>(a._i??99)-(b._i??99));for(const p of S.people)delete p._i}if(!S.people.some(p=>p.id===S.settings.cur))S.settings.cur=S.people[0].id;oneNight();
+ if(S.told.length||S.trash.some(z=>z.by))untell(ix.rq,ix.ro);if(ix.tl)CS.tell=[...(CS.tell||[]),...tellAll(ix)];
+ if(ix.map)remap(ix.map);oldIds();if(ix.no){const M=new Set(S.msgs.map(m=>m.id)),ok=z=>!ix.no.has(z.m)||M.has(z.m);for(const x of[...S.notes,...S.favs])if(mine(x)&&!x.back&&x.spans)x.spans=x.spans.filter(ok);S.notes=S.notes.filter(n=>n.spans.length||n.back||!mine(n))}for(const m of S.msgs)if(m.q>S.q)S.q=m.q;sortMsgs();if(S.people.some(p=>p.tmp)&&S.people.some(p=>!p.tmp))S.people=S.people.filter(p=>!p.tmp);if(S.people.some(p=>p._i!==undefined)){S.people.sort((a,b)=>(a._i??99)-(b._i??99));for(const p of S.people)delete p._i}if(!S.people.some(p=>p.id===S.settings.cur))S.settings.cur=S.people[0].id;oneNight();lateEv();
  const T=things();
- for(const[b,n,r,th,dup,l0,h0]of done){const B=Y[b];if(!B)continue;const x=T[b==='o'?0:1].get(n),h=x?cy(JSON.stringify(x.v)+(x.hold?'#':'')):0;/* 云端说没有了、这里却还在的，和合并过的，都要再交一次 */B.m[n]=[r.s,r.t,(dup||h&&(!r.h||(h!==r.h&&(/^(cats|ft)$/.test(n)||mix.has(b+n)||evAll(n,x.v).some(z=>!l0.has(z))))))&&redo(b+n)?1:h,th,...(b==='o'&&r.g&&!h?[r.g]:h0?['',h0]:[])]}}
+ for(const[b,n,r,th,dup,l0,h0]of done){const B=Y[b];if(!B)continue;const x=T[b==='o'?0:1].get(n),h=x?cy(JSON.stringify(x.v)+(x.hold?'#':'')):0;/* 云端说没有了、这里却还在的，和合并过的，都要再交一次 */B.m[n]=[r.s,r.t,(dup||h&&(!r.h||(h!==r.h&&(/^(cats|ft)$/.test(n)||mix.has(b+n)||evAll(n,x.v).some(z=>!l0.has(z))))))&&redo(b+n)?1:h,th,...(b==='o'&&r.g&&!h?[r.g]:h0?['',h0]:[])]}
+ /* 旧版存在云端的那一本，在新版的设备上拿回来：以前记的安排也在这里理一次 */if(Y.p&&!Y.p.pl)planMig()}
 /* 同一条十分钟里再交了十几次还是对不上：先停一停，免得两台设备来回不停 */
 function redo(k){const M=CS.mx??=new Map(),t=Date.now(),c=M.get(k),n=c&&t-c[1]<6e5?c[0]+1:1;M.set(k,[n,t]);return n<=15}
 /* 同一晚、同一个人，我的两台设备各记了一条：并成一条。给了对方的那条算数 */
@@ -1088,7 +1101,7 @@ async function pics(){const Y0=Y,ok=()=>Y===Y0&&!CS.again;let keys;try{keys=new 
 let SEAL=null;/* 手边这一份：{pair:{h 哪个信箱,s 文件是谁的,me,n},b 锁着的内容} */
 const SEALT=108e5,SEALP=32768,SEALB=8*PARTS,pairH=()=>cy('pair|'+Y.p.b),pairT=()=>({h:pairH(),s:seat(),me:Y.p.me||S.me.name,n:Y.p.n||duoP()?.name||''});
 const sealKey=async sec=>({e:await SUB.importKey('raw',await hkdf(sec,'seal'),'AES-GCM',false,['encrypt','decrypt'])}),gzip=async(u,C)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new C('gzip'))).arrayBuffer());
-async function sealMake(){const p=duoP(),to=x=>x.pid===p.id,us=x=>x.pid==='me'||to(x),M=S.msgs.filter(to),I=new Set(M.map(m=>m.id)),v={...S,trash:[],people:[p],msgs:M,notes:S.notes.filter(n=>n.spans.some(s=>I.has(s.m))),settings:{...S.settings,cur:p.id}};for(const k of['events','favs'])v[k]=S[k].filter(to);for(const k of['sleep','plans','offdays'])v[k]=S[k].filter(us);
+async function sealMake(){const p=duoP(),to=x=>x.pid===p.id,us=x=>x.pid==='me'||to(x),M=S.msgs.filter(to),I=new Set(M.map(m=>m.id)),v={...S,trash:[],told:[],people:[p],msgs:M,notes:S.notes.filter(n=>n.spans.some(s=>I.has(s.m))),settings:{...S.settings,cur:p.id}};for(const k of['events','favs'])v[k]=S[k].filter(to);for(const k of['sleep','plans','offdays'])v[k]=S[k].filter(us);
  let u=TE.encode(JSON.stringify({app:'chat-notebook',kind:'data',format:3,exported:new Date().toISOString(),data:v})),z=0;if(window.CompressionStream)try{u=await gzip(u,CompressionStream);z=1}catch(e){}
  const b=new Uint8Array(Math.ceil((u.length+5)/SEALP)*SEALP);b[0]=z;new DataView(b.buffer).setUint32(1,u.length);b.set(u,5);return lock8(await sealKey(ub64(Y.k)),'seal',b)}
 async function sealOpen(sec,s){const b=await open8(await sealKey(sec),'seal',s),u=b.subarray(5,5+new DataView(b.buffer,b.byteOffset).getUint32(1));return JSON.parse(TD.decode(b[0]?await gzip(u,DecompressionStream):u)).data}
@@ -1106,7 +1119,7 @@ const nothing=()=>!S.msgs.length&&!S.notes.length&&!S.events.length&&!S.favs.len
 const openWith=(u,sec)=>{Y={u,k:b64u(sec),o:newBox(),at:0};AC=null;CS.st='';CS.fail=0;CS.gone=0};
 async function cloudOpen(c){const sec=rnd8(20),ac=await acctOf(sec);await api('new',{s:b64u(c.b),o:ac.o},[],{u:c.u,ac});openWith(c.u,sec);await flush();bump(50)}
 /* 找回：这台设备换成云端那一份 */
-async function cloudBack(c){const ac=await acctOf(c.b);const r=await api('x',{x:[{b:ac.o,s:0,i:'~',l:1}]},[],{u:c.u,ac});if(r.x?.[0]?.gone)throw new Bad('auth');if(!(Y&&Y.k===b64u(c.b)))await binDrop([...S.trash]);const st=S.settings,tr=S.trash;S=DEF();S.trash=tr;S.settings.lastBackup=st.lastBackup;S.people[0].tmp=1;openWith(c.u,c.b);Y.o.n=1;HC.clear();resetCaches();await flush();render();bump(20)}
+async function cloudBack(c){const ac=await acctOf(c.b);const r=await api('x',{x:[{b:ac.o,s:0,i:'~',l:1}]},[],{u:c.u,ac});if(r.x?.[0]?.gone)throw new Bad('auth');const same=Y&&Y.k===b64u(c.b);if(!same)await binDrop([...S.trash]);const st=S.settings,tr=S.trash,tl=same?S.told:[];S=DEF();S.trash=tr;S.told=tl;S.settings.lastBackup=st.lastBackup;S.people[0].tmp=1;openWith(c.u,c.b);Y.o.n=1;HC.clear();resetCaches();await flush();render();bump(20)}
 const myCode=()=>mkCode('r',Y.u,ub64(Y.k));
 /* 配对之前的东西先全部只有我看到；停下来也一样：留下看得到的一切，从此各归各 */
 /* 后来补的那几句并进自己的总结，停下来以后也还在 */
@@ -1117,13 +1130,14 @@ function own1(V,w){const ex=o=>{if(o?.by==='them')o.by='ex'};for(const k of Obje
  for(const e of V.events){foldAdd(e);delete e.mv;delete e.mk;delete e.tk;delete e.vn;for(const k of['eby','sby'])if(e[k]==='them')e[k]='ex';for(const x of[...(e.log||[]),...(e.slog||[])])ex(x)}
  const M=new Map();for(const r of V.sleep){const k=r.pid+'|'+r.d,o=M.get(k);if(!o){M.set(k,r);continue}const[a,b]=(r.pid==='me')===(r.by!=='ex')?[r,o]:[o,r];if(!a.by)delete b.by;M.set(k,{...b,...a,sleep:a.sleep||b.sleep,wake:a.wake||b.wake,note:a.note||b.note,...(a.len||b.len?{len:a.len||b.len}:{})})}V.sleep=[...M.values()];for(const r of V.sleep){if(r.by&&w)r.ex=w;delete r.by}}
 function endPair(){const p=Y.p&&P(Y.p.pid);if(p&&Y.p.on)p.was=1;ownAll();delete Y.p;delete Y.q;delete Y.g;sealDrop();resetCaches()}
-async function pairCode(name=''){await wake();const pid=rnd8(16),sec=rnd8(16),K=await boxKeys(b64u(sec)),i=b64u(pid);
- if(!Y.p){ownAll();const p=cur();delete p.was;Y.p={b:b64u(rnd8(16)),k:b64u(rnd8(32)),s:'a',pid:p.id,at:Date.now(),me:name||(S.me.name==='我'?'':S.me.name),n:'',on:0,q0:S.q};Y.q=newBox()}else if(name)Y.p.me=name;
- const box=await lock8(K,i,TE.encode(JSON.stringify({b:Y.p.b,k:Y.p.k,n:Y.p.me||S.me.name})));let r;try{r=await api('pairnew',{b:Y.p.b,i},[box])}catch(e){if(!Y.p.code&&!Y.p.on){delete Y.p;delete Y.q}throw e}
- Y.p.code={c:await mkCode('p',Y.u,cat8(pid,sec)),exp:r.exp};resetCaches();await flush();render();bump(300);return Y.p.code}
+async function pairCode(name='',plans=true){await wake();const Y0=Y,pid=rnd8(16),sec=rnd8(16),K=await boxKeys(b64u(sec)),i=b64u(pid),first=!Y.p,p=Y.p||{b:b64u(rnd8(16)),k:b64u(rnd8(32)),s:'a',pid:cur().id,me:S.me.name==='我'?'':S.me.name,n:'',on:0,pl:1};if(name)p.me=name;
+ const box=await lock8(K,i,TE.encode(JSON.stringify({b:p.b,k:p.k,n:p.me||S.me.name}))),r=await api('pairnew',{b:p.b,i},[box]),c=await mkCode('p',Y0.u,cat8(pid,sec));if(Y!==Y0||(Y.p||p)!==p)throw new Bad('net');
+ /* 云端认得这个信箱了，这边才开始用它：早一步的话，正在同步的那一趟会以为已经停下来了 */
+ if(first){ownAll();delete P(p.pid)?.was;Object.assign(p,{at:Date.now(),q0:S.q});Y.p=p;Y.q=newBox();planOpen(plans)}
+ p.code={c,exp:r.exp};resetCaches();await flush();render();bump(300);return p.code}
 async function pairPeek(c){const i=b64u(c.b.subarray(0,16)),K=await boxKeys(b64u(c.b.subarray(16))),ac=Y&&Y.u===c.u?await wake():null,r=await api('pairsee',{i},[],{u:c.u,ac}),o=JSON.parse(TD.decode(await open8(K,i,r.body)));if(!okI(o.b)||typeof o.k!=='string')throw new Bad('none');return{i,b:o.b,k:o.k,n:tx(o.n,40)}}
-async function pairJoin(c,o,name,pid){const had=Y&&Y.u===c.u,sec=had?ub64(Y.k):rnd8(20),ac=had?await wake():await acctOf(sec),r=await api('pairjoin',{i:o.i,o:ac.o},[],{u:c.u,ac});if(!had)openWith(c.u,sec);ownAll();const p=P(pid)||cur();delete p.was;
- if(p.name==='TA'&&o.n&&o.n!=='我')p.name=o.n;Y.p={b:r.b,k:o.k,s:r.seat,pid:p.id,at:Date.now(),me:name||'',n:o.n==='我'?'':o.n,on:1,q0:S.q};Y.q={...newBox(),n:1};S.settings.cur=p.id;
+async function pairJoin(c,o,name,pid,plans=true){const had=Y&&Y.u===c.u,sec=had?ub64(Y.k):rnd8(20),ac=had?await wake():await acctOf(sec),r=await api('pairjoin',{i:o.i,o:ac.o},[],{u:c.u,ac});if(!had)openWith(c.u,sec);ownAll();const p=P(pid)||cur();delete p.was;
+ if(p.name==='TA'&&o.n&&o.n!=='我')p.name=o.n;Y.p={b:r.b,k:o.k,s:r.seat,pid:p.id,at:Date.now(),me:name||'',n:o.n==='我'?'':o.n,on:1,q0:S.q,pl:1};Y.q={...newBox(),n:1};S.settings.cur=p.id;planOpen(plans);
  resetCaches();await flush();render();bump(50)}
 async function pairStop(){try{await wake();if(Y.p.sl)await api('picdel',{b:Y.p.b,i:[await sealId(await boxKeys(Y.p.k),seat())]})}catch(e){}try{await api('leave')}catch(e){if(e.c!=='auth')throw e}endPair();await flush();render();bump(300)}
 async function cloudOff(){if(Y?.p)endPair();Y=null;AC=null;KEYS.clear();clearTimeout(syT);clearTimeout(poT);CS.st='';await IDB.run('kv','readwrite',s=>s.delete('cloud'));await flush()}
@@ -1132,7 +1146,7 @@ async function cloudBye(){await wake();await api('bye');await cloudOff()}
 /* ---------- 界面状态 ---------- */
 let tab='home';
 const ui={catOpen:'',evSort:'new',q:'',cat:'all',date:'',limit:300,selMode:false,sel:new Set(),pick:'',evOpen:'',timeSeg:'ov',calM:today().slice(0,7),calD:today(),sleepN:14,viewTz:'me',ovRef:'me',ovDay:'',tlAt:null,planWho:'all',ftype:'all'};
-function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2200)}
+function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,clamp(t.length*120,2200,5600))}
 function ask(msg,ok='确定',danger,no='取消'){return new Promise(res=>{const d=$('#dlg');d.innerHTML=`<div class="dbox"><p>${esc(msg)}</p><div class="actions"><button class="btn ghost" id="dno">${esc(no)}</button><button class="btn${danger?' danger':''}" id="dok">${esc(ok)}</button></div></div>`;d.hidden=false;$('#dno').onclick=()=>{d.hidden=true;res(false)};$('#dok').onclick=()=>{d.hidden=true;res(true)}})}
 let sheetActs=null,sheetClose=null;
 /* 面板里有没有还没保存的：和刚打开时比一比，改回原样就不算。点了就存好的那几页（acts 里写 now）、标着 data-now 的不算；不在格子里的（选好的照片、识别出来的聊天）用 shKeep 记 */
@@ -1207,7 +1221,8 @@ const IC=Object.fromEntries(Object.entries({mail:'<rect x="3" y="5.5" width="18"
 /* 给谁看：两个并排，亮着的就是现在的样子。亮着的那个再点没有反应，只有另一个点得动，不会点反 */
 const visBtn=(on,act,id='')=>`<div class="vis wme" role="group" aria-label="给谁看">${[[0,IC.lock,'只有我看到'],[1,IC.eye,`给${TN()}看`]].map(([v,ic,t])=>`<button class="${!!on===!!v?'on':''}" aria-pressed="${!!on===!!v}" data-act="${!!on===!!v?'none':act}" data-v="${v}" data-id="${esc(id)}">${ic}<span>${t}</span></button>`).join('')}</div>`;
 /* 面板里的那两个：点了另一个就换过来 */
-const flip=(el,on,act)=>{el.closest('.vis').outerHTML=visBtn(on,act);$('#sheet .vis .on')?.focus({preventScroll:true})};
+/* w：本来给对方看着的，换成只有我看到时，下面写一句对方会看到什么 */
+const flip=(el,on,act,w)=>{el.closest('.vis').outerHTML=visBtn(on,act);$('#sheet .vtk')?.remove();const v=$('#sheet .vis');if(w&&!on)v.insertAdjacentHTML('afterend',tookH(w));$('.on',v)?.focus({preventScroll:true})};
 const agoT=ms=>{if(!ms)return'';const z=tzAt(S.me,ms),q=parts(ms,z),t=nowIn(S.me).d,d=Date.now()-ms;return d>=0&&d<6e4?'刚刚':q.d===t?q.t:q.d===addDays(t,-1)?`昨天 ${q.t}`:q.d.slice(0,4)===t.slice(0,4)?fmtMD(q.d):fmtYMD(q.d)};
 const agoS=ms=>{const m=Math.floor(Math.max(0,Date.now()-ms)/6e4);return m<1?'刚刚':m<60?`${m} 分钟前`:m<1440?`${Math.floor(m/60)} 小时前`:`${Math.floor(m/1440)} 天前`};
 
@@ -1232,9 +1247,9 @@ const dCol=id=>{if(!duoOn())return'';return id==='me'?'var(--meS)':id===cur().id
    一条批注可以划好几句，挂在最后那一句旁边。DN 是这一页上的：at 每句话旁边有哪些，on 每句话上划了哪些，an 每条挂在哪一句。 */
 const DU={open:'',all:false,aim:'',fresh:new Set(),more:new Set(),typed:new Map(),drawn:new Set()},wide=matchMedia('(min-width:900px)');let DN={at:new Map(),on:new Map(),an:new Map(),order:[]};
 /* 对方的批注不在了：是 TA 收回的，还是那句话没有了才跟着没有的（2）。那句话又回来了，要等 TA 那边连上，批注才跟着回来 */
-const backT=n=>n.back!==2?`${TN()}收回了这条`:liveOn()&&n.spans.some(s=>byId(s.m)?.pub)?`${TN()}写的这条还没从那边回来`:`${TN()}写的这条不在这里了`;
-/* 删之前说清楚：给对方看过的，那边也会跟着没有 */
-const tooGone=(x,s='')=>liveOn()&&x?.pub&&!(x.who&&S.notes.some(n=>(n.by||n.re?.some(r=>r.by))&&n.spans.some(z=>z.m===x.id)))?`${cur().name}那边也会没有${s}。`:'';
+const backT=n=>n.back===3?`${TN()}删掉了这条`:n.back!==2?`${TN()}收回了这条`:liveOn()&&n.spans.some(s=>byId(s.m)?.pub)?`${TN()}写的这条还没从那边回来`:`${TN()}写的这条不在这里了`;
+/* 删之前说清楚：给对方看过的，那边也会跟着删掉，会告诉对方 */
+const tooGone=(x,s='')=>{const p=duoP(),N=p?.name;if(!live(p)||!Y.p.on||!x?.pub)return'';return x.who&&S.notes.some(n=>(n.by||n.re?.some(r=>r.by))&&n.spans.some(z=>z.m===x.id))?`会告诉${N}。${N}写过批注，那边会留一份，只有${N}看到。`:`${N}那边也会跟着删掉${s}：会告诉${N}，在${N}的「最近删除」里留 30 天。${S.events.includes(x)?`要是${N}在里面放过、写过东西，那边会留着一份，只有${N}看到。`:''}`};
 const canSee=n=>!!n.pub&&n.spans.some(s=>byId(s.m)?.pub),hid=n=>!n.by&&liveOn()&&!canSee(n),canSay=n=>liveOn()&&!n.back&&(n.by?!!n.pub:canSee(n)),unseen=n=>[...(n.nw?[n.id]:[]),...(n.re||[]).filter(r=>r.nw).map(r=>r.id)];
 function dIndex(list){const pos=new Map(list.map((m,i)=>[m.id,i])),at=new Map(),on=new Map(),an=new Map();
  for(const n of S.notes){let last=-1;for(const s of n.spans){const i=pos.get(s.m);if(i===undefined)continue;if(i>last)last=i;if(!on.has(s.m))on.set(s.m,[]);on.get(s.m).push({s:s.s,e:s.e,n})}if(last<0)continue;const id=list[last].id;an.set(n.id,id);if(!at.has(id))at.set(id,[]);at.get(id).push(n)}
@@ -1248,7 +1263,7 @@ function dRich(m){const t=m.text,L=DN.on.get(m.id);if(!L)return esc(t);const c=[
 function dotsHtml(id){const L=dNotes(id);if(!L.length)return'';const G=[...new Set(L.map(n=>!n.by))].map(me=>[me,L.filter(n=>!n.by===me)]),k=L.reduce((s,n)=>s+(n.re?.length||0),0),nw=L.some(n=>unseen(n).length);
  return `<button class="ddots" data-act="dlook" data-m="${esc(id)}" aria-expanded="${DU.open===id}" aria-label="${G.map(([me])=>me?'我':TN()).join('和')}写了批注${k?`，${k} 句回复`:''}${nw?'，有新的':''}"><span>${G.map(([me,W])=>`<i class="ddot ${me?'wme':'wta'}${W.every(n=>n.back)?' bk':W.every(hid)?' hol':''}${W.some(n=>unseen(n).length)?' nw':''}"></i>`).join('')}</span>${k?`<b>${k}</b>`:''}</button>`}
 function dBody(n){const me=!n.by,R=n.re||[],long=R.length>4,cut=long&&!DU.more.has(n.id),nu=x=>DU.fresh.has(x.id)?' · 新':'',i=esc(n.id);
- return `<div class="nh">${avatar(me?S.me:cur(),'xs')}<span>${n.back?'':hid(n)?'只有我看到':agoT(n.at)}${nu(n)}</span>${me?`${liveOn()?`<button class="ic" role="switch" aria-checked="${canSee(n)}" data-act="dvis" data-id="${i}" aria-label="给${TN()}看">${canSee(n)?IC.eye:IC.lock}</button>`:''}<button class="ic" data-act="dedit" data-id="${i}" aria-label="改这条批注">${IC.pen}</button>`:n.by==='ex'?`<button class="ic" data-act="ddel" data-id="${i}" aria-label="删掉这条">${IC.x}</button>`:''}</div>
+ return `<div class="nh">${avatar(me?S.me:cur(),'xs')}<span>${n.back?'':hid(n)||(n.by==='ex'&&liveOn())?'只有我看到':agoT(n.at)}${nu(n)}</span>${me?`${liveOn()?`<button class="ic" role="switch" aria-checked="${canSee(n)}" data-act="dvis" data-id="${i}" aria-label="给${TN()}看">${canSee(n)?IC.eye:IC.lock}</button>`:''}<button class="ic" data-act="dedit" data-id="${i}" aria-label="改这条批注">${IC.pen}</button>`:n.by==='ex'?`<button class="ic" data-act="ddel" data-id="${i}" aria-label="删掉这条">${IC.x}</button>`:''}</div>
  <p class="t${n.text?'':' bare'}">${n.back?backT(n):n.text?esc(n.text):'只划了线，没写字'}</p>${long?`<button class="mid" data-act="dmore" data-id="${i}">${cut?`中间还有 ${R.length-2} 句`:`收起中间 ${R.length-2} 句`}</button>`:''}${(cut?R.slice(-2):R).map(r=>`<div class="re ${r.by?'wta':'wme'}">${avatar(r.by?cur():S.me,'xs')}<p>${esc(r.text)}&ensp;<small>${agoT(r.at)}${nu(r)}</small></p></div>`).join('')}`}
 function sayBox(n){const d=document.createElement('div'),v=DU.typed.get(n.id)||'';d.className='say'+(v.trim()?'':' no');d.dataset.for=n.id;d.innerHTML=`<textarea rows="1" enterkeyhint="send" aria-label="回一句" placeholder="回一句…"></textarea><button class="send" data-act="dsend" data-id="${esc(n.id)}" aria-label="发出">${IC.up}</button>`;$('textarea',d).value=v;return d}
 /* 只换变了的部分：正在打字的那一格不能被重画，键盘才不会收起来 */
@@ -1310,6 +1325,8 @@ const FV=[['cause','起因','这件事是怎么开始的'],['result','结果','�
 const vs=e=>{const a=e.mv||{},b=e.tk||{},A=(x,y,v)=>!!x.ask&&y.ans?.to===x.ask&&!!y.ans.y===v,deal=A(a,b,true)||A(b,a,true)||(!!a.ask&&!!b.ask&&!A(a,b,false)&&!A(b,a,false));return{deal,my:!deal&&!!a.ask&&!A(a,b,false),their:!deal&&!!b.ask&&!A(b,a,false),no:!deal&&A(a,b,false)?b.ans.at:0,show:!!a.show,seen:!!e.tv,done:!!a.done,ready:!!b.done}};
 const vLock=e=>{const v=vs(e);return v.show||v.seen||v.deal||v.my||v.their};
 function hideEv(e){for(const k of['pub','mv','tk','tv','vn'])delete e[k]}
+/* 给对方看。以前一起用的时候 TA 建的、我留着一份的，给回去还算 TA 建的：不然 TA 那边会写成我建的，TA 自己反倒收不回、删不掉 */
+function giveEv(e){e.pub=1;if(e.by==='ex'){e.by='them';e.own=2}}
 /* 看法那边有什么新的：首页最上面和聊天上面那一小条都用它 */
 function viewNews(e){const p=P(e.pid);if(!live(p)||!e.pub)return null;const v=vs(e),N=p.name;if(v.their)return{t:`${N}邀请你，都写完再一起看`,act:1,nw:e.vn==='ask'};if(v.deal&&v.ready&&!v.done&&!v.show)return{t:`${N}写好了，在等你`,act:1,nw:e.vn==='done'};
  const t={add:`${N}的看法补了一句`,open:'都写好了，看法一起打开了',show:`${N}把看法给你看了`,yes:`${N}答应了，都写完再一起看`,no:`${N}说，这次先不了`}[e.vn];return t?{t,nw:1}:null}
@@ -1317,7 +1334,7 @@ const said=(w,add)=>`<dl>${FV.filter(([k])=>(w[k]||'').trim()).map(([k,t])=>`<dt
 function viewOwn(e){const v=vs(e),N=TN(),lv=liveOn(),on=paired(cur())&&!!e.pub,how=(ic,t)=>`<p class="how">${ic}${t}</p>`,wait=v.no&&Date.now()-v.no<864e5,q=v.no?parts(v.no+864e5,tzAt(S.me,v.no+864e5)):null;
  const top=!lv?'':!on?how(IC.lock,'只有我看到'):v.show?how(IC.eye,`${N}看得到了`):v.deal?how(IC.mail,'说好了，都写完再一起看'):v.my?how(IC.mail,`邀请了${N}，等${N}回答`):v.their?how(IC.lock,'只有我看到'):`<div class="seg" role="group" aria-label="给谁看"><button class="on" aria-pressed="true" data-act="none">只有我看到</button><button data-act="vgive">给${N}看</button>${v.seen?'':`<button data-act="vask"${wait?' disabled':''}>都写完再一起看</button>`}</div>${v.no?`<p class="nope">${N}说，这次先不了。<br>${wait?`${q.d===nowIn(S.me).d?'今天':'明天'} ${q.t} 以后可以再邀请。`:'现在可以再邀请了。'}</p>`:''}`;
  const foot=!on||!lv?'':v.show?`给出去的不能改，可以再补一句<button class="btn ghost" data-act="vplus">补一句</button>`:!v.deal&&!v.my?'':v.done?`写好了，等${N}${v.deal?'':'回答'}<button class="btn ghost" data-act="vundone">再改改</button>`:`${N}看不到你写了什么<button class="btn" data-act="vdone">写好了</button>`;
- return `<div class="vw wme"><header>${avatar(S.me,'xs')}我的看法</header>${top}${on&&v.show?said(e,e.mv.add):FV.map(([k,t,ph])=>`<label>${t}<textarea rows="2" data-evf="${k}" placeholder="${ph}"${on&&lv&&v.done?' readonly':''}>${esc(e[k]||'')}</textarea></label>`).join('')}${foot?`<div class="foot">${foot}</div>`:''}</div>`}
+ return `<div class="vw wme"><header>${avatar(S.me,'xs')}我的看法</header>${top}${on&&(v.show||(lv&&v.done))?'':'<p class="vau">写了就会自动存好，不用点保存</p>'}${on&&v.show?said(e,e.mv.add):FV.map(([k,t,ph])=>`<label>${t}<textarea rows="2" data-evf="${k}" placeholder="${ph}"${on&&lv&&v.done?' readonly':''}>${esc(e[k]||'')}</textarea></label>`).join('')}${foot?`<div class="foot">${foot}</div>`:''}</div>`}
 function viewOther(e){const v=vs(e),N=TN(),env='<svg viewBox="0 0 76 58" aria-hidden="true"><rect x="2" y="8" width="72" height="48" rx="6"/><path d="m3 13 35 25 35-25"/></svg>',box=(t,c='')=>`<div class="vw wta${c}"><header>${avatar(cur(),'xs')}${N}的看法</header>${t}</div>`;
  if(v.seen)return box(said(e.tv,e.tv.add),DU.opened===e.id?' opened':'');if(!liveOn())return'';if(!e.pub)return box('<div class="shut bare"><span>这件事现在只有你看到</span></div>');
  if(v.their)return box(`<div class="shut">${env}<b>${N}邀请你，都写完再一起看</b><span>各自写自己的看法，两个人都写好了才一起打开。答应了就不能反悔。</span><div class="ans wme"><button class="btn ghost" data-act="vno">这次先不了</button><button class="btn" data-act="vyes">好，一起写</button></div></div>`);
@@ -1354,12 +1371,11 @@ const lastM=n=>n.spans.map(s=>byId(s.m)).filter(Boolean).sort((a,b)=>a.at-b.at||
 function dNews(){const p=cur(),N=TN(),L=[],quote=n=>esc(short(n.spans.map(s=>byId(s.m)?.text.slice(s.s,s.e)).filter(Boolean).join(' / '),16));
  for(const n of S.notes){const X=[...(n.by&&!n.back?[n]:[]),...(n.re||[]).filter(r=>r.by)],x=X[X.length-1];if(!x||lastM(n)?.pid!==p.id)continue;L.push([x.at,unseen(n).length,esc(short(x.text,60))||'划了一句话',x===n?`写在「${quote(n)}」旁边`:`在「${quote(n)}」那里回你`,'dgoto',n.id])}
  for(const e of S.events)if(e.pid===p.id){const q=e.vn&&viewNews(e);if(q&&!q.act)L.push([9e15,1,esc(q.t),esc(e.title),'dviews',e.id]);if(e.nw)L.push([e.at||0,1,esc(e.title),'新建的事件','openev',e.id])}
- for(const x of S.plans)if(x.nw&&(x.pid==='me'||x.pid===p.id))L.push([8e15,1,esc(x.title),`记了一个安排 · ${esc(fmtMD(x.d))}${x.t?' '+esc(x.t):''}`,'editplan',x.id]);
+ for(const x of S.plans)if(x.nw&&(x.nw!==2||x.done)&&(x.pid==='me'||x.pid===p.id)){const w=planW(x);L.push([8e15,1,esc(x.title),x.nw===2?'做完了这个安排':`记了一个安排 · ${esc(fmtMD(w.d))}${w.t?' '+esc(w.t):''}`,'editplan',x.id])}
  for(const f of S.favs)if(f.pid===p.id&&f.by)L.push([f.at,f.nw,esc(short(f.note||(f.kind==='chat'?(f.quote?.[0]?.text||''):''),60))||'收藏了一'+(f.kind==='video'?'段视频':'张照片'),`${f.kind==='chat'?'收藏了一句话':f.kind==='video'?'收藏了一段视频':'收藏了一张照片'}`,'openfav',f.id]);else if(f.pid===p.id&&f.tn)L.push([f.tn.at,f.tnw,esc(short(f.tn.text,60)),'写在你的收藏旁边','openfav',f.id]);
  L.sort((a,b)=>b[0]-a[0]);return `<div class="card dnew wta"><div class="ch"><b>${N}新写的</b></div>${L.length?`<ul>${L.slice(0,6).map(([,nw,t,s,a,id])=>`<li><button data-act="${a}" data-id="${esc(id)}">${nw?'<em>新</em>':'<i></i>'}<b>${t}</b><small>${s}</small></button></li>`).join('')}</ul>`:'<p class="sub">还没有新的。</p>'}</div>`}
 /* 谁记的、给没给：安排、作息、收藏的小字 */
 const dName=()=>esc((duoP()||cur()).name),pubS=pid=>{const p=duoP();return p&&gv('s')&&(pid==='me'||pid===p.id)?{pub:1}:{}};
-const planBy=x=>x.by?(x.pid==='me'?`${dName()}记的 · `:''):liveOn()&&!x.pub?`<span class="lki">${IC.lock}</span>`:'';
 const nightBy=x=>x.ex?(x.pid==='me'&&P(x.ex)?`${esc(P(x.ex).name)}记的`:''):x.by?(x.pid==='me'?`${dName()}记的`:''):x.pid!=='me'&&duoOn()?'我记的':'';
 /* 对方收藏的一句话：日子按我这边的算，和聊天里写的一样 */
 const favD=f=>{if(!f.by||f.kind!=='chat')return f.d;const q=favQuote(f)[0];return q?.t&&q.at?parts(q.at,tzAt(S.me,q.at)).d:f.d};
@@ -1371,37 +1387,35 @@ const offT=()=>navigator.onLine===false||CS.st==='off'?'连上网以后':'';
 const favSide=(f,strip)=>`${f.mn?`<span class="fn mnn">${esc(short(f.mn,strip?30:120))}</span>`:''}${f.tn?`<span class="fn tnn">${f.tnw?'<em class="nwt">新</em>':''}${esc(short(f.tn.text,strip?30:120))}</span>`:''}`;
 /* 点开一晚：自己的能改；对方替我记的，照现在的样子改成我自己的；对方自己记的只能看 */
 function dNight(r){const m=SLI.get(r.pid+'|'+r.d)||r,own=S.sleep.find(x=>x.pid===r.pid&&x.d===r.d&&mine(x)),N=dName(),half=!okT(r.sleep)||!okT(r.wake);if(r.pid==='me'||!r.by||r.by==='ex')return sleepSheet(own||null,r.pid,m);
- sheet(`<h2>${N} ${esc(fmtMD(r.d))}晚</h2><div class="sl"><span><small>入睡</small><b>${okT(m.sleep)?esc(m.sleep):'没记'}</b></span><span><small>起床</small><b>${okT(m.wake)?esc(m.wake):'没记'}</b></span></div>${m.note?`<p class="dpn">${esc(m.note)}</p>`:''}<p class="sub">${N}自己记的，要改得${N}来。</p><div class="actions">${half?`<button class="btn ghost" data-act="half">替${N}补上另一半</button>`:''}<button class="btn" data-act="close">关闭</button></div>`,{half:()=>sleepSheet(own||null,r.pid,m)})}
+ sheet(`<h2>${N} ${esc(fmtMD(r.d))}晚</h2><div class="sl"><span><small>入睡</small><b>${okT(m.sleep)?esc(m.sleep)+ap(m.sleep):'没记'}</b></span><span><small>起床</small><b>${okT(m.wake)?esc(m.wake)+ap(m.wake):'没记'}</b></span></div>${m.note?`<p class="dpn">${esc(m.note)}</p>`:''}<p class="sub">${N}自己记的，要改得${N}来。</p><div class="actions">${half?`<button class="btn ghost" data-act="half">替${N}补上另一半</button>`:''}<button class="btn" data-act="close">关闭</button></div>`,{half:()=>sleepSheet(own||null,r.pid,m)})}
 /* 刚配好对：以前的内容还都只有我看到；找回码还没存 */
 const oldN=()=>{const p=duoP();return p?S.msgs.filter(m=>m.pid===p.id&&!m.pub&&m.q<=(Y.p.q0??0)).length+S.events.filter(e=>e.pid===p.id&&!e.pub&&(e.at||0)<Y.p.at).length:0};
-function dTodo(){let h='';if(paired(cur())&&Y.p.gone)h+=`<div class="card"><div class="ch"><b>${TN()}那边停下来了</b></div><p class="sub">以前的两边各留一份，你这边的都还在。从现在起写的，只有你看到。</p><button class="btn" data-act="dstop">好，我也停下来</button></div>`;if(Y&&!Y.rc)h+=`<div class="card"><div class="ch"><b>把找回码存好</b></div><p class="sub">换设备，或者这台坏了，要靠它把手帐拿回来。</p><button class="btn" data-act="cloud">去存</button></div>`;if(liveOn()&&!Y.p.pk&&oldN())h+=`<div class="card"><div class="ch"><b>以前的都还只有你看到</b></div><p class="sub">想给${TN()}看哪些，可以挑一挑。以后也能在「设置 › 云端与双人」里挑。</p><div class="btnrow"><button class="btn" data-act="dpick">挑给${TN()}看的</button><button class="btn ghost" data-act="dpickno">先不挑</button></div></div>`;return h}
+function dTodo(){let h='';if(paired(cur())&&Y.p.gone)h+=`<div class="card"><div class="ch"><b>${TN()}那边停下来了</b></div><p class="sub">以前的两边各留一份，你这边的都还在。从现在起写的，只有你看到。</p><button class="btn" data-act="dstop">好，我也停下来</button></div>`;if(Y&&!Y.rc)h+=`<div class="card"><div class="ch"><b>把找回码存好</b></div><p class="sub">换设备，或者这台坏了，要靠它把手帐拿回来。</p><button class="btn" data-act="cloud">去存</button></div>`;if(liveOn()&&!Y.p.pk&&oldN())h+=`<div class="card"><div class="ch"><b>以前的都还只有你看到</b></div><p class="sub">想给${TN()}看哪些，可以挑一挑。以后也能在「设置 › 云端与双人」里挑。</p><div class="btnrow"><button class="btn" data-act="dpick">挑给${TN()}看的</button><button class="btn ghost" data-act="dpickno">先不挑</button></div></div>`;const pl=liveOn()?planOld(Y.p.pid):[],po=pl.length;if(po)h+=`<div class="card"><div class="ch"><b>${po} 个安排还只有你看到</b></div><p class="sub">以前记的${planNames(pl)}，要算共同的吗？共同的，${TN()}那边也会显示。</p><div class="btnrow"><button class="btn" data-act="dplans" data-v="1">算共同的</button><button class="btn ghost" data-act="dplans" data-v="0">先偷偷留着</button></div></div>`;return h}
 
 /* ---------- 写批注、看收藏、看安排（双人） ---------- */
 /* 给对方看一条批注：那几句话还没给的，一起给。返回一起给了几句 */
 function setSee(n,on){if(!liveOn())return 0;if(!on){delete n.pub;return 0}n.pub=1;const L=n.spans.map(s=>byId(s.m)).filter(m=>m&&!m.pub&&mine(m)),map=L.length?giveMsgs(L):{};if(map[DU.open])DU.open=map[DU.open];return L.length}
 function dNoteSheet({id,spans}){const n=id?S.notes.find(x=>x.id===id):null;if(id&&(!n||n.by))return;spans=n?n.spans:spans;if(!spans?.length)return;const lv=liveOn(),L=spans.map(s=>({s,m:byId(s.m)})).filter(x=>x.m);if(!L.length)return;let sh=n?clamp((n.sh??1)|0,0,2):1,pub=n?canSee(n):gv('n');
- const vis=()=>lv?visBtn(pub,'nvis')+(pub&&L.some(x=>!x.m.pub)?`<p class="sub" style="margin-top:0">${L.length>1?'这几句话':'这句话'}还只有你看到，会一起给${TN()}看。</p>`:''):'';
+ const vis=()=>lv?visBtn(pub,'nvis')+(pub&&L.some(x=>!x.m.pub)?`<p class="sub" style="margin-top:0">${L.length>1?'这几句话':'这句话'}还只有你看到，会一起给${TN()}看。</p>`:'')+(n&&canSee(n)&&!pub?tookH('1 条批注'):''):'';
  sheet(`<h2>${n?'改批注':'写批注'}</h2><div class="qt">${L.map(({s,m})=>`<p class="${m.who==='me'?'me':''}">${esc(m.text.slice(0,s.s))}<mark>${esc(m.text.slice(s.s,s.e))}</mark>${esc(m.text.slice(s.e))}</p>`).join('')}</div>
  <p class="cap">深浅随你用，颜色都是你的</p><div class="sw dsw">${[0,1,2].map(i=>`<button class="${i===sh?'on':''}" data-act="nsh" data-v="${i}" style="--c:var(--meH${i})" aria-label="第 ${i+1} 种深浅"></button>`).join('')}</div>
  <p class="cap">写点什么</p><textarea id="nt" rows="3" placeholder="也可以不写，只划线">${esc(n?.text||'')}</textarea><div id="nvis">${vis()}</div>
  <div class="actions">${n?'<button class="btn danger ghost" data-act="ndel">删除</button>':''}<button class="btn ghost" data-act="close">取消</button><button class="btn" data-act="nsave">保存</button></div>`,{
  nsh:el=>{sh=+el.dataset.v;for(const b of $$('.dsw button'))b.classList.toggle('on',b===el);$('.qt').style.setProperty('--m',`var(--meH${sh})`)},nvis:()=>{pub=!pub;$('#nvis').innerHTML=vis();$('#nvis .on')?.focus({preventScroll:true})},
- nsave:()=>{const text=$('#nt').value.trim();let x=n;if(x)Object.assign(x,{text,sh});else{x={id:uid(),color:S.settings.hl[0],ink:'',text,sh,spans:L.map(({s})=>({m:s.m,s:s.s,e:s.e})),at:Date.now(),re:[]};S.notes.push(x)}setSee(x,pub);save();closeSheet();clearSel();if(ui.selMode){ui.selMode=false;ui.sel.clear()}if(DU.open)DU.open=lastM(x)?.id||DU.open;again();toast(!lv?'写好了':pub?`写好了，${offT()}${cur().name}看得到`:'写好了，只有你看到')},
- ndel:async()=>{if(!(await ask(n.re?.some(r=>r.by)?`删除这条批注？${cur().name}回你的话也会从你这里一起删掉。`:`删除这条批注？原话不会被删除。${canSee(n)?tooGone(n):''}`,'删除',1)))return;const z=binned(()=>{S.notes=S.notes.filter(x=>x!==n)});closeSheet();again();binSay(z)}});
+ nsave:()=>{const text=$('#nt').value.trim(),was=n&&canSee(n);let x=n;if(x)Object.assign(x,{text,sh});else{x={id:uid(),color:S.settings.hl[0],ink:'',text,sh,spans:L.map(({s})=>({m:s.m,s:s.s,e:s.e})),at:Date.now(),re:[]};S.notes.push(x)}setSee(x,pub);save();closeSheet();clearSel();if(ui.selMode){ui.selMode=false;ui.sel.clear()}if(DU.open)DU.open=lastM(x)?.id||DU.open;again();toast(!lv?'写好了':pub?`写好了，${offT()}${cur().name}看得到`:'写好了，只有你看到'+tookT(was,pub,'1 条批注'))},
+ ndel:async()=>{if(!(await ask((n.re?.some(r=>r.by)?`删除这条批注？${cur().name}回你的话也会从你这里一起删掉。`:'删除这条批注？原话不会被删除。')+(canSee(n)?tooGone(n):''),'删除',1)))return;const z=binned(()=>{S.notes=S.notes.filter(x=>x!==n)});closeSheet();again();binSay(z)}});
  $('.qt').style.setProperty('--m',`var(--meH${sh})`)}
-function dFavView(f){const p=P(f.pid)||cur(),N=TN(),lv=live(p),q=f.kind==='chat'?favQuote(f):[],t=ftOf(f.type);let pub=!!f.mnp;if(f.nw){delete f.nw;save()}
+/* TA 的收藏，我只能看、在旁边写一句。停下来以后留着的（by:'ex'）也一样：TA 写的还是 TA 写的，我写的还在；多一个从我这里删掉 */
+function dFavView(f){const p=P(f.pid)||cur(),N=TN(),lv=live(p)&&f.by!=='ex',q=f.kind==='chat'?favQuote(f):[],t=ftOf(f.type);let pub=!!f.mnp;if(f.nw){delete f.nw;save()}
  sheet(`<h2>${N}收藏的${{chat:'聊天',photo:'照片',video:'视频'}[f.kind]}</h2>${f.kind==='chat'?`<div class="fquote">${q.map(x=>`<div class="mprev ${x.who==='me'?'me':''}"><div class="bub">${esc(x.text)}</div><small>${esc((x.who==='me'?S.me:p).name)} · ${esc(x.t?fmtMD(parts(x.at,tzAt(S.me,x.at)).d)+' '+parts(x.at,tzAt(S.me,x.at)).t:fmtMD(x.d))}</small></div>`).join('')}</div>`:hasPic(f.pic)?`<div class="fbig">${imgTag(f.pic,fmtMD(f.d))}</div>`:''}
  <p class="sub">${esc([fmtD(favD(f)),t?.name,f.place,f.tag,f.kind==='video'?`视频在${cur().name}那里`:''].filter(Boolean).join(' · '))}</p>${f.note?`<div class="dnote wta"><p class="t">${esc(f.note)}</p></div>`:''}
  <label>我也写一句<textarea id="fmn" rows="3" class="noteta" placeholder="可以不写">${esc(f.mn||'')}</textarea></label>${lv?visBtn(pub,'fvis'):''}
  <div class="btnrow"><button class="btn ghost" data-act="fgo"${f.kind==='chat'&&!q[0]?.m?' disabled':''}>${f.kind==='chat'?'回到聊天里看':'看当天的聊天'}</button></div>
- <div class="actions">${paired(p)?'':'<button class="btn danger ghost" data-act="fdel">删除</button>'}<button class="btn ghost" data-act="close">取消</button><button class="btn" data-act="fsave">保存</button></div>`,{
- fvis:el=>{pub=!pub;flip(el,pub,'fvis')},fgo:async()=>{if(!(await sheetOK()))return;if(f.kind==='chat')return jumpMsg(q[0].m);closeSheet();ui.date=f.d;ui.cat='all';ui.q='';go('chats')},
- fsave:()=>{const v=$('#fmn').value.trim();if(v!==(f.mn||''))f.mna=Date.now();if(v)f.mn=v;else delete f.mn;if(pub&&v)f.mnp=1;else delete f.mnp;save();closeSheet();again();toast(savedT(lv&&v,pub))},
+ <div class="actions">${paired(p)&&f.by!=='ex'?'':'<button class="btn danger ghost" data-act="fdel">删除</button>'}<button class="btn ghost" data-act="close">取消</button><button class="btn" data-act="fsave">保存</button></div>`,{
+ fvis:el=>{pub=!pub;flip(el,pub,'fvis',f.mnp&&'1 '+UNIT.g)},fgo:async()=>{if(!(await sheetOK()))return;if(f.kind==='chat')return jumpMsg(q[0].m);closeSheet();ui.date=f.d;ui.cat='all';ui.q='';go('chats')},
+ fsave:()=>{const was=f.mnp,v=$('#fmn').value.trim();if(v!==(f.mn||''))f.mna=Date.now();if(v)f.mn=v;else delete f.mn;if(pub&&v)f.mnp=1;else delete f.mnp;save();closeSheet();again();toast(savedT(lv&&v,pub)+tookT(was,f.mnp,'1 '+UNIT.g))},
  fdel:async()=>{if(!(await ask('从你这里删掉这条收藏？','删除',1)))return;const z=binned(()=>{S.favs=S.favs.filter(x=>x!==f)});closeSheet();render();binSay(z)}})}
 const theirNote=f=>f.tn?`<div class="dnote wta"><div class="nh">${avatar(cur(),'xs')}<span>${agoT(f.tn.at)}</span></div><p class="t">${esc(f.tn.text)}</p></div>`:'';
-function dPlanView(x){const p=P(x.pid)||S.me,N=TN(),src=x.from&&byId(x.from);if(x.nw){delete x.nw;save()}
- sheet(`<h2>${esc(x.title)}</h2><p>${esc(p.name)} · ${esc(fmtD(x.d))}${x.t?' '+esc(x.t):''}（${esc(city(x.tz||tzOn(p,x.d)))}） · ${esc(x.kind)}</p>${x.note?`<p class="dpn">${esc(x.note)}</p>`:''}${src?`<p class="sub">来自聊天：「${esc(short(src.text,60))}」</p>`:''}<p class="sub">${N}记的，要改或者删，得${N}来。</p>
- <div class="actions"><button class="btn ghost" data-act="close">关闭</button><button class="btn" data-act="dp">${x.done?'还没做完':'做完了'}</button></div>`,{dp:()=>{x.done=!x.done;save();closeSheet();again()}})}
 
 /* ---------- 挑给对方看的：配对以前的内容 ---------- */
 function pickSheet(){const p=cur(),N=TN(),M=S.msgs.filter(m=>m.pid===p.id&&mine(m)),E=sortEv(S.events.filter(e=>e.pid===p.id&&mine(e))),EI=new Set(S.events.map(e=>e.id)),R=[];
@@ -1409,16 +1423,17 @@ function pickSheet(){const p=cur(),N=TN(),M=S.msgs.filter(m=>m.pid===p.id&&mine(
  for(const e of E)row('e',e.id,e.title,M.filter(m=>m.ev?.includes(e.id)),e,vLock(e));
  const mon=new Map();for(const m of M)if(!(m.ev||[]).some(i=>EI.has(i))){const k=parts(m.at,tzAt(S.me,m.at)).d.slice(0,7);if(!mon.has(k))mon.set(k,[]);mon.get(k).push(m)}
  for(const k of[...mon.keys()].sort().reverse())row('m',k,`${+k.slice(0,4)}年${+k.slice(5)}月`,mon.get(k));
- const pl=S.plans.filter(x=>mine(x)&&(x.pid==='me'||x.pid===p.id)),sl=S.sleep.filter(x=>mine(x)&&(x.pid==='me'||x.pid===p.id));if(pl.length)row('l','l','安排',pl);if(sl.length)row('s','s','作息',sl);R.forEach(r=>r.was=r.s);
- const all=r=>evMsgs(r.o.id).length,sub=r=>r.lock?'看法已经给了，收不回来':r.k==='e'?`${esc(fmtMD(evTimes(r.o,p).d))} · ${all(r)} 句${r.s===1&&r.was===1&&r.n<r.L.length?`，给了 ${all(r)-r.L.length+r.n} 句`:''}`:r.k==='m'?`${r.L.length} 句${r.s===2?`，给了 ${r.n} 句`:''}`:r.k==='l'?`${r.L.length} 个${r.s===2?`，给了 ${r.n} 个`:''}`:`${r.L.length} 晚${r.s===2?`，给了 ${r.n} 晚`:''}`;
+ /* 安排一个一个写出名字，没有「全部给」：里面可能有惊喜，不能只写几个。选了偷偷的不在里面；TA 记的、我留着一份的也不在，由 TA 自己给 */
+ const pa=S.plans.filter(x=>!x.by&&(x.pid==='me'||x.pid===p.id)),ps=pa.filter(x=>x.sec===1).length,sl=S.sleep.filter(x=>mine(x)&&(x.pid==='me'||x.pid===p.id));for(const x of planOrd(pa.filter(x=>x.sec!==1)))row('l',x.id,x.title,[x]);if(sl.length)row('s','s','作息',sl);R.forEach(r=>r.was=r.s);
+ const all=r=>evMsgs(r.o.id).length,sub=r=>r.lock?'看法已经给了，收不回来':r.k==='e'?`${esc(fmtMD(evTimes(r.o,p).d))} · ${all(r)} 句${r.s===1&&r.was===1&&r.n<r.L.length?`，给了 ${all(r)-r.L.length+r.n} 句`:''}`:r.k==='m'?`${r.L.length} 句${r.s===2?`，给了 ${r.n} 句`:''}`:r.k==='l'?planSub(r.L[0],r.s!==1):`${r.L.length} 晚${r.s===2?`，给了 ${r.n} 晚`:''}${(n=>n?`，有 ${n} 晚写了备注，也会一起给`:'')(r.L.filter(x=>!x.pub&&(x.note||'').trim()).length)}`;
  const list=k=>R.map((r,i)=>k.includes(r.k)?`<button class="pk" role="checkbox" aria-checked="${r.s===1?'true':r.s===2?'mixed':'false'}" data-act="pk" data-i="${i}"${r.lock?' disabled':''}><i>${IC.ok}</i><span><b>${esc(r.t)}</b><small>${sub(r)}</small></span></button>`:'').join('');
- const sec=(k,t)=>R.some(r=>k.includes(r.k))?`<div class="ch" style="margin-top:18px"><b>${t}</b><button class="lnk" data-act="pall" data-k="${k}">全部给</button></div><div id="pk-${k}">${list(k)}</div>`:'';
- sheet(`<h2>挑给${N}看的</h2><p class="sub">勾上的，${N}看得到；没勾的，${N}那边一点痕迹都没有。给了以后也能收回来。</p>${R.length?sec('e','事件（连里面的聊天）')+sec('m','没归进事件的聊天')+sec('ls','安排和作息'):'<p class="none">还没有可以挑的内容。</p>'}
+ const lab=k=>{const L=R.filter(r=>r.k===k&&!r.lock);return L.length&&L.every(r=>r.s===1)?'全部不给':'全部给'},sec=(k,t,all)=>R.some(r=>r.k===k)?`<div class="ch" style="margin-top:18px"><b>${t}</b>${all?`<button class="lnk" data-act="pall" data-k="${k}">${lab(k)}</button>`:''}</div><div id="pk-${k}">${list(k)}</div>`:'';
+ sheet(`<h2>挑给${N}看的</h2><p class="sub">勾上的，${N}看得到；没勾的，${N}那边一点痕迹都没有。给了以后也能收回来，${N}会看到一句收回了几样，看不到内容。</p>${R.length?sec('e','事件（连里面的聊天）',1)+sec('m','没归进事件的聊天',1)+sec('l','安排')+(ps?`<p class="sub" id="pkps">${R.some(r=>r.k==='l')?'另外':'安排里'} ${ps} 个选了偷偷的不在里面</p>`:'')+sec('s','作息'):'<p class="none">还没有可以挑的内容。</p>'}
  <p class="sub">批注、看法和收藏，在它们自己那里一条一条给。</p><div class="actions pkgo"><button class="btn ghost" data-act="close">取消</button><button class="btn" data-act="pksave">好了</button></div>`,{
- pk:el=>{const r=R[+el.dataset.i];r.s=r.s===1?0:1;const y=$('#sheet').scrollTop;redraw(r.k);$('#sheet').scrollTop=y},pall:el=>{const L=R.filter(r=>el.dataset.k.includes(r.k)&&!r.lock),on=L.some(r=>r.s!==1);L.forEach(r=>r.s=on?1:0);L.length&&redraw(L[0].k);el.textContent=on?'全部不给':'全部给'},
- pksave:()=>{const give=new Set(),hide=new Set();for(const r of R){if(r.s===r.was)continue;for(const x of r.L)(r.s===1?give:hide).add(x);if(r.o){if(r.s===1){r.o.pub=1;for(const m of S.msgs)openL(m,r.o.id)}else hideEv(r.o)}}
-  const G=[...give].filter(x=>!x.pub);for(const x of hide)if(!give.has(x))delete x.pub;giveMsgs(G.filter(x=>x.text!==undefined));for(const x of G)if(x.text===undefined)x.pub=1;Y.p.pk=1;save();closeSheet();render();toast(give.size||hide.size||R.some(r=>r.s!==r.was)?'好了，正在放过去':'没有改动')}});
- const redraw=k=>{for(const g of['e','m','ls'])if(g.includes(k))$('#pk-'+g).innerHTML=list(g)}}
+ pk:el=>{const r=R[+el.dataset.i];r.s=r.s===1?0:1;const y=$('#sheet').scrollTop;redraw(r.k);$('#sheet').scrollTop=y},pall:el=>{const L=R.filter(r=>el.dataset.k.includes(r.k)&&!r.lock),on=L.some(r=>r.s!==1);L.forEach(r=>r.s=on?1:0);L.length&&redraw(L[0].k)},
+ pksave:()=>{const give=new Set(),hide=new Set();for(const r of R){if(r.s===r.was)continue;for(const x of r.L)(r.s===1?give:hide).add(x);if(r.o){if(r.s===1){giveEv(r.o);for(const m of S.msgs)openL(m,r.o.id)}else hideEv(r.o)}}
+  const G=[...give].filter(x=>!x.pub);for(const x of hide)if(!give.has(x))delete x.pub;giveMsgs(G.filter(x=>x.text!==undefined));for(const x of G)if(x.text===undefined)x.pub=1;for(const r of R)if(r.k==='l'&&r.s!==r.was)for(const x of r.L)if(r.s===1)delete x.sec;else x.sec=1;Y.p.pk=1;save();closeSheet();render();toast(give.size||hide.size||R.some(r=>r.s!==r.was)?'好了，正在放过去':'没有改动')}});
+ const redraw=k=>{$('#pk-'+k).innerHTML=list(k);const b=$(`#sheet [data-act=pall][data-k=${k}]`);if(b)b.textContent=lab(k)}}
 
 /* ---------- 头像和名字：两个人各选各的，都留着 ----------
    每个人都可以有两张头像：自己选的，和对方给选的。显示哪张，各自在自己这边定，互不影响。 */
@@ -1450,12 +1465,12 @@ const codeBox=(ph)=>`<label>把码粘贴到这里<textarea id="cc" rows="4" plac
 function cloudSheet(){const go1={cgo:el=>runB(el,()=>codeIn($('#cc').value))};
  if(!Y)return sheet(`<h2>云端与双人</h2><p class="sub">手帐还是放在这台设备上，和现在一样用。打开云端以后，会自动加密再放一份到云端：换设备、设备坏了，都能拿回来；也可以和 TA 一起记同一本。</p>${SUB&&store==='idb'?whereW()+codeBox('开通码、找回码，或者 TA 发给你的配对码。整段话一起粘贴也行'):'<p class="warn sm">这个浏览器用不了云端，换成主屏幕上的聊天手帐，或者 Safari 再试试。</p>'}<div class="actions"><button class="btn ghost" data-act="close">关闭</button></div>`,go1);
  const p=duoP(),N=p?esc(p.name):'TA',on=p&&Y.p.on,code=p&&(!on||Y.p.code?.exp>Date.now())&&Y.p.code,late=code&&code.exp<Date.now(),bad=CS.st==='err'&&CS.code==='auth';
- const pair=!p?`<p class="sub">两个人各用各的设备，记同一本。以前写的先都只有你看到，之后再挑给 TA 看。${bothSee('TA')}</p>${S.people.length>1?`<div class="field"><span>和谁一起用</span><div class="chips wrap" id="pwho">${S.people.map(x=>`<button class="chip${x.id===cur().id?' on':''}" data-act="pwho" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div></div>`:''}
+ const pair=!p?`<p class="sub">两个人各用各的设备，记同一本。以前写的聊天、事件和作息，先都只有你看到，之后再挑给 TA 看。${bothSee('TA')}</p>${planAsk()}${S.people.length>1?`<div class="field"><span>和谁一起用</span><div class="chips wrap" id="pwho">${S.people.map(x=>`<button class="chip${x.id===cur().id?' on':''}" data-act="pwho" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div></div>`:''}
   <label>TA 看到你叫什么<input id="pme" maxlength="40" value="${esc(S.me.name==='我'?'':S.me.name)}" placeholder="你的名字"></label><div class="btnrow"><button class="btn" data-act="pnew">做一个配对码</button></div><details class="fields"><summary>TA 已经把配对码发给我了</summary>${codeBox('把 TA 发来的整段话粘贴进来')}</details>`
   :Y.p.gone?`<p class="sub">${N}那边已经停下来了。你这边的都还在，现在写的只有你看到。</p><div class="btnrow"><button class="btn" data-act="pstop">好，我也停下来</button></div><p class="sub">以后想再一起用，停下来以后重新做一个配对码就行。</p>`
   :`${code||!on?`<div class="bkc"><div><b>${!code||late?'配对码过期了':`把配对码发给${N}`}</b><small>${!code||late?'重新做一个就行，以前的自动作废':`三天内有效，只能用一次。${N}用了以后，这里会变成「和${N}一起用着」。`}</small></div></div><div class="btnrow">${!code||late?'<button class="btn" data-act="pagain">重新做一个</button>':`<button class="btn" data-act="psend">发给${N}</button><button class="btn ghost" data-act="pcopy">复制</button>`}${on?'':'<button class="btn ghost" data-act="pstop">取消配对</button>'}</div>`:''}
   ${on?`<p class="sub">从 ${esc(fmtMD(ymd(new Date(Y.p.at))))} 开始和${N}一起用。</p>`:''}<label>${N}看到你叫什么<input id="pme" maxlength="40" value="${esc(Y.p.me||S.me.name)}"></label>
-  <h3>以后新写的，先给谁看</h3>${KN.map(([k,t])=>`<div class="kn"><span>${t}</span><div class="seg" role="group" aria-label="${t}">${[[1,`${N}也看得到`],[0,'先只有我']].map(([v,s])=>`<button class="${+gv(k)===v?'on':''}" aria-pressed="${+gv(k)===v}" data-act="kgive" data-k="${k}" data-v="${v}">${s}</button>`).join('')}</div></div>`).join('')}<p class="sub">这里只管以后新写的。每一条都可以单独改；事件里各自的看法，总是先只有自己看到。</p>
+  <h3>以后新写的，先给谁看</h3>${KN.map(([k,t])=>`<div class="kn"><span>${t}</span><div class="seg" role="group" aria-label="${t}">${(k==='l'?[[1,'共同'],[0,'偷偷']]:[[1,`${N}也看得到`],[0,'先只有我']]).map(([v,s])=>`<button class="${+gv(k)===v?'on':''}" aria-pressed="${+gv(k)===v}" data-act="kgive" data-k="${k}" data-v="${v}">${s}</button>`).join('')}</div></div>`).join('')}<p class="sub">这里只管以后新写的。每一条都可以单独改；事件里各自的看法，总是先只有自己看到。</p>
   <div class="btnrow"><button class="btn ghost" data-act="dpick">挑以前的给${N}看</button></div>${on?`<div class="btnrow">${code?'':`<button class="btn ghost" data-act="pagain">${N}换了手机，重新配对</button>`}<button class="btn danger ghost" data-act="pstop">不再一起用</button></div>`:''}`;
  sheet(`<div id="cpg"><h2>云端与双人</h2><div class="bkc"><div><span class="csl"><i></i><b></b></span><small>${CS.z?`云端用了 ${MB(CS.z)}，免费的有 500 MB`:'内容都加密了，云端只看得到乱码'}</small></div><button class="btn ghost" data-act="cnow">现在同步</button></div>
  <div id="cask"${CS.st==='ask'?'':' hidden'}><p class="warn sm">这台设备上一下子少了 ${+CS.gone||0} 条，云端那份先没有动。是你删的吗？</p><div class="btnrow"><button class="btn" data-act="casky">是我删的，继续</button><button class="btn ghost" data-act="caskn">不是，从云端拿回来</button></div></div>
@@ -1467,8 +1482,8 @@ function cloudSheet(){const go1={cgo:el=>runB(el,()=>codeIn($('#cc').value))};
  cnow:el=>runB(el,async()=>{CS.act=Date.now();while(CS.busy)await new Promise(r=>setTimeout(r,60));await sync();if(CS.st==='off'||CS.st==='err')toast(CS.msg||WHY.net)}),
  casky:()=>{Y.sure=1;CS.st='';closeSheet();bump(50);toast('好，云端也删掉')},caskn:el=>runB(el,async()=>{const c=await rdCode(await myCode());await cloudBack(c);closeSheet();go('home')}),
  crc:async()=>{const c=myCode();if(await copyT(c,'复制好了，粘贴到备忘录里存起来')){Y.rc=1;await flush();$('[data-act=crc]')?.classList.add('ghost');updDot()}else codeShow(await c)},crs:async()=>codeShow(await myCode()),
- pwho:el=>$$('#pwho .chip').forEach(b=>b.classList.toggle('on',b===el)),
- pnew:el=>{const n=$('#pme').value.trim();if(!n){$('#pme').focus();return toast('写一下 TA 看到你叫什么')}return runB(el,async()=>{const w=$('#pwho .on')?.dataset.id;if(w&&P(w)){S.settings.cur=w}await pairCode(n);CS.act=Date.now();cloudSheet()})},
+ pwho:pairWho,pold:planPick,
+ pnew:el=>{const n=$('#pme').value.trim();if(!n){$('#pme').focus();return toast('写一下 TA 看到你叫什么')}return runB(el,async()=>{const w=$('#pwho .on')?.dataset.id;if(w&&P(w)){S.settings.cur=w}await pairCode(n,planKeep());CS.act=Date.now();cloudSheet()})},
  pagain:el=>runB(el,async()=>{await pairCode();CS.act=Date.now();cloudSheet()}),
  psend:async()=>{const t=inviteT(Y.p.code.c);if(navigator.share)try{await navigator.share({text:t});return}catch(e){if(e?.name==='AbortError')return}if(!(await copyT(t,`复制好了，粘贴发给${p.name}`)))codeShow(t)},
  pcopy:async()=>{const t=inviteT(Y.p.code.c);if(!(await copyT(t,`复制好了，粘贴发给${p.name}`)))codeShow(t)},
@@ -1486,14 +1501,21 @@ async function codeIn(t){const c=await rdCode(t);if(!c)return toast('没认出�
 function openDlg(c){sheet(`<h2>打开云端</h2><p>以后写的会自动加密，再放一份到你的云端。云端只看得到乱码，看不到内容。没有网也照常用，连上了自己补上去。</p><p class="sub">第一次要把现在有的都放上去，图片多的话要几分钟，手帐开着就行。</p><p class="sub">你的另一台设备已经打开过的话，先别用开通码：去那台设备的这一页复制找回码，粘贴到这里，两台才是同一本。</p><div class="actions"><button class="btn ghost" data-act="close">取消</button><button class="btn" data-act="ok">打开</button></div>`,{ok:el=>runB(el,async()=>{await cloudOpen(c);cloudSheet();toast('云端打开了')})})}
 function backDlg(c){const has=!nothing();sheet(`<h2>从云端拿回来</h2><p>${has?`这台设备上现在的内容（${S.msgs.length} 条聊天、${S.events.length} 个事件……）会换成云端那一份。${Y?'':'这台上只有这里才有的，会丢掉。'}`:'会把你在云端的手帐全部拿到这台设备上。'}</p>${has&&!Y?'<p class="warn sm">不确定的话，先去「备份与恢复」备份一次。</p>':''}<div class="actions"><button class="btn ghost" data-act="close">取消</button><button class="btn${has?' danger':''}" data-act="ok">${has?'换成云端那一份':'拿回来'}</button></div>`,{ok:el=>runB(el,async()=>{await cloudBack(c);Y.rc=1;closeSheet();go('home');toast('正在从云端拿')})})}
 async function joinDlg(c){if(Y?.p)return toast(`已经和${P(Y.p.pid)?.name||'TA'}一起用了，先停下来才能换人`);if(Y&&Y.u!==c.u)return toast('这台设备接着另一个云端，先停用它');const o=await pairPeek(c),n=o.n&&o.n!=='我'?o.n:'TA',N=esc(n);
- sheet(`<h2>和${N}一起用</h2><p>两个人各用各的设备，记同一本手帐。</p><p class="sub">以后新写的：聊天、事件、安排、作息，两个人都看到；批注、看法、收藏，先只有自己看到。每一样都能改。${nothing()?'':'<br>这台设备上已经写的，先都只有你看到，之后可以挑给 TA 看。'}<br>${bothSee(N)}</p>${Y?'':whereW()}
+ sheet(`<h2>和${N}一起用</h2><p>两个人各用各的设备，记同一本手帐。</p><p class="sub">以后新写的：聊天、事件、安排、作息，两个人都看到；批注、看法、收藏，先只有自己看到。每一样都能改。${nothing()?'':'<br>这台设备上已经写的聊天、事件和作息，先都只有你看到，之后可以挑给 TA 看。'}<br>${bothSee(N)}</p>${Y?'':whereW()}${planAsk()}
  ${S.people.length>1?`<div class="field"><span>在你的手帐里，${N}是哪一位</span><div class="chips wrap" id="pwho">${S.people.map(x=>`<button class="chip${x.id===cur().id?' on':''}" data-act="pwho" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div></div>`:''}
  <label>${N}看到你叫什么<input id="pme" maxlength="40" value="${esc(S.me.name==='我'?'':S.me.name)}" placeholder="你的名字"></label><div class="actions"><button class="btn ghost" data-act="close">取消</button><button class="btn" data-act="ok">加入</button></div>`,{
- pwho:el=>$$('#pwho .chip').forEach(b=>b.classList.toggle('on',b===el)),ok:el=>{const me=$('#pme').value.trim();if(!me){$('#pme').focus();return toast('写一下自己的名字')}return runB(el,async()=>{await pairJoin(c,o,me,$('#pwho .on')?.dataset.id||cur().id);CS.act=Date.now();closeSheet();go('home');toast(`加入了，和${cur().name}一起用吧`)})}})}
+ pwho:pairWho,pold:planPick,ok:el=>{const me=$('#pme').value.trim();if(!me){$('#pme').focus();return toast('写一下自己的名字')}return runB(el,async()=>{await pairJoin(c,o,me,$('#pwho .on')?.dataset.id||cur().id,planKeep());CS.act=Date.now();closeSheet();go('home');toast(`加入了，和${cur().name}一起用吧`)})}})}
 
 /* ---------- 双人：点了之后 ---------- */
 /* 重新画一次，但那句话留在原来的位置 */
-function again(){const y=scrollY,t=$('.ctl')?.getBoundingClientRect().bottom||60,a=$$('.row[data-id]').find(r=>r.getBoundingClientRect().bottom>t),i=a?.dataset.id,top=a?.getBoundingClientRect().top;render();scrollTo(0,y);const b=i&&$(`.row[data-id="${CSS.escape(i)}"]`);if(b)scrollBy(0,b.getBoundingClientRect().top-top)}
+/* 同步进来的东西会从上面、中间挤进来，把页面推下去，正要点的手指就点歪了。sy：是同步引起的重画。
+   十秒里动过手的，或者正看着下面的：离手指最近的那一样留在原来的地方。不管动没动过，看得见的挪了位置，接下来的 HOLD 毫秒里落下来的那一下不算 */
+let acT=0,acY=0,HOLD=400;for(const t of['pointerdown','touchmove','wheel'])addEventListener(t,e=>{acT=Date.now();acY=e.touches?.[0]?.clientY||e.clientY||acY},{capture:true,passive:true});
+addEventListener('click',e=>{if(Date.now()<(CS.hold||0)&&e.isTrusted&&e.target.closest?.('#view')){e.stopPropagation();e.preventDefault()}},true);
+const tops=see=>{const M=new Map();for(const b of $$('#view [data-act]')){const r=b.getBoundingClientRect(),k=[b.dataset.act,b.dataset.id,b.dataset.v].join('|');if(r.height&&!M.has(k)&&(!see||(r.bottom>60&&r.top<innerHeight-70)))M.set(k,r.top)}return M};
+function stay(K,row){if(!row&&(scrollY>0||Date.now()-acT<1e4)){const N=tops(),k=[...K.keys()].filter(k=>N.has(k)).sort((a,b)=>Math.abs(K.get(a)-acY)-Math.abs(K.get(b)-acY))[0],d=k?N.get(k)-K.get(k):0;if(Math.abs(d)>1)scrollBy(0,d)}
+ const E=tops();if([...K].some(([k,t])=>!E.has(k)||Math.abs(E.get(k)-t)>4))CS.hold=Date.now()+HOLD}
+function again(sy){const K=sy===1&&tops(1),y=scrollY,t=$('.ctl')?.getBoundingClientRect().bottom||60,a=$$('.row[data-id]').find(r=>r.getBoundingClientRect().bottom>t),i=a?.dataset.id,top=a?.getBoundingClientRect().top;render();scrollTo(0,y);const b=i&&$(`.row[data-id="${CSS.escape(i)}"]`);if(b)scrollBy(0,b.getBoundingClientRect().top-top);if(K)stay(K,b)}
 const evOn=()=>S.events.find(e=>e.id===ui.evOpen),noteOf=el=>S.notes.find(n=>n.id===el.dataset.id);
 const dAsk=(h,p,cap,ok,f)=>sheet(`<h2>${h}</h2><p>${p}</p><p class="sub">${cap}</p><div class="actions"><button class="btn ghost" data-act="close">再想想</button><button class="btn" data-act="ok">${ok}</button></div>`,{ok:()=>{f();save();closeSheet();again()}});
 const DA={none:()=>{},cloud:()=>cloudSheet(),dlook:el=>dLook(el.dataset.m),dfold:()=>dFold(),dmenu:()=>{const i=DU.open;dFold();if(byId(i))msgMenu(i)},
@@ -1503,12 +1525,12 @@ const DA={none:()=>{},cloud:()=>cloudSheet(),dlook:el=>dLook(el.dataset.m),dfold
  dstep:el=>{const O=DN.order,i=O[O.indexOf(DU.open)+ +el.dataset.v];if(i){DU.open='';dLook(i)}},
  dalso:()=>{const n=dNotes(DU.open)[0];if(n)dNoteSheet({spans:n.spans.filter(s=>byId(s.m))})},dedit:el=>dNoteSheet({id:el.dataset.id}),
  dsend:el=>{const n=noteOf(el),box=$('textarea',el.closest('.say')),v=box.value.trim();if(!n||!v)return box.focus();(n.re??=[]).push({id:uid(),at:Date.now(),text:v});DU.typed.delete(n.id);box.value='';dSize(box);box.parentNode.classList.add('no');save();CS.act=Date.now();refit(n.id);dSync();box.focus({preventScroll:true});if(!wide.matches)$$('#th .tb [data-note]').find(x=>x.dataset.note===n.id)?.querySelector('.nb')?.lastElementChild?.scrollIntoView({block:'nearest'})},
- dvis:async el=>{let n=noteOf(el);if(!n)return;const on=!canSee(n),N=cur().name;/* 图标上没有字，一点就换容易点反：给出去、收回来都先问一句 */if(!(await ask(on?`把这条批注给${N}看？`:`${N}现在看得到这条批注。收回来，只留给自己看？`,on?`给${N}看`:'收回来')))return;n=noteOf(el);if(!n||canSee(n)===on)return;const k=setSee(n,on);save();if(k)again();else dSync();toast(on?`${offT()}${cur().name}看得到这条了${k?'，那句话也一起给了':''}`:n.re?.some(r=>r.by)?`只有你看到了，${cur().name}回的话会留着`:`只有你看到了，${cur().name}可能已经看过`)},
+ dvis:async el=>{let n=noteOf(el);if(!n)return;const on=!canSee(n),N=cur().name;/* 图标上没有字，一点就换容易点反：给出去、收回来都先问一句 */if(!(await ask(on?`把这条批注给${N}看？`:`${N}现在看得到这条批注。收回来，只留给自己看？${N}会看到一句「收回了 1 条批注」，看不到写了什么。`,on?`给${N}看`:'收回来')))return;n=noteOf(el);if(!n||canSee(n)===on)return;const k=setSee(n,on);save();if(k)again();else dSync();toast(on?`${offT()}${cur().name}看得到这条了${k?'，那句话也一起给了':''}`:n.re?.some(r=>r.by)?`只有你看到了，${cur().name}回的话会留着`:`只有你看到了，${cur().name}可能已经看过`)},
  ddel:async el=>{const n=noteOf(el);if(n&&await ask('从你这里删掉这条批注？','删除',1)){const z=binned(()=>{S.notes=S.notes.filter(x=>x!==n)});again();binSay(z)}},
  dnext:()=>{let i=DN.order.find(id=>dNotes(id).some(n=>unseen(n).length));if(!i&&!(tab==='events'&&ui.evOpen)){const n=S.notes.find(n=>unseen(n).length&&lastM(n)?.pid===cur().id),m=n&&lastM(n);if(!m)return;ui.cat='all';ui.q='';ui.date='';const L=filtered(),k=L.findIndex(x=>x.id===m.id);if(k<0)return;ui.limit=Math.max(ui.limit,L.length-k+20);render();i=DN.an.get(n.id)}if(i)dLook(i,true)},
  dgoto:el=>{const n=noteOf(el),m=n&&lastM(n);if(!m)return;const e=(m.ev||[]).map(i=>S.events.find(x=>x.id===i)).find(Boolean);if(e){ui.evOpen=e.id;ui.catOpen=S.cats.some(c=>c.id===e.cat)?e.cat:'__none';go('events')}else{ui.evOpen='';ui.date=msgTimes(m,cur()).day;ui.cat='all';ui.q='';go('chats')}setTimeout(()=>dLook(DN.an.get(n.id)||m.id,true),60)},
  dviews:el=>{const e=S.events.find(x=>x.id===el.dataset.id);if(!e)return;const go1=()=>{if(e.vn){if(e.vn==='open')DU.opened=e.id;delete e.vn;save()}};if(tab!=='events'||ui.evOpen!==e.id){ui.evOpen=e.id;ui.catOpen=S.cats.some(c=>c.id===e.cat)?e.cat:'__none';go1();go('events')}else{go1();again()}setTimeout(()=>$('#views')?.scrollIntoView({block:'start'}),60)},
- dlog:()=>{const e=evOn();if(e)logSheet(e)},devis:()=>{const e=evOn();if(!e||(e.pub&&vLock(e)))return;const N=cur().name;if(e.pub)hideEv(e);else e.pub=1;save();again();toast(e.pub?`${offT()}${N}看得到这件事了`:`这件事只有你看到了${evMsgs(e.id).some(m=>m.pub)?'，里面给过的聊天还看得到':''}`)},
+ dlog:()=>{const e=evOn();if(e)logSheet(e)},devis:async()=>{let e=evOn();if(!e||(e.pub&&vLock(e)))return;const N=cur().name,was=e.pub;if(was){if(!(await askTake('这件事','1 件事')))return;e=evOn();if(!e?.pub||vLock(e))return;hideEv(e)}else giveEv(e);save();again();toast(e.pub?`${offT()}${N}看得到这件事了`:`这件事只有你看到了${evMsgs(e.id).some(m=>m.pub)?`，里面给过的聊天，${N}还看得到`:''}${tookT(was,0,'1 件事')}`)},
  devgive:()=>{const e=evOn();if(!e)return;const M=evMsgs(e.id),L=M.filter(m=>!m.pub&&mine(m)),H=M.filter(m=>m.se?.includes(e.id));giveMsgs(L);for(const m of H)openL(m,e.id);save();again();toast(`一起给了 ${L.length+H.length} 句`)},
  vgive:()=>{const e=evOn(),N=TN();if(!e)return;if(!hasV(e))return toast('先写一点再给');dAsk(`给${N}看`,`${N}马上就能看到你写的看法。`,'给了就收不回来，也不能再改，只能再补一句。',`给${N}看`,()=>{e.mv={...e.mv,show:Date.now()};toast(`${offT()}${cur().name}看得到了`)})},
  vask:()=>{const e=evOn(),N=TN();if(!e)return;dAsk(`邀请${N}，都写完再一起看`,`${N}会收到邀请，可以答应，也可以这次先不了。答应以后，两个人都写好了，才会一起打开。`,`邀请发出去就不能反悔，除非${N}这次先不了。`,'发出邀请',()=>{e.mv={...e.mv,ask:Date.now()};delete e.mv.done;delete e.vn;toast('邀请发出去了')})},
@@ -1518,8 +1540,10 @@ const DA={none:()=>{},cloud:()=>cloudSheet(),dlook:el=>dLook(el.dataset.m),dfold
  vundone:()=>{const e=evOn();if(!e?.mv||e.mv.show)return;delete e.mv.done;save();again()},
  vplus:()=>{const e=evOn();if(!e?.mv?.show)return;sheet(`<h2>补一句</h2><textarea id="nt" rows="3" placeholder="给出去以后又想到的"></textarea><div class="actions"><button class="btn ghost" data-act="close">取消</button><button class="btn" data-act="ok">补上</button></div>`,{ok:()=>{const t=$('#nt').value.trim();if(!t)return $('#nt').focus();e.mv.add=[...(e.mv.add||[]),{at:Date.now(),text:t}];save();closeSheet();again();toast('补上了')}})},
  dfor:()=>{const p=cur(),N=TN(),n=nowIn(p);sheet(`<h2>替${N}记一笔</h2><p class="sub">${N}那边现在 ${n.t}。${N}自己记了以后，就换成${N}记的。</p><div class="two2">${[['sleep','睡了'],['wake','醒了']].map(([k,t])=>`<button class="btn" data-act="rec" data-v="${k}">${N}${t}</button>`).join('')}</div><div class="actions"><button class="btn ghost" data-act="close">取消</button></div>`,{rec:el=>{closeSheet();quick(p.id,el.dataset.v)}})},
+ dbin:()=>{/* 去看过的收起来；没有东西可看的（收回的、我这边留着的），等点「知道了」 */S.told=S.told.filter(t=>t.who!==cur().id||!toldIn(t));save();again();binSheet()},dtold:()=>toldOK(),
+ dplans:el=>{if(!liveOn())return;const on=el.dataset.v==='1';planOpen(on);save();again();toast(on?`${offT()}${cur().name}看得到了`:'好，偷偷留着，只有你看到')},
  dpick:()=>pickSheet(),dpickno:()=>{Y.p.pk=1;save();render()},
- mgive:()=>{const L=selList(),M=L.filter(mine);if(!L.length)return toast('先点选消息');const on=M.some(m=>!m.pub),N=cur().name;if(on)giveMsgs(M.filter(m=>!m.pub));else for(const m of M)delete m.pub;save();ui.selMode=false;ui.sel.clear();again();toast(on?`${offT()}${N}看得到这 ${M.length} 条了`:`这 ${M.length} 条只有你看到了`)}};
+ mgive:async()=>{let L=selList(),M=L.filter(mine);if(!L.length)return toast('先点选消息');const on=M.some(m=>!m.pub),N=cur().name;if(!on&&M.length){if(!(await askTake(`选中的 ${M.length} 句`,`${M.length} 句聊天`)))return;M=selList().filter(m=>mine(m)&&m.pub)}const n=M.length;if(on)giveMsgs(M.filter(m=>!m.pub));else for(const m of M)delete m.pub;save();ui.selMode=false;ui.sel.clear();again();toast(on?`${offT()}${N}看得到这 ${M.length} 条了`:`这 ${n} 条只有你看到了${tookT(1,0,n+' 句聊天')}`)}};
 /* 点在页面空白处：收起点开的对话。返回 true 就不再往下传 */
 function dTap(e){const nt=e.target.closest('.mg [data-note]'),a=nt&&DN.an.get(nt.dataset.note);if(a&&a!==DU.open){dLook(a);return true}const mk=e.target.closest('mark[data-m]');if(mk){const i=mk.dataset.m;if(DU.open===i){dFold();msgMenu(i)}else dLook(i);return true}if(DU.open&&!e.target.closest('.dnote')){dFold();return true}return false}
 document.addEventListener('mousedown',e=>{if(e.target.closest?.('.send'))e.preventDefault()});
@@ -1564,13 +1588,14 @@ function loosen(){const w=new Set();for(const k of Object.values(ARRS))for(const
 /* ---------- 最近删除 ----------
    删掉的先在这里留 30 天，放得回去。只在删它的这台设备上：things() 不认得 S.trash，所以不进云端；备份文件里也不带。
    每一份：d 是删掉的那些（和 S 里一样按种类放）；L 是跟着变了的：ev 哪句话从哪件事里出来了，sp 哪条批注、收藏原来盖着哪几句，ct、ty 哪件事、哪条收藏没了分类，at 人物、大类、类型原来排第几。
-   放回去用原来的号，云端、别的设备、对方那边就会跟着回来。对方写的，对方收走了，这里也不留。 */
+   放回去用原来的号，云端、别的设备、对方那边就会跟着回来。
+   对方删掉的也放在这里（见 told.js）：那几份带着 by:'them'，放回去是我自己的一份，只有我看到。对方收回的不留。 */
 const BIND=30,BINK=['people','cats','ftypes','msgs','notes','events','sleep','plans','favs'];
 /* f 照原来的做法删，前后比一比，把少了的收起来。什么都没少就不记 */
 function binned(f){const was=BINK.map(k=>[k,[...S[k]]]),ev=S.msgs.map(m=>[m,m.ev,m.se]),sp=[...S.notes,...S.favs].filter(x=>x.spans).map(x=>[x,x.spans]),ct=S.events.map(e=>[e,e.cat]),ty=S.favs.map(v=>[v,v.type]);f();
  const d={},L={},now={},add=(k,x)=>(L[k]??=[]).push(x);for(const[k,A]of was){const I=now[k]=new Set(S[k].map(x=>x.id)),G=A.filter(x=>!I.has(x.id));if(G.length){d[k]=G;if(/^(people|cats|ftypes)$/.test(k))for(const x of G)add('at',[x.id,A.indexOf(x)])}}if(!Object.keys(d).length)return null;
  for(const[x,s]of sp){const k=x.kind?'favs':'notes';if(!now[k].has(x.id))x.spans=s;else if(x.spans.length<s.length)add('sp',[k,x.id,s])}
- for(const[m,e,se]of ev)if(e?.length&&m.ev!==e&&now.msgs.has(m.id))e.forEach((i,j)=>{if(!m.ev?.includes(i))add('ev',[m.id,i,se?.includes(i)?1:0,j])});
+ for(const[m,e,se]of ev)if(e?.length&&m.ev!==e&&now.msgs.has(m.id))e.forEach((i,j)=>{if(!m.ev?.includes(i))add('ev',[m.id,i,hidL(m,i,se),j])});
  for(const[e,c]of ct)if(c&&!e.cat&&now.events.has(e.id))add('ct',[e.id,c]);for(const[v,t]of ty)if(t&&!v.type&&now.favs.has(v.id))add('ty',[v.id,t]);
  const x={id:uid(),at:Date.now(),d,L};S.trash.unshift(x);save();return x}
 /* 删完以后下面那一条：马上后悔，点「撤销」就回来 */
@@ -1578,34 +1603,47 @@ const binSay=(x,t='删掉了')=>{if(x)snack(`${t}。30 天内都能在「设置 
 const binEmpty=()=>{S.trash=S.trash.filter(z=>Object.values(z.d).some(A=>A.length))};
 /* 删在这里的那句，在我另一台设备上给了对方，换过号：这里也跟着换，放回去才不会变成两句 */
 function newIds(){if(!Y)return;const map={};for(const z of S.trash)for(const m of z.d.msgs||[]){const n='m:'+m.id,g=MOVED.get(n)||Y.o.d[n]?.[3]||Y.o.m[n]?.[4];if(g?.startsWith('m:')&&g!==n)map[m.id]=g.slice(2)}for(const _ in map){remap(map);for(const z of S.trash)for(const m of z.d.msgs||[])if(map[m.id])m.id=map[m.id];break}}
-/* 放回去。返回 [放了几样, 几样放不回去]；放不回去的还留在这里 */
-function binBack(x){newIds();const d=x.d,L=x.L||{},H=new Map(S.msgs.map(m=>[m.id,m])),ids=k=>new Set(S[k].map(y=>y.id)),other=(k,i)=>{for(const z of S.trash)if(z!==x){const y=z.d[k]?.find(y=>y.id===i);if(y)return[z,y]}return[]},put=[],left={},SP=[...(L.sp||[])],who=new Set(['me',...S.people.map(p=>p.id)]),stay=(k,y)=>{(left[k]??=[]).push(y);return false};let n=0;
+/* 那句归在那件事里，对方知道吗：0 知道，1 悄悄归的，2 那句话当时只有我看到 */
+const hidL=(m,i,se=m.se)=>se?.includes(i)?1:m.pub?0:2;
+/* 归回去。对方当时不知道的，还是悄悄的：这期间对方自己也放了同一句，不能因为我放回来，就看出我把它归在哪里 */
+const quietL=(m,e,q)=>{if(m.pub&&e.pub&&(q===1||(q&&!mine(m)))&&!m.se?.includes(e.id))m.se=[...(m.se||[]),e.id]},relink=(m,e,q)=>{linkEv(m,e.id);quietL(m,e,q)};
+/* 等着归回去的：哪句话、哪件事。那件事或者那句话是别处删的（我另一台设备、对方），放回来的时候这边才知道。只在这台设备上 */
+const late=(m,e,q)=>{if(Y&&!Y.lt?.some(x=>x[0]===m&&x[1]===e))(Y.lt??=[]).push([m,e,q,Date.now()])};
+/* 同一个号的已经在这里了（对方又给了回来，我另一台设备后来改过）。y 里我写的字，t 那边全有就不用动；不全有，看法并进那件事，别的另放一份只有我看到的：写过的字不能跟着没了。返回 [并了几样, 要另放的那一份] */
+function twin(k,t,y){const c=JSON.parse(JSON.stringify(y)),W=(z,all)=>[...sayOf(z),...(z.mv?.add||[]).map(a=>a.text),z.mn,...(all||!z.by?[z.text,z.note,k==='plans'?z.title:'']:[]),...(z.re||[]).filter(r=>all||!r.by).map(r=>r.text)].map(s=>tx(s).trim()).filter(Boolean),in1=()=>{const h=W(t,1).join('\n');return W(c).every(s=>h.includes(s))};let n=0;
+ own1({...Object.fromEntries(Object.values(ARRS).map(k=>[k,[]])),[k]:[c]});if(k==='events'){if(!in1()){words(t,c);if(in1())n=1}if(c.tv&&!t.tv){t.tv=c.tv;n=1}}if(in1())return[n];
+ c.id='c'+cy(y.id+'|'+W(c).join('|'));if(k==='plans')c.sec=1;return[n,c]}
+/* 放回去。返回 [放了几样, 几样放不回去, 几样是这里已经有一份改过的、另外放回来的]；放不回去的还留在这里 */
+function binBack(x){newIds();const d=x.d,L=x.L||{},H=new Map(S.msgs.map(m=>[m.id,m])),ids=k=>new Set(S[k].map(y=>y.id)),other=(k,i)=>{for(const z of S.trash)if(z!==x){const y=z.d[k]?.find(y=>y.id===i);if(y)return[z,y]}return[]},put=[],left={},SP=[...(L.sp||[])],who=new Set(['me',...S.people.map(p=>p.id)]),stay=(k,y)=>{(left[k]??=[]).push(y);return false};let n=x.by?binJoin(x):0,tw=0;
+ for(const k of['events','plans','notes','favs'])if(d[k])d[k]=d[k].flatMap(y=>{const t=!y.sl&&S[k].find(t=>t.id===y.id);if(!t)return[y];const[m,c]=twin(k,t,y);n+=m;if(!c||S[k].some(z=>z.id===c.id))return[];tw++;return[c]});
  const at=new Map(L.at||[]),back=(k,y)=>{S[k].splice(Math.min(at.get(y.id)??1e9,S[k].length),0,y);n++};
  for(const k of['people','cats','ftypes']){const I=ids(k);for(const y of d[k]||[])if(!I.has(y.id))back(k,y);if(k==='people')for(const p of S.people)who.add(p.id)}
  /* 这是谁的：那个人后来也删了，先把人拿回来；人已经彻底删掉了，就放不回去 */
  const home=(k,y)=>{if(!y.pid||who.has(y.pid))return true;const[z,p]=other('people',y.pid);if(!p)return stay(k,y);z.d.people=z.d.people.filter(q=>q!==p);S.people.push(p);who.add(p.id);return true};
- for(const k of['events','plans']){const I=ids(k);for(const y of d[k]||[])if(!I.has(y.id)&&home(k,y)){S[k].push(y);n++}}
- const E=ids('events'),putM=m=>{const t=H.get(m.id);/* 这一句后来又有了 */if(t){if(mine(m)&&!mine(t))t.own=1;for(const i of m.ev||[])if(E.has(i))linkEv(t,i);return}
-  const no=(m.ev||[]).filter(i=>!E.has(i));if(no.length){/* 那件事也在「最近删除」里：等它放回去时，再把这句归进去 */for(const i of no){const[z]=other('events',i);if(z)((z.L??={}).ev??=[]).push([m.id,i,m.se?.includes(i)?1:0]);openL(m,i)}m.ev=m.ev.filter(i=>E.has(i));setU(m,uMap(m.un),uMap(m.ad))}
+ const nb=new Set();for(const k of['events','plans']){const I=ids(k);for(const y of d[k]||[])if(!I.has(y.id)&&home(k,y)){S[k].push(y);nb.add(y.id);n++}}
+ const E=new Map(S.events.map(e=>[e.id,e])),putM=m=>{const t=H.get(m.id);/* 这一句后来又有了：归进去的事件带过去，对方不知道的还是悄悄的 */if(t){if(mine(m)&&!mine(t))t.own=m.by?2:1;for(const i of m.ev||[])if(E.has(i)&&!t.ev?.includes(i))relink(t,E.get(i),m.pub?hidL(m,i):1);return}
+  const no=(m.ev||[]).filter(i=>!E.has(i));if(no.length){/* 那件事也在「最近删除」里：等它放回去时，再把这句归进去。不在这里的（在我另一台设备上删的），或者是对方删的、对方自己会放回来的：先记着，它一回来就归回去（lateEv） */for(const i of no){const[z]=other('events',i),q=hidL(m,i);if(z)((z.L??={}).ev??=[]).push([m.id,i,q]);if(!z||z.by)late(m.id,i,q);openL(m,i)}m.ev=m.ev.filter(i=>E.has(i));setU(m,uMap(m.un),uMap(m.ad))}
   S.msgs.push(m);H.set(m.id,m);put.push(m);n++};
  for(const m of d.msgs||[])if(home('msgs',m))putM(m);
  /* 盖着的那几句里，这会儿还在的；不在的，等那句放回去时再补上 */
  const fit=(k,y)=>{const full=y.spans,ok=full.filter(s=>H.has(s.m));for(const z of new Set(full.filter(s=>!H.has(s.m)).map(s=>other('msgs',s.m)[0])))if(z)((z.L??={}).sp??=[]).push([k,y.id,full]);y.spans=ok;return ok.length};
  const FI=ids('favs');for(const y of d.favs||[])if(!FI.has(y.id)&&home('favs',y)){if(y.spans)fit('favs',y);S.favs.push(y);n++}
- const NI=ids('notes');for(const y of d.notes||[]){if(NI.has(y.id))continue;/* 划着的那句话也删了：只把那一句一起拿回来 */if(!y.spans.some(s=>H.has(s.m)))for(const s of y.spans){const[z,m]=other('msgs',s.m);if(m&&home('msgs',m)){z.d.msgs=z.d.msgs.filter(q=>q!==m);SP.push(...(z.L?.sp||[]));putM(m)}else if(m)left.msgs=left.msgs.filter(q=>q!==m)}
+ const NI=ids('notes');for(const y of d.notes||[]){if(NI.has(y.id))continue;/* 回话的那条批注已经不在了 */if(y.sl){stay('notes',y);continue}/* 划着的那句话也删了：只把那一句一起拿回来 */if(!y.spans.some(s=>H.has(s.m)))for(const s of y.spans){const[z,m]=other('msgs',s.m);if(m&&home('msgs',m)){z.d.msgs=z.d.msgs.filter(q=>q!==m);SP.push(...(z.L?.sp||[]));putM(m)}else if(m)left.msgs=left.msgs.filter(q=>q!==m)}
   if(!y.spans.some(s=>H.has(s.m)))stay('notes',y);else{fit('notes',y);S.notes.push(y);n++}}
- for(const[mi,i,se,j=99]of L.ev||[]){if(!E.has(i))continue;const m=H.get(mi);if(!m){const q=other('msgs',mi)[1];if(q&&!q.ev?.includes(i))q.ev=[...(q.ev||[]),i]}else if(!m.ev?.includes(i)){linkEv(m,i);m.ev.splice(Math.min(j,m.ev.length-1),0,m.ev.pop());if(se&&m.pub)m.se=[...(m.se||[]),i]}}
+ for(const[mi,i,se,j=99]of L.ev||[]){if(!E.has(i))continue;const m=H.get(mi);if(!m){const[z,q]=other('msgs',mi);if(q&&!q.ev?.includes(i))relink(q,E.get(i),se);if(!z||z.by)late(mi,i,se)}else if(!m.ev?.includes(i)){relink(m,E.get(i),se);m.ev.splice(Math.min(j,m.ev.length-1),0,m.ev.pop())}/* 号还写在这一句里，那件事是刚放回来的 */else if(nb.has(i))quietL(m,E.get(i),se)}
  for(const[k,i,full]of SP){const y=S[k].find(y=>y.id===i)||other(k,i)[1];if(!y)continue;const cur=y.spans||[],G=new Set(cur.map(s=>s.m)),did=new Set(),out=[];for(const s of full)if(!G.has(s.m)){if(H.has(s.m))out.push(s)}else if(!did.has(s.m)){did.add(s.m);out.push(...cur.filter(c=>c.m===s.m))}y.spans=[...out,...cur.filter(c=>!did.has(c.m))]}
  for(const[i,c]of L.ct||[]){const e=S.events.find(e=>e.id===i);if(e&&!e.cat&&S.cats.some(q=>q.id===c))e.cat=c}for(const[i,t]of L.ty||[]){const v=S.favs.find(v=>v.id===i);if(v&&!v.type&&S.ftypes.some(q=>q.id===t))v.type=t}
  for(const r of d.sleep||[]){if(!home('sleep',r))continue;const t=S.sleep.find(y=>y.pid===r.pid&&y.d===r.d&&mine(y)===mine(r));if(!t){S.sleep.push(r);n++;continue}/* 那一晚后来又记过：现在的不动，只补上空着的 */let c=0;for(const f of['sleep','wake','note','len'])if(!t[f]&&r[f]){t[f]=r[f];c=1}/* 现在的和删掉的一模一样，就算放回来了 */if(c||['sleep','wake','note','len'].every(f=>!r[f]||t[f]===r[f]))n++;else stay('sleep',r)}
- const no=Object.values(left).reduce((s,A)=>s+A.length,0);S.trash=S.trash.filter(z=>z!==x);if(no)S.trash.unshift({...x,d:left,L:{}});binEmpty();if(put.length)putIn(put.filter(m=>!m.pub),0);sortMsgs();HC.clear();resetCaches();refreshPend();save();return[n,no]}
+ const no=Object.values(left).reduce((s,A)=>s+A.length,0);S.trash=S.trash.filter(z=>z!==x);S.told=S.told.filter(t=>t.b!==x.id);if(no)S.trash.unshift({...x,d:left,L:{}});binEmpty();if(put.length)putIn(put.filter(m=>!m.pub),0);sortMsgs();HC.clear();resetCaches();refreshPend();save();return[n,no,tw]}
+/* 放回来的时候少了一半的（只有话、那件事不在，或者只有那件事、话不在）：另一半同步回来了，就归回去。中间又有人把它拿出来过，就不动 */
+function lateEv(){const L=Y.lt;if(!L)return;const E=new Map(S.events.map(e=>[e.id,e]));Y.lt=L.filter(([i,e,q,t])=>{const m=S.msgs.find(m=>m.id===i);if(Date.now()-t>BIND*864e5)return false;if(!m||!E.has(e))return true;if(!m.ev?.includes(e)&&!(uMap(m.un).get(e)>t))relink(m,E.get(e),q);return false});if(!Y.lt.length)delete Y.lt}
 /* 真的删掉：图片也一起。别处还用着的图片不动 */
 const binPics=(T=S.trash)=>{const s=new Set(),r=u=>{if(isRef(u))s.add(u.slice(4))};for(const z of T){for(const f of z.d.favs||[])r(f.pic);for(const p of z.d.people||[]){r(p.avatar);r(p.avatar2)}}return s};
-async function binDrop(T){const P0=binPics(T);S.trash=S.trash.filter(z=>!T.includes(z));const K=binPics(),r=u=>{if(isRef(u))K.add(u.slice(4))};for(const f of S.favs)r(f.pic);for(const p of[S.me,...S.people]){r(p.avatar);r(p.avatar2)}for(const i of P0)if(!K.has(i))await MEDIA.del(i).catch(()=>{});if(P0.size)refreshPend()}
+async function binDrop(T){const P0=binPics(T),I=new Set(T.map(z=>z.id));S.trash=S.trash.filter(z=>!T.includes(z));S.told=S.told.filter(t=>!I.has(t.b)||t.kp);const K=binPics(),r=u=>{if(isRef(u))K.add(u.slice(4))};for(const f of S.favs)r(f.pic);for(const p of[S.me,...S.people]){r(p.avatar);r(p.avatar2)}for(const i of P0)if(!K.has(i))await MEDIA.del(i).catch(()=>{});if(P0.size)refreshPend()}
 /* 满 30 天的，打开手帐时清掉 */
 async function binOld(){const T=S.trash.filter(z=>!(z.at>Date.now()-BIND*864e5));if(T.length){await binDrop(T);save()}}
 /* 对方收回或删掉的，这里也不留；我回过话的，留着我的话 */
-function binGone(n,or){const[k,id,c]=n.split(':');if(!S.trash.length||!/^[nrg]$/.test(k))return;for(const z of S.trash){const N=z.d.notes;
+function binGone(n,or){const[k,id,c]=n.split(':');if(!S.trash.length||!/^[nrg]$/.test(k))return;for(const z of S.trash){if(z.by)continue;const N=z.d.notes;
  if(k==='n'&&N)z.d.notes=N.filter(x=>{if(x.id!==id||mine(x)||x.own)return true;x.re=(x.re||[]).filter(mine);if(!x.re.length)return false;Object.assign(x,{back:or?2:1,text:''});delete x.pub;delete x.nw;return true});
  if(k==='r')for(const x of N||[])if(x.id===id&&x.re)x.re=x.re.filter(r=>r.id!==c||mine(r));if(k==='g')for(const f of z.d.favs||[])if(f.id===id&&mine(f)){delete f.tn;delete f.tnw}}binEmpty()}
 const binNote=id=>{for(const z of S.trash)for(const x of z.d.notes||[])if(x.id===id)return x};
@@ -1614,22 +1652,130 @@ function binName(x){const d=x.d,L=x.L||{},N=k=>d[k]?.length||0,nt=duoOn()?'批�
  if(N('people'))return['人物',d.people[0].name,[['msgs','句聊天'],['notes','条'+nt],['events','个事件'],['plans','个安排'],['sleep','晚作息'],['favs','条收藏']].filter(([k])=>N(k)).map(([k,t])=>`${N(k)} ${t}`).join('、')];
  if(N('events'))return['事件',d.events.map(e=>q(e.title)).join('、'),L.ev?.length?`里面有 ${L.ev.length} 句聊天`:''];
  if(N('msgs'))return['聊天',q(d.msgs[0].text)+(N('msgs')>1?` 等 ${N('msgs')} 句`:''),N('notes')?`连着 ${N('notes')} 条${nt}`:''];
- if(N('notes')){y=d.notes[0];const w=q(y.spans.map(s=>txt(s.m).slice(s.s,s.e)).filter(Boolean).join(' / '),20);return[nt,q(y.text)||(y.re?.length?q(y.re[0].text):'只划了线'),w?`写在「${w}」旁边`:'']}
- if(N('plans')){y=d.plans[0];return['安排',q(y.title),`${pname(y.pid)} · ${fmtMD(y.d)}${y.t?' '+y.t:''}`]}
+ if(N('notes')){y=d.notes[0];const w=q(y.spans.map(s=>txt(s.m).slice(s.s,s.e)).filter(Boolean).join(' / '),20);return[y.sl?'回你的话':nt,q(y.text)||(y.re?.length?q(y.re[0].text):'只划了线'),w?`写在「${w}」旁边`:'']}
+ if(N('plans')){y=d.plans[0];const w=planW(y);return['安排',q(y.title),`${pname(y.pid)} · ${fmtMD(w.d)}${w.t?' '+w.t:''}`]}
  if(N('sleep')){y=d.sleep[0];return['作息',`${pname(y.pid)} ${fmtMD(y.d)}那晚`,[y.sleep&&y.sleep+' 睡',y.wake&&y.wake+' 起',q(y.note,20)].filter(Boolean).join('，')]}
  if(N('favs')){y=d.favs[0];return['收藏',y.kind==='chat'?q((y.quote||[]).map(z=>z.text).join(' / ')):`${y.kind==='video'?'视频':'照片'} ${fmtMD(y.d)}`,q(y.note,40),y.pic]}
  const T=d.cats||d.ftypes||[],k=(L.ct||L.ty||[]).length;return[d.cats?'大类':'收藏的类型',T.map(c=>c.name).join('、'),k?`${k} ${d.cats?'个事件':'条收藏'}变成了没有分类`:'']}
-function binSheet(){const N=liveOn()?TN():'',row=x=>{const[k,t,s,pic]=binName(x),i=esc(x.id);return`<div class="bnr">${hasPic(pic)?imgTag(pic,''):''}<div><b><i>${k}</i>${esc(t)}</b><small>${[esc(s||''),agoT(x.at).replace(/([\d）])$/,'$1 ')+'删的',`还留 ${binLeft(x)} 天`].filter(Boolean).join(' · ')}</small></div><span><button class="btn ghost" data-act="bback" data-id="${i}">放回去</button><button class="lnk" data-act="bdrop" data-id="${i}">彻底删掉</button></span></div>`},of=el=>S.trash.find(z=>z.id===el.dataset.id);
- sheet(`<h2>最近删除</h2><p class="sub">删掉的在这里留 30 天，过后自动清掉。只在删它的这台设备上找得到。${N?`原来给${N}看的，放回去以后${N}那边也会跟着回来。`:''}</p>${S.trash.length?S.trash.map(row).join(''):'<p class="none">这里是空的</p>'}<div class="actions">${S.trash.length>1?'<button class="btn danger ghost" data-act="ball">全部彻底删掉</button>':''}<button class="btn" data-act="close">关闭</button></div>`,{now:1,
- bback:el=>{const x=of(el);if(!x)return;const[n,no]=binBack(x),y=$('#sheet').scrollTop;render();binSheet();$('#sheet').scrollTop=y;toast(no?(n?'放回去了一部分，':'')+(x.d.sleep&&P(x.d.sleep[0].pid)?'那一晚已经记了新的，没有动':x.d.notes?'它旁边的那句话已经不在了，放不回去':'这个人已经不在手帐里了，放不回去'):n?'放回去了':'这里已经有了')},
+function binSheet(){const N=liveOn()?TN():'',row=x=>{const[k,t,s,pic]=binName(x),i=esc(x.id);return`<div class="bnr">${hasPic(pic)?imgTag(pic,''):''}<div><b><i>${k}</i>${esc(t)}</b><small>${[esc(s||''),x.by?`${esc(pname(x.who))}删的`:agoT(x.at).replace(/([\d）])$/,'$1 ')+'删的',`还留 ${binLeft(x)} 天`].filter(Boolean).join(' · ')}</small></div><span><button class="btn ghost" data-act="bback" data-id="${i}">放回去</button><button class="lnk" data-act="bdrop" data-id="${i}">彻底删掉</button></span></div>`},of=el=>S.trash.find(z=>z.id===el.dataset.id);
+ sheet(`<h2>最近删除</h2><p class="sub">删掉的在这里留 30 天，过后自动清掉。${N||S.trash.some(x=>x.by)?`<br>你删的：在你删它的那台设备上找得到。${N?`原来给${N}看的，放回去以后${N}那边也会跟着回来。`:''}<br>${N||esc(pname(S.trash.find(x=>x.by).who))}删的：放回去是你自己的一份，只有你看到。`:'只在删它的这台设备上找得到。'}</p>${S.trash.length?S.trash.map(row).join(''):'<p class="none">这里是空的</p>'}<div class="actions">${S.trash.length>1?'<button class="btn danger ghost" data-act="ball">全部彻底删掉</button>':''}<button class="btn" data-act="close">关闭</button></div>`,{now:1,
+ bback:el=>{const x=of(el);if(!x)return;const[n,no,tw]=binBack(x),y=$('#sheet').scrollTop;render();binSheet();$('#sheet').scrollTop=y;toast(no?(n?'放回去了一部分，':'')+(x.d.sleep&&P(x.d.sleep[0].pid)?'那一晚已经记了新的，没有动':x.d.notes?'它旁边的那句话已经不在了，放不回去':'这个人已经不在手帐里了，放不回去'):n?x.by?'放回去了，只有你看到':tw?`这里已经有一份改过的，删掉的这份另外放回来了${liveOn()?'，只有你看到':''}`:'放回去了':'这里已经有了')},
  bdrop:async el=>{const x=of(el);if(!x||!(await ask('彻底删掉？以后就找不回来了。','彻底删掉',1)))return;await binDrop([x]);save();const y=$('#sheet').scrollTop;binSheet();$('#sheet').scrollTop=y},
  ball:async()=>{if(!(await ask(`把这里的 ${S.trash.length} 份都彻底删掉？以后就找不回来了。`,'全部彻底删掉',1)))return;await binDrop([...S.trash]);save();binSheet()}})}
 const binLeft=x=>Math.max(1,Math.ceil((x.at-Date.now())/864e5+BIND));
 
+/* ---------- 安排：时间按我这边的算；共同的两个人都看到，偷偷的只有我 ----------
+   大的日期和时间是我这边的，当地几点写在小字里。没写几点的就是那一天，不换算；那个人那边正好是这一天，也算「今天」。
+   x.pub 是真的给了对方的；x.sec 是偷偷的，绝不出现在双人的信箱里：1 是单独对着这一个选的（在安排里存成偷偷，「挑给对方看的」里去掉勾），2 是一起收着的（配对时、首页上先留着）。
+   一起给的时候两种都不动；「挑给对方看的」里一个一个写出名字，2 在里面，1 不在里面。
+   两样都没有：没配对时就是共同（以后一起用了，对方也看得到）；一起用着的时候，是还没问过的，首页上问一句。 */
+const planTz=x=>x.tz||tzOn(P(x.pid)||S.me,x.d);
+/* 这个安排在我这边是哪天几点，离今天几天 */
+function planW(x){const me=nowIn(S.me).d;if(x.t){const at=planAt(x),q=parts(at,tzAt(S.me,at));return{d:q.d,t:q.t,n:diffDays(me,q.d)}}return{d:x.d,t:'',n:x.pid!=='me'&&nowIn(P(x.pid)||S.me).d===x.d?0:diffDays(me,x.d)}}
+/* 先看离今天几天，同一天里全天的在前面 */
+const sortPlans=L=>L.map(x=>[x,planW(x)]).sort(([,a],[,b])=>a.n-b.n||(a.t<b.t?-1:a.t>b.t?1:0)).map(a=>a[0]);
+/* 小字：当地是几点。和我这边同一个钟点就只写地方；没写几点的，两边日期不一样时说一声那边是几号 */
+function planThere(x,w,wc){const p=P(x.pid)||S.me,c=esc(city(planTz(x))),j=wc?' · ':'',s=(wc?' ':'')+c;if(x.t)return x.d===w.d&&x.t===w.t?s:`${j}${c} ${x.d===w.d?'':fmtMD(x.d)+' '}${esc(x.t)}`;
+ const o=nowIn(p),m=nowIn(S.me).d;return w.n===0&&p.id!=='me'&&o.d!==m?`${j}${esc(o.place)}${o.d<m?'还是':'已经是'}${o.d===x.d?'这一天':' '+fmtMD(o.d)}`:s}
+/* 这个人的安排，现在能给对方看的话，是给谁 */
+const planTo=pid=>{const p=duoP();return live(p)&&(pid==='me'||pid===p.id)?p:null};
+/* 两个并排，和「给谁看」一样：左边偷偷，右边共同 */
+const secBtn=(sec,p)=>`<div class="vis ps wme" role="group" aria-label="共同还是偷偷">${[[0,IC.lock,'偷偷','只有我看到'],[1,IC.eye,'共同',p?`${esc(p.name)}也看得到`:'一起用以后，TA 也看得到']].map(([v,ic,t,s])=>{const on=!sec===!!v;return `<button class="${on?'on':''}" aria-pressed="${on}" data-act="${on?'none':'psec'}" data-v="${v}">${ic}<span>${t}<small>${s}</small></span></button>`}).join('')}</div>`;
+/* 谁记的、是不是偷偷的 */
+const planBy=x=>(x.by&&x.pid==='me'?`${dName()}记的 · `:'')+(mine(x)&&(x.sec||(!x.pub&&planTo(x.pid)))?`<span class="lki">${IC.lock}${x.sec?'偷偷 ':''}</span>`:'');
+/* 还没问过的那几个。都算共同，或者先一起收着 */
+const planOld=pid=>S.plans.filter(x=>!x.by&&!x.pub&&!x.sec&&(x.pid==='me'||x.pid===pid));
+/* 接下来的在前面，过去的在后面；都是离今天近的先 */
+const planOrd=L=>{const s=sortPlans(L),u=s.filter(x=>!x.done&&planW(x).n>=0);return[...u,...s.filter(x=>!u.includes(x)).reverse()]};
+/* 写出是哪几个：接下来的全部写出来，过去的凑满八个，再多就只写还有几个。里面可能有惊喜，不写名字就让他选，会露馅 */
+const planNames=L=>{const A=planOrd(L),n=Math.max(8,A.filter(x=>!x.done&&planW(x).n>=0).length);return A.slice(0,n).map(x=>`「${esc(short(x.title,14))}」`).join('')+(A.length>n?`，还有过去的 ${A.length-n} 个`:'')};
+/* 「挑给对方看的」里，每一个下面的小字 */
+const planSub=(x,no)=>{const w=planW(x);return`${esc(fmtMD(w.d))}${w.t?' '+esc(w.t):''} · ${esc((P(x.pid)||S.me).name)}${no&&x.sec?' · 现在是偷偷的':''}`};
+/* 以前一起用的时候 TA 记的，停下来以后我这边留着的那一份 */
+const planEx='<p class="sub">这是以前一起用的时候 TA 记的，你这边留着一份，只有你看到。</p>';
+const planOpen=on=>{for(const x of planOld(Y.p.pid))if(on)x.pub=1;else x.sec=2};
+/* 配对时问的那一句：以前记的安排怎么办。先替他选好共同；以前和别人一起用过的，先选偷偷留着，免得把和那个人的安排给了现在这位 */
+const planHas=pid=>S.plans.some(x=>!x.by&&!x.sec&&(x.pid==='me'||x.pid===pid)),planDef=pid=>S.people.some(p=>p.was&&p.id!==pid)?0:1;
+const planAskN=i=>{const n=S.plans.filter(x=>!x.by&&x.sec&&(x.pid==='me'||x.pid===i)).length;return planNames(planOld(i))+(n?`。另外 ${n} 个选了偷偷的，不在里面`:'')};
+const planAsk=()=>{const i=cur().id;return S.plans.some(x=>!x.by&&!x.sec)?`<div class="field" id="poldF" data-now${planHas(i)?'':' hidden'}><span>以前记的安排</span><div class="seg wide" id="pold">${[[1,'算共同的，TA 也看得到'],[0,'先都偷偷留着']].map(([v,t])=>`<button class="${v===planDef(i)?'on':''}" data-act="pold" data-v="${v}">${t}</button>`).join('')}</div><p class="sub" id="poldN">${planAskN(i)}</p></div>`:''};
+const planPick=el=>{$$('#pold button').forEach(b=>b.classList.toggle('on',b===el));$('#poldF').dataset.t=1},planKeep=()=>$('#pold .on')?.dataset.v!=='0';
+/* 换了「和谁一起用」：问的是那个人的 */
+const pairWho=el=>{$$('#pwho .chip').forEach(b=>b.classList.toggle('on',b===el));const f=$('#poldF'),i=el.dataset.id;if(!f)return;f.hidden=!planHas(i);$('#poldN').innerHTML=planAskN(i);if(!f.dataset.t)$$('#pold button').forEach(b=>b.classList.toggle('on',+b.dataset.v===planDef(i)))};
+/* 从旧版更新上来、已经在一起用的，只做一次：一起用以后记的、那时选了「只有我看到」的，就是偷偷的。更早记的没有问过，首页上问 */
+function planMig(){const p=Y?.p;if(!p||p.pl)return;for(const x of planOld(p.pid))if((parseInt(x.id.slice(0,8),36)||0)>p.at)x.sec=1;p.pl=1;save()}
+function dPlanView(x){const p=P(x.pid)||S.me,N=TN(),src=x.from&&byId(x.from),w=planW(x);if(x.nw){delete x.nw;save();again()}
+ sheet(`<h2>${esc(x.title)}</h2><p>${esc(p.name)} · ${esc(fmtD(w.d))} ${esc(w.t||'全天')} · ${esc(x.kind)}</p><p class="sub">${x.t&&(x.d!==w.d||x.t!==w.t)?`上面是你这边的时间。${esc(city(planTz(x)))}当地是 ${esc(fmtMD(x.d))} ${esc(x.t)}`:planThere(x,w)}</p>${x.note?`<p class="dpn">${esc(x.note)}</p>`:''}${src?`<p class="sub">来自聊天：「${esc(short(src.text,60))}」</p>`:''}<p class="sub">${N}记的，要改或者删，得${N}来。</p>
+ <div class="actions"><button class="btn ghost" data-act="close">关闭</button><button class="btn" data-act="dp">${x.done?'还没做完':'做完了'}</button></div>`,{dp:()=>{x.done=!x.done;save();closeSheet();again()}})}
+
+/* 作息的实际记录：钟点后面小小地写上 a.m. 还是 p.m. */
+const ap=t=>okT(t)?`<i class="ap">${+t.slice(0,2)<12?'a.m.':'p.m.'}</i>`:'';
+
+/* ---------- 对方删掉、收回的时候，这边说一声 ----------
+   对方删掉的：首页有一句提示，东西放进我自己的「最近删除」，留 30 天；放回去是我自己的一份，只有我看到。
+   对方收回的：只说收回了几样，不写内容，也不留。悄悄变的（撤销「睡了」、换了一晚……）不提。
+   记号写在信封里，云端看不懂：w 2 是删掉，b 是哪一次删的（一起删的记号相同）；w 1 是收回。
+   S.trash 里对方删的那几份带着 by:'them'、who（谁）、s（那时我坐哪一边）；S.told 是还没看过的提示，r 是双人信箱里那几条的名字。都只在这台设备上，不进云端，也不进备份。 */
+
+/* ---- 我这边删、收回的：告诉对方是怎么没有的 ---- */
+/* 「最近删除」里的，在双人信箱里各叫什么 → [哪一份, 什么时候删的, 删的时候对方看得到吗] */
+function binIx(){const M=new Map(),sq=seat(),dp=Y.p?.pid;for(const z of[...S.trash].reverse()){if(z.by)continue;const d=z.d,put=(n,on)=>M.set(n,[z.id,z.at,!!on]),see=n=>mine(n)?n.pub&&n.spans.some(s=>(d.msgs?.find(m=>m.id===s.m)||byId(s.m))?.pub):n.pub||n.back;
+ for(const k of['m','e','l','f'])for(const x of d[ARRS[k]]||[])put(k+':'+x.id,x.pub);for(const n of d.notes||[]){put('n:'+n.id,see(n));for(const r of n.re||[])if(mine(r))put(`r:${n.id}:${r.id}`,see(n))}
+ for(const r of d.sleep||[])if(r.pid==='me'||r.pid===dp)put(`s:${r.pid==='me'?sq:seatO()}:${r.d}:${sq}`,r.pub)}return M}
+/* 双人信箱里我的这一条没有了：删掉的，返回那一份的号；先收回、再删的，返回 1；悄悄变的，返回 0。作息是按哪一晚叫的，要看是不是这一次删的 */
+const whyGone=(n,t,M)=>{const z=M.get(n);return!z||(n[0]==='s'&&z[1]<t)?0:z[2]?z[0]:1};
+const goneSay=(n,d)=>{const z=d[4],f=n[0]==='g'&&S.favs.find(f=>f.id===n.split(':')[1]);return typeof z==='string'?{w:2,b:z}:z===1||(d[2]&&!orph(n))||(f?.pub&&!mine(f))?{w:1}:{}};
+/* 我收回以后，对方会看到什么 */
+const tookT=(was,now,w)=>was&&!now&&Y?.p?.on&&live(duoP())?`。${duoP().name}会看到一句「收回了 ${w}」`:'';
+
+/* 收回以前先说清楚：面板里换成「只有我看到」时，下面写一句；一点就收回的，先问 */
+const tookH=w=>live(duoP())?`<p class="sub vtk">保存以后，${dName()}会看到一句「收回了 ${w}」，看不到内容。</p>`:'';
+const askTake=(t,w)=>ask(`${cur().name}现在看得到${t}。收回来，只留给自己看？${cur().name}会看到一句「收回了 ${w}」，看不到内容。`,'收回来');
+
+/* ---- 对方那边没有了的：先记下来，再放 ---- */
+function tellIt(n,r,ix){const[k,id,c]=n.split(':'),dp=Y.p.pid,cl=o=>JSON.parse(JSON.stringify(o));let re,x=/^[menlf]$/.test(k)?ix[k].get(id):k==='s'?S.sleep.find(y=>y.pub&&!mine(y)&&y.pid===(id===seat()?'me':dp)&&y.d===c):k==='r'?ix.n.get(id):k==='g'?ix.f.get(id):null;
+ if(k==='r'){re=x?.re?.find(y=>y.id===c&&!mine(y));if(!re)return}else if(k==='g'){if(!x?.tn)return}else if(!x?.pub||mine(x)||(r.w===1&&x.own))return;
+ const T=ix.tl??=new Map(),key=r.w===2?'b'+(r.b||n):'';let g=T.get(key);if(!g)T.set(key,g={w:r.w,b:r.b||uid(),who:dp,s:seat(),at:0,r:[],d:{},L:[]});g.at=Math.max(g.at,Math.min(r.t,Date.now()));g.r.push(n);if(r.w!==2||k==='g')return;
+ const put=(A,y)=>{(g.d[A]??=[]).push(y);return y};
+ /* sl：批注还在（我写的，或者我回过话），只是 TA 回我的那几句没有了 */if(re){const y=g.d.notes?.find(y=>y.id===id)||put('notes',{id,sl:1,color:'',ink:'',text:'',spans:cl(x.spans),at:x.at||0,re:[]});if(y.sl)y.re.push(cl(re));return}
+ put(ARRS[k],cl(x));if(k==='e')for(const m of S.msgs){const j=m.ev?m.ev.indexOf(id):-1;if(j>=0)g.L.push([m.id,id,m.se?.includes(id)?1:0,j])}}
+/* 放完以后：删掉的放进「最近删除」，写好提示。返回这一次的（还没看过的收回并成一条，返回的只算这一次） */
+function tellAll(ix){const out=[];for(const g of ix.tl?.values()||[]){const all=(t,kp)=>{t.at=Math.max(t.at,g.at);t.r=[...new Set([...t.r,...g.r])];if(kp)t.kp=(t.kp||0)+kp;S.told=[t,...S.told.filter(x=>x!==t)];out.push({...t,r:g.r,kp})};
+ if(g.w!==2){const t=S.told.find(t=>t.k===1&&t.who===g.who)||{id:uid(),k:1,who:g.who,at:0,r:[]};/* 收回了，可我写过东西、还留着的 */all(t,g.r.filter(n=>n[0]==='m'&&byId(n.slice(2))||n[0]==='e'&&S.events.some(e=>e.id==='k'+cy(n.slice(2)+'|'+g.s))).length);continue}
+ let z=S.trash.find(z=>z.by&&z.id===g.b),kept=0;if(!z)S.trash.unshift(z={id:g.b,at:Date.now(),by:'them',who:g.who,s:g.s,d:{},L:{}});const d=z.d,here=(A,y)=>S[A].find(q=>q.id===y.id);
+ for(const A in g.d)for(const y of g.d[A]){const o=(d[A]??=[]).find(q=>q.id===y.id);if(!o)d[A].push(y);else if(o.sl&&y.sl)o.re.push(...y.re)}if(g.L.length)z.L.ev=[...(z.L.ev||[]),...g.L];d.msgs?.sort((a,b)=>a.at-b.at||a.q-b.q);const nm=tellName(z);
+ /* 我这边还留着的（我写过批注、我自己也放过……），不用再留一份；只少了几句话的，留少了的那几句 */
+ for(const A of['msgs','plans','favs'])if(d[A])d[A]=d[A].filter(y=>!(here(A,y)&&++kept));
+ if(d.events)d.events=d.events.filter(y=>{if(here('events',y)){kept++;return false}const i='k'+cy(y.id+'|'+g.s);if(!S.events.some(e=>e.id===i))return true;kept++;if(!y.tv)return false;y.kid=i;return true});
+ if(d.notes)d.notes=d.notes.filter(y=>{const q=!y.sl&&here('notes',y);if(!q)return true;kept++;return!!q.back});
+ const V=Object.fromEntries(Object.values(ARRS).map(k=>[k,d[k]||[]]));own1(V,g.who);for(const k in V)if(d[k])d[k]=V[k];for(const y of d.plans||[])y.sec=1;binEmpty();
+ const t=S.told.find(t=>t.b===g.b)||{id:uid(),k:2,b:g.b,who:g.who,at:0,r:[]};t.n=nm;all(t,kept)}
+ if(S.told.length>60)S.told.length=60;return out}
+/* 又放回来的：提示和「最近删除」里的那份都不用了。R 是对方放回来的；O 是我在自己别的设备上放回去的 */
+function untell(R,O){const no=n=>R.has(n)||O.has(n);for(const z of S.trash){if(!z.by)continue;const d=z.d,so=z.s==='a'?'b':'a';for(const k of['m','e','l','f']){const A=ARRS[k];if(d[A])d[A]=d[A].filter(y=>!no(k+':'+y.id))}
+  if(d.notes)d.notes=d.notes.filter(y=>{if(!y.sl)return!no('n:'+y.id);y.re=y.re.filter(r=>!R.has(`r:${y.id}:${r.id}`));return y.re.length>0});if(d.sleep)d.sleep=d.sleep.filter(y=>!R.has(`s:${y.pid==='me'?z.s:so}:${y.d}:${so}`))}binEmpty();
+ for(const t of S.told)t.r=t.r.filter(n=>!R.has(n));S.told=S.told.filter(t=>t.r.length)}
+
+/* ---- 写出来 ---- */
+const UNIT={m:'句聊天',e:'件事',n:'条批注',l:'个安排',s:'晚作息',f:'条收藏',g:'句写在收藏旁边的话'},cntT=r=>{const c={};for(const n of r)c[n[0]]=(c[n[0]]||0)+1;return Object.keys(UNIT).filter(k=>c[k]).map(k=>`${c[k]} ${UNIT[k]}`).join('、')};
+function tellName(z){const d=z.d,n=k=>d[k]?.length||0,t=short(binName(z)[1],22);if(n('events'))return`${n('events')} 件事「${t}」`;if(n('msgs')>1)return`${n('msgs')} 句聊天「${short(d.msgs[0].text.replace(/\s+/g,' ').trim(),14)}」等`;if(n('msgs'))return`1 句聊天「${t}」`;if(n('notes'))return d.notes[0].sl?`回你的一句「${t}」`:d.notes[0].text?`1 条批注「${t}」`:'1 条划线';if(n('plans'))return`1 个安排「${t}」`;if(n('sleep'))return`${t}的作息`;if(n('favs')){const f=d.favs[0];return f.kind==='chat'?`1 条收藏「${t}」`:f.note?`1 条收藏「${short(f.note.replace(/\s+/g,' ').trim(),18)}」`:`1 条收藏（${t}）`}return'一样东西'}
+const toldIn=t=>t.k===2&&S.trash.some(z=>z.id===t.b),toldL=()=>S.told.filter(t=>t.who===cur().id),toldSub=t=>[t.k===1?`改成了只有${pname(t.who)}自己看到，所以不写是${t.r.length>1?'哪些':'哪一个'}`:'',toldIn(t)?'在「最近删除」里留 30 天':'',!t.kp?'':t.k===1?`有 ${t.kp} 样你写过东西，还留在你这边`:'里面有你的东西，你这边留着一份，只有你看到'].filter(Boolean).join('，');
+const toldT=t=>t.k===1?`收回了 ${cntT(t.r)}`:`删掉了 ${t.n}`;
+/* 放在首页最上面，点「知道了」才收起来 */
+function dTold(){const L=toldL();if(!L.length)return'';return `<div class="told wta" role="status"><ul>${L.slice(0,3).map(t=>`<li><b>${TN()}${esc(toldT(t))}</b><small>${[agoT(t.at),esc(toldSub(t))].filter(Boolean).join(' · ')}</small></li>`).join('')}${L.length>3?`<li><small>还有 ${L.length-3} 条${L.slice(3).some(toldIn)?'，在「最近删除」里':''}</small></li>`:''}</ul><div>${L.some(toldIn)?'<button class="btn" data-act="dbin">去看看</button>':''}<button class="btn ghost" data-act="dtold">知道了</button></div></div>`}
+const toldOK=()=>{S.told=S.told.filter(t=>t.who!==cur().id);save();again()};
+/* 这会儿看不到首页那一条的，下面弹一句 */
+function tellSay(){const L=CS.tell||[];if(L.length&&!$('#toast').hidden){/* 下面正写着我自己的（存好了、删掉了可以撤销）：等它收起来再说 */clearTimeout(tellSay.t);tellSay.t=setTimeout(tellSay,900);return}CS.tell=null;if(!L.length||(tab==='home'&&$('.told')?.getBoundingClientRect().bottom>90))return;const N=pname(L[0].who),t=L[0];toast(L.length>1?`${N}删掉${L.some(t=>t.k===1)?'、收回':''}了几样，首页上写着`:N+toldT(t)+(toldSub(t)?'，'+toldSub(t):''))}
+
+/* 放回对方删的那一份：这边还留着半份的（我回过话的批注、我写过看法的事、少了回话的批注）并到一起。返回并了几样 */
+function binJoin(z){const d=z.d;let n=0;if(d.events)d.events=d.events.filter(y=>{const e=y.kid&&S.events.find(e=>e.id===y.kid);delete y.kid;if(!e)return true;if(y.tv&&!e.tv)e.tv=y.tv;n++;return false});
+ if(d.notes)d.notes=d.notes.filter(y=>{const t=S.notes.find(q=>q.id===y.id);if(!t)return true;if(!y.sl&&!t.back)return false;const H=new Set((t.re||[]).map(r=>r.id)),add=(y.re||[]).filter(r=>!H.has(r.id));if(add.length)t.re=[...(t.re||[]),...add].sort((a,b)=>a.at-b.at);if(!y.sl){Object.assign(t,{text:y.text,sh:y.sh,color:y.color,ink:y.ink,at:y.at,by:'ex'});delete t.back}n++;return false});return n}
+
+/* 打开是空的：换了新手机，或者 TA 发来了配对码 */
+const dHello=()=>nothing()&&!Y?`<button class="inv wme" data-act="cloud">${IC.mail}<span><b>已经有手帐了？</b><small>换了新手机，把找回码贴进来就能拿回来；TA 发来的配对码也是贴在这里</small></span></button>`:'';
+
 /* 首页 */
-function planLi(x,wc){const p=P(x.pid)||S.me,tz=x.tz||tzOn(p,x.d),n=diffDays(nowIn(p).d,x.d);let mine='';
- if(x.t&&p.id!=='me'){const at=planAt(x),mt=tzAt(S.me,at);if(mt!==tz){const q=parts(at,mt);mine=` · ${esc(S.me.name)}这边 ${relDay(q.d,x.d)}${q.t}`}}
- return `<li class="${x.done?'done':''}"><div class="when"><b>${wc?esc(cnt(n)):''}</b><span>${esc(x.t||'全天')}</span></div><button class="what" data-act="editplan" data-id="${esc(x.id)}"><b>${esc(x.title)}</b><small><i class="pd" style="--c:${pcol(p.id)}"></i>${esc(p.name)} · ${planBy(x)}<i class="kd k-${KC[x.kind]||'day'}">${esc(x.kind)}</i>${wc?esc(fmtMD(x.d))+' ':''}${esc(city(tz))}${mine}${x.note?' · '+esc(short(x.note,30)):''}</small></button><button class="ck${x.done?' on':''}" data-act="pdone" data-id="${esc(x.id)}" aria-label="${x.done?'标为未完成':'标为已完成'}"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></li>`}
+function planLi(x,wc){const p=P(x.pid)||S.me,w=planW(x);
+ return `<li class="${x.done?'done':''}"><div class="when"><b>${wc?esc(cnt(w.n)):''}</b><span>${esc(w.t||'全天')}</span></div><button class="what" data-act="editplan" data-id="${esc(x.id)}"><b>${esc(x.title)}</b><small><i class="pd" style="--c:${pcol(p.id)}"></i>${esc(p.name)} · ${planBy(x)}<i class="kd k-${KC[x.kind]||'day'}">${esc(x.kind)}</i>${wc?esc(fmtMD(w.d)):''}${planThere(x,w,wc)}${x.note?' · '+esc(short(x.note,30)):''}</small></button><button class="ck${x.done?' on':''}" data-act="pdone" data-id="${esc(x.id)}" aria-label="${x.done?'标为未完成':'标为已完成'}"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></li>`}
 const evCard=(e,showCat)=>{const ms=evMsgs(e.id),p=P(e.pid)||cur(),tt=evTimes(e,p),nn=notesOn(ms);return `<button class="evc" data-act="openev" data-id="${esc(e.id)}"><span class="evd">${esc(fmtMD(tt.d))}${tt.t?`<small>${esc(tt.t)}</small>`:''}</span><b>${e.nw?'<em class="nwt">新</em>':''}${esc(e.title)}</b><span class="evm">${live(p)&&!e.pub?LOCKI:''}${showCat?catDot(catOf(e))+' · ':''}${e.status?`<i class="st ${STC[e.status]||'open'}">${esc(e.status)}</i>`:''}${ms.length} 句${nn?` · ${nn} 条${duoOn()?'批注':'标注'}`:''}${tt.other?' · '+esc(tt.other):''}</span></button>`};
 const ftOf=id=>S.ftypes.find(t=>t.id===id);
 /* 收藏的那几句：原消息还在就用原消息，删掉了就用收藏时存下的原文 */
@@ -1652,15 +1798,15 @@ function freeLine(p){const r=nextBothFree(p),mt=tzAt(S.me,Date.now());if(!r)retu
  if(r.now)return `<b>你们现在都有空</b>，还能聊 ${dur((r.end-Date.now())/6e4)}`;const q=parts(r.start,mt),t=parts(Date.now(),mt).d,n=diffDays(t,q.d);
  return `下一段都有空：<b>${n===0?'今天':n===1?'明天':fmtSD(q.d)} ${q.t}</b>（你这边），还有 ${dur((r.start-Date.now())/6e4)}，持续 ${dur((r.end-r.start)/6e4)}`}
 function vHome(){const s=S.settings,p=cur(),me=S.me,t=today();
- const up=sortPlans(S.plans.filter(x=>!x.done&&(x.pid===p.id||x.pid==='me')&&diffDays(nowIn(P(x.pid)||me).d,x.d)>=0&&diffDays(nowIn(P(x.pid)||me).d,x.d)<=14)).slice(0,6);
+ const up=sortPlans(S.plans.filter(x=>!x.done&&(x.pid===p.id||x.pid==='me')&&(n=>n>=0&&n<=14)(planW(x).n))).slice(0,6);
  const open=sortEv(S.events.filter(e=>e.pid===p.id)).slice(0,4);
  const favs=S.favs.filter(f=>f.pid===p.id).sort((a,b)=>b.d.localeCompare(a.d)||(b.at||0)-(a.at||0)).slice(0,10);
  const bk=bkDays(),has=hasData();
  const slRow=x=>{const night=addDays(nowIn(x).d,-1),rec=SLI.get(x.id+'|'+night),ev=nightEv(x,night),es='建议 '+lclT(x,ev[0].exp),ew='预计 '+lclT(x,ev[1].exp),len=sleepLen(rec);
-  const cell=(lab,v,ex,dv)=>`<span><small>${lab} · ${esc(ex)}</small><b class="${okT(v)?'':'lt'}">${okT(v)?esc(v):'待记'}</b><small>${okT(v)?devTxt(dv):''}</small></span>`;
+  const cell=(lab,v,ex,dv)=>`<span><small>${lab} · ${esc(ex)}</small><b class="${okT(v)?'':'lt'}">${okT(v)?esc(v)+ap(v):'待记'}</b><small>${okT(v)?devTxt(dv):''}</small></span>`;
   return `<div class="slrow"><b style="font-size:15px">${avatar(x,'sm inl')}${esc(x.name)} · ${esc(fmtMD(night))}晚</b><div class="sl">${cell('入睡',rec?.sleep,es,devS(x,rec))}${cell('起床',rec?.wake,ew,devW(x,rec))}${len?`<span><small>睡了</small><b>${dur(len)}</b></span>`:''}</div></div>`};
  return `${store==='none'?'<div class="warn">当前环境没法在本机保存数据，关掉页面就会丢失。请换个浏览器打开这个页面。</div>':''}
- <section class="hero">${duoOn()?dTop():''}${Y?`<div class="hdr"><p class="hd">现在</p>${csBtn()}</div>`:'<p class="hd">现在</p>'}<div class="clocks">${[me,...S.people].map(clockCard).join('')}</div>
+ <section class="hero">${dHello()}${duoOn()?dTop():''}${dTold()}${Y?`<div class="hdr"><p class="hd">现在</p>${csBtn()}</div>`:'<p class="hd">现在</p>'}<div class="clocks">${[me,...S.people].map(clockCard).join('')}</div>
  <p class="ovline">${diffLine(p)} · ${freeLine(p)}</p>${meetNote(p)?`<p class="ovline" style="color:var(--amber)">${meetNote(p)}</p>`:''}<div class="btnrow" style="margin-bottom:0"><button class="btn ghost" data-act="go" data-v="time" data-seg="ov">看时差与重叠</button></div><p class="sub wxs" id="wxN"></p></section>
  <section class="cards">${dTodo()}${duoOn()?dNews():''}
  <div class="card"><div class="ch"><b>接下来的安排</b><button class="lnk" data-act="addplan">记一个</button></div>${up.length?`<ol class="sched">${up.map(x=>planLi(x,true)).join('')}</ol>`:`<p class="sub">未来两周还没有${esc(me.name)}和${esc(p.name)}的安排。</p>`}</div>
@@ -1714,7 +1860,7 @@ function vEvent(e){if(duoOn()&&e.pid===cur().id)return dEvent(e);const ms=evMsgs
  <details class="fields"${filled?' open':''}><summary>起因、结果和我的总结（可不填）</summary>
  <label>起因<textarea data-evf="cause" rows="2" placeholder="这件事是怎么开始的">${esc(e.cause)}</textarea></label>
  <label>结果 / 结论<textarea data-evf="result" rows="2" placeholder="最后怎么样了、达成了什么">${esc(e.result)}</textarea></label>
- <label>我的总结与反思<textarea data-evf="summary" rows="3" placeholder="回头看，你怎么想">${esc(e.summary)}</textarea></label></details>
+ <label>我的总结与反思<textarea data-evf="summary" rows="3" placeholder="回头看，你怎么想">${esc(e.summary)}</textarea></label><p class="sub">写了就会自动存好，不用点保存。</p></details>
  <div class="evtools"><button class="btn" data-act="import" data-ev="${esc(e.id)}">粘贴这次的聊天</button><button class="btn ghost" data-act="pickfor">从聊天记录里挑</button>${ms.length?`<button class="btn ghost" data-act="selmode">${ui.selMode?'完成':'多选'}</button>`:''}</div></div>
  <div class="thread${ui.selMode?' selmode':''}">${ms.length?thread(ms,p):'<p class="none">还没有聊天内容。可以直接粘贴，也可以去聊天记录里挑。</p>'}</div>`}
 
@@ -2117,14 +2263,14 @@ function drawTimeline(){const box=$('#tlFig');if(!box)return;const svg=$('svg',b
  kn.onkeydown=e=>{const d={ArrowLeft:-5,ArrowRight:5,ArrowDown:-60,ArrowUp:60}[e.key];if(!d)return;e.preventDefault();set((tlPos(G.o).at-G.o.start)/6e4+d)};
  tlRO?.disconnect();tlRO=new ResizeObserver(()=>{if(G&&box.clientWidth!==G.W)requestAnimationFrame(draw)});tlRO.observe(box);draw()}
 function vPlans(){const p=cur(),[y,mo]=ui.calM.split('-').map(Number),first=new Date(y,mo-1,1),off=(first.getDay()+6)%7,nd=new Date(y,mo,0).getDate(),t=today();
- const mine=S.plans.filter(x=>(x.pid===p.id||x.pid==='me')&&(ui.planWho==='all'||x.pid===ui.planWho));
+ const mine=S.plans.filter(x=>(x.pid===p.id||x.pid==='me')&&(ui.planWho==='all'||x.pid===ui.planWho)),W=new Map(mine.map(x=>[x,planW(x)]));
  let cells='一二三四五六日'.split('').map(w=>`<span class="wd">${w}</span>`).join('')+'<span></span>'.repeat(off);
- for(let d=1;d<=nd;d++){const ds=`${y}-${pad(mo)}-${pad(d)}`,ps=mine.filter(x=>x.d===ds);
+ for(let d=1;d<=nd;d++){const ds=`${y}-${pad(mo)}-${pad(d)}`,ps=mine.filter(x=>W.get(x).d===ds);
   cells+=`<button class="${ds===ui.calD?'sel':''}${ds===t?' tdy':''}" data-act="calday" data-d="${ds}" aria-label="${mo}月${d}日${ps.length?'，'+ps.length+'个安排':''}"><span>${d}</span><i>${ps.slice(0,3).map(x=>`<b style="--c:${pcol(x.pid)}"></b>`).join('')}</i></button>`}
- const day=sortPlans(mine.filter(x=>x.d===ui.calD)),up=sortPlans(mine.filter(x=>!x.done&&x.d>=t&&x.d<=addDays(t,30)));
+ const day=sortPlans(mine.filter(x=>W.get(x).d===ui.calD)),up=sortPlans(mine.filter(x=>!x.done&&W.get(x).n>=0&&W.get(x).n<=30));
  return `<div class="ovctl"><div class="chips">${[['all','全部'],['me',S.me.name],[p.id,p.name]].map(([k,n])=>`<button class="chip${ui.planWho===k?' on':''}" data-act="pwho" data-v="${esc(k)}"${k!=='all'?` style="--c:${pcol(k)}"`:''}>${esc(n)}</button>`).join('')}</div></div>
  <div class="calh"><button class="icon" data-act="calnav" data-v="-1" aria-label="上个月"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>${y}年${mo}月</b><button class="icon" data-act="calnav" data-v="1" aria-label="下个月"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
- <div class="cal">${cells}</div><p class="sub">每个人的安排按各自当地的日期显示，点开能看到换算到${esc(S.me.name)}这边的时间。</p>
+ <div class="cal">${cells}</div><p class="sub">日期和时间都是你这边的，当地几点写在小字里。没写几点的，日期不换算。</p>
  <div class="ch" style="margin-top:14px"><b>${esc(fmtD(ui.calD))}</b><button class="btn" data-act="addplan">在这天添加</button></div>
  ${day.length?`<ul class="plist">${day.map(x=>planLi(x,false)).join('')}</ul>`:'<p class="sub">这天没有安排。</p>'}
  <h3>接下来 30 天</h3>${up.length?`<ul class="plist">${up.map(x=>planLi(x,true)).join('')}</ul>`:'<p class="sub">暂时没有。</p>'}`}
@@ -2136,13 +2282,13 @@ function vSleep(){const p=cur(),n=ui.sleepN,who=[S.me,p];
   const st=recs.length?`<div class="stats"><div><small>平均入睡</small><b>${aS===null?'—':hm(aS)}</b></div><div><small>平均起床</small><b>${aW===null?'—':hm(aW)}</b></div><div><small>平均睡眠</small><b>${aD===null?'—':dur(aD)}</b></div></div>${dl?`<p class="sub">${dl}。</p>`:''}`:'';
   const n0=curNight(x),ri=recInfo(x,n0),ev=nightEv(x,n0),own=+SLI.get(x.id+'|'+n0)?.len>0,lab=n0===nowIn(x).d?'今晚':fmtMD(n0)+'晚';
   return `<div class="card" style="margin-top:12px"><div class="ch"><b>${avatar(x,'sm inl')}${esc(x.name)}</b><span><button class="lnk" data-act="editp" data-v="${esc(x.id)}">改模版</button><button class="lnk" data-act="addsleep" data-p="${esc(x.id)}">补记</button></span></div>
-  <div class="tn2"><div><small>${lab}${ev[0].act!==null?'实际入睡':'建议入睡'}</small><b>${ev[0].act!==null?esc(lclT(x,ev[0].act)):ri.t}</b><small class="oth">${othT(x,ev[0].act??ev[0].exp)}</small><small>${ev[0].act!==null?`建议是 ${ri.t}`:ri.late?esc(ri.why):'按模版'}</small></div>
-  <div><small>${ev[1].act!==null?'实际起床':'预计起床'}</small><b>${ev[1].act!==null?esc(lclT(x,ev[1].act)):esc(lclT(x,ev[1].exp))}</b><small class="oth">${othT(x,ev[1].act??ev[1].exp)}</small><small>${ev[1].act!==null?`预计是 ${esc(lclT(x,ev[1].exp))}`:`睡够 ${dur(nightLen(x,n0))}${own?'（这晚单独设的）':''}`} · <button class="lnk sm" data-act="nlen" data-p="${esc(x.id)}" data-d="${n0}">改这晚</button></small></div></div>
+  <div class="tn2"><div><small>${lab}${ev[0].act!==null?'实际入睡':'建议入睡'}</small><b>${ev[0].act!==null?esc(lclT(x,ev[0].act))+ap(lclT(x,ev[0].act)):ri.t}</b><small class="oth">${othT(x,ev[0].act??ev[0].exp)}</small><small>${ev[0].act!==null?`建议是 ${ri.t}`:ri.late?esc(ri.why):'按模版'}</small></div>
+  <div><small>${ev[1].act!==null?'实际起床':'预计起床'}</small><b>${ev[1].act!==null?esc(lclT(x,ev[1].act))+ap(lclT(x,ev[1].act)):esc(lclT(x,ev[1].exp))}</b><small class="oth">${othT(x,ev[1].act??ev[1].exp)}</small><small>${ev[1].act!==null?`预计是 ${esc(lclT(x,ev[1].exp))}`:`睡够 ${dur(nightLen(x,n0))}${own?'（这晚单独设的）':''}`} · <button class="lnk sm" data-act="nlen" data-p="${esc(x.id)}" data-d="${n0}">改这晚</button></small></div></div>
   ${qBtns(x)}
   <p class="sub" style="margin-top:10px">模版：工作日 ${esc(r.wd.sleep)} 睡 · 周末和休息日 ${esc(r.we.sleep)} 睡 · 睡 ${dur(sp.len)}${r.wd.busy.length?` · 工作日忙 ${r.wd.busy.map(b=>b.join('–')).join('、')}`:''}</p>
   ${st?`<p class="sub" style="margin-top:10px">最近 ${n} 天记了 ${recs.length} 晚的实际时间</p>${st}`:`<p class="sub" style="margin-top:10px">最近 ${n} 天还没有实际记录。</p>`}</div>`};
  const list=nights().filter(s=>(s.pid===p.id||s.pid==='me')&&(okT(s.sleep)||okT(s.wake))).sort((a,b)=>b.d.localeCompare(a.d)||(a.pid==='me'?1:-1)).slice(0,60);
- const row=x=>{const pp=P(x.pid)||S.me,len=sleepLen(x),ds=devS(pp,x),dw=devW(pp,x);return `<li><button data-act="editsleep" data-id="${esc(x.id)}"><b><i class="pd" style="--c:${pcol(x.pid)}"></i>${esc(fmtMD(x.d))}晚</b><span><b>${okT(x.sleep)?esc(x.sleep):'待记'} – ${okT(x.wake)?esc(x.wake):'待记'}</b><br><small>${[ds!==null?'睡'+devTxt(ds):'',dw!==null?'起'+devTxt(dw):'',nightBy(x),x.note?esc(short(x.note,20)):''].filter(Boolean).join(' · ')}</small></span><small>${len?dur(len):''}</small></button></li>`};
+ const row=x=>{const pp=P(x.pid)||S.me,len=sleepLen(x),ds=devS(pp,x),dw=devW(pp,x);return `<li><button data-act="editsleep" data-id="${esc(x.id)}"><b><i class="pd" style="--c:${pcol(x.pid)}"></i>${esc(fmtMD(x.d))}晚</b><span><b>${okT(x.sleep)?esc(x.sleep)+ap(x.sleep):'待记'} – ${okT(x.wake)?esc(x.wake)+ap(x.wake):'待记'}</b><br><small>${[ds!==null?'睡'+devTxt(ds):'',dw!==null?'起'+devTxt(dw):'',nightBy(x),x.note?esc(short(x.note,20)):''].filter(Boolean).join(' · ')}</small></span><small>${len?dur(len):''}</small></button></li>`};
  return `<div class="ovctl"><span class="sub">时间都是各自当地的钟点</span><div class="seg">${[7,14,30].map(k=>`<button class="${n===k?'on':''}" data-act="sleepn" data-v="${k}">${k}天</button>`).join('')}</div></div>
  <div class="scards">${who.map(card).join('')}</div>
  <div class="legend">${who.map(x=>`<span><i style="--c:${pcol(x.id)}"></i><i class="lt" style="--c:${pcol(x.id)}"></i>${esc(x.name)}</span>`).join('')}<span>鲜明的是实际 · 淡的是建议和预计 · 圆点只记了一半</span></div>
@@ -2160,7 +2306,7 @@ function drawSleep(){const box=$('#sleepFig');if(!box)return;const svg=box.first
   for(let v=lo;v<=hi;v+=60*stepH)g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text class="tk" x="${L-6}" y="${y(v)+4}" text-anchor="end">${hm(v)}</text>`;
   const every=Math.ceil(n/(W<520?5:8));
   days.forEach((d,i)=>{const bw=Math.max(3,Math.min(10,cw*.32));who.forEach((x,k)=>{const cx=L+cw*i+cw/2+(k?bw*.65:-bw*.65),c=pcol(x.id),[ra,rb]=xsp(x,d);
-    g+=`<rect x="${cx-bw/2}" y="${y(ra)}" width="${bw}" height="${y(rb)-y(ra)}" rx="${bw/2}" fill="${c}" fill-opacity=".28"/>`;const s=recs.get(x.id+'|'+d);if(!s)return;
+    g+=`<rect x="${cx-bw/2}" y="${y(ra)}" width="${bw}" height="${Math.max(0,y(rb)-y(ra))}" rx="${bw/2}" fill="${c}" fill-opacity=".28"/>`;const s=recs.get(x.id+'|'+d);if(!s)return;
     if(okT(s.sleep)&&okT(s.wake)){const[a,b]=span(s.sleep,s.wake);g+=`<rect x="${cx-bw/2}" y="${y(a)}" width="${bw}" height="${Math.max(3,y(b)-y(a))}" rx="${bw/2}" fill="${c}"><title>${esc(x.name)} ${esc(fmtMD(d))}晚 ${esc(s.sleep)}–${esc(s.wake)}</title></rect>`}
     else{const v=okT(s.sleep)?relM(s.sleep):mins(s.wake)+1440;g+=`<circle cx="${cx}" cy="${y(v)}" r="${bw/2+1.5}" fill="${c}"/>`}});
    if((n-1-i)%every===0)g+=`<text class="tk" x="${L+cw*i+cw/2}" y="${H-8}" text-anchor="middle">${+d.slice(5,7)}/${+d.slice(8)}</text>`});
@@ -2292,7 +2438,7 @@ function msgMenu(id){const m=byId(id);if(!m)return;const p=P(m.pid)||cur(),inEv=
  <h3>放进事件（大类跟着事件走）</h3><div class="chips wrap">${top.map(e=>`<button class="chip${m.ev?.includes(e.id)?' on':''}" data-act="tev" data-id="${esc(e.id)}" style="--c:${col(catOf(e)?.color||'#adb5bd')}">${esc(short(e.title,16))}</button>`).join('')}<button class="chip add" data-act="newev">+ 新建事件</button></div>
  ${evs.length>top.length?`<select id="mmore" style="margin-top:8px" aria-label="更多事件"><option value="">更多事件…</option>${evs.filter(e=>!top.includes(e)).map(e=>`<option value="${esc(e.id)}">${esc((catOf(e)?.name||'未分类')+' · '+short(e.title,26))}</option>`).join('')}</select>`:''}
  <div class="actions">${my?'<button class="btn danger ghost" data-act="del">删除这条</button>':''}<button class="btn" data-act="close">完成</button></div>`,{
- now:1,mvis:()=>{let nid=id;if(m.pub)delete m.pub;else nid=giveMsgs([m])[id]||id;save();again();msgMenu(nid)},
+ now:1,mvis:async()=>{let nid=id;const was=m.pub;if(was&&!(await askTake('这句话','1 句聊天')))return;if(was)delete m.pub;else nid=giveMsgs([m])[id]||id;save();again();msgMenu(nid);if(was)toast(`这句只有你看到了${tookT(was,0,'1 句聊天')}`)},
  hlall:()=>noteSheet({spans:[{m:id,s:0,e:m.text.length}]}),
  star:()=>{if(FAVM.has(id)){const x=binned(()=>unstar(id));closeSheet();x?binSay(x,'已取消收藏'):toast('已取消收藏')}else{closeSheet();starSpans([{m:id,s:0,e:m.text.length}])}},
  toplan:()=>planSheet(null,{title:short(m.text.replace(/\s+/g,' '),40),d:m.t?parts(m.at,tzAt(speaker,m.at)).d:m.d,from:id,pid:speaker.id}),
@@ -2357,23 +2503,26 @@ function catSheet(c){const isNew=!c;c=c||{id:uid(),name:'',color:CATCOL[S.cats.l
  csave:()=>{const nm=$('#cn').value.trim();if(!nm)return $('#cn').focus();Object.assign(c,{name:nm,color:colr});if(isNew)S.cats.push(c);save();closeSheet();if(isNew)ui.catOpen=c.id;render()},
  cdel2:async()=>{if(!(await ask(n?`「${c.name}」里有 ${n} 个事件。删除大类后这些事件会变成「未分类」，事件和聊天都还在。`:`删除「${c.name}」？`,'删除大类',1)))return;const z=binned(()=>{S.cats=S.cats.filter(x=>x!==c);S.events.forEach(e=>{if(e.cat===c.id)e.cat=''})});ui.catOpen='';if(ui.cat===c.id)ui.cat='all';closeSheet();render();binSay(z)}})}
 
-function planSheet(x,pre={}){const isNew=!x,p=cur(),lv=liveOn();
- x=x||{id:uid(),pid:pre.pid||(lv?'me':p.id),d:pre.d||nowIn(P(pre.pid||(lv?'me':p.id))||p).d,t:'',tz:'',title:pre.title||'',note:'',kind:'日常',done:false,from:pre.from||''};let kind=x.kind,pid=x.pid,pub=isNew?gv('l'):!!x.pub;const src=x.from&&byId(x.from);
+function planSheet(x,pre={}){const isNew=!x,p=cur(),lv=liveOn(),was=!!x?.pub;if(x?.nw){delete x.nw;save();again()}
+ x=x||{id:uid(),pid:pre.pid||(lv?'me':p.id),d:pre.d||nowIn(P(pre.pid||(lv?'me':p.id))||p).d,t:'',tz:'',title:pre.title||'',note:'',kind:'日常',done:false,from:pre.from||''};let kind=x.kind,pid=x.pid,sec=isNew?!(S.settings.give?.l??1):!!x.sec||(!x.pub&&!!planTo(x.pid));const vis=()=>(x.by?!planTo(pid):live(duoP())&&!planTo(pid))?'':secBtn(sec,planTo(pid))+(was&&sec?tookH('1 个安排'):''),visH=()=>vis()||(x.by?planEx:''),src=x.from&&byId(x.from);
  const tzA=!x.tz||x.tz==='auto'||x.tz===tzOn(P(x.pid)||p,x.d);let dt=0;
  sheet(`<h2>${isNew?'记一个安排':'编辑安排'}</h2>
  <div class="field"><span>谁的安排</span>${whoSeg('pw',pid,'pw')}</div>
  <label>做什么<input id="pt" value="${esc(x.title)}" placeholder="比如：去医院复查、和朋友吃饭"></label>
  <div class="grid2"><label>日期<input type="date" id="pdd" value="${esc(x.d)}"></label><label>时间（可不填）<input type="time" id="ptt" value="${esc(x.t||'')}"></label></div>
- <label>这个时间是哪里的时间<select id="ptz">${tzOpts(tzA?'':x.tz,`<option value="auto"${tzA?' selected':''}>这个人当天所在地（自动）</option>`)}</select></label>
+ <label>这个时间是哪里的时间<select id="ptz">${tzOpts(tzA?'':x.tz,`<option value="auto"${tzA?' selected':''}>这个人当天所在地（自动）</option>`)}</select></label><p class="sub" id="pmy" hidden></p>
  <div class="field"><span>类型</span><div class="seg" id="pk">${KINDS.map(k=>`<button class="${k===kind?'on':''}" data-act="pk" data-v="${k}">${k}</button>`).join('')}</div></div>
- <label>备注<textarea id="pn" rows="2">${esc(x.note)}</textarea></label>${src?`<p class="sub">来自聊天：「${esc(short(src.text,60))}」</p>`:''}${lv?visBtn(pub,'lvis'):''}
+ <label>备注<textarea id="pn" rows="2">${esc(x.note)}</textarea></label>${src?`<p class="sub">来自聊天：「${esc(short(src.text,60))}」</p>`:''}<div id="pvis">${visH()}</div>
  <div class="actions">${isNew?'':'<button class="btn danger ghost" data-act="pdel">删除</button>'}<button class="btn ghost" data-act="close">取消</button><button class="btn" data-act="psave">保存</button></div>`,{
- lvis:el=>{pub=!pub;flip(el,pub,'lvis')},
- pw:el=>{pid=el.dataset.v;if(isNew&&!pre.d&&!dt)$('#pdd').value=nowIn(P(pid)||p).d;$$('#pw button').forEach(b=>b.classList.toggle('on',b===el))},
+ psec:()=>{sec=!sec;$('#pvis').innerHTML=visH();$('#pvis .on')?.focus({preventScroll:true})},
+ pw:el=>{pid=el.dataset.v;if(isNew&&!pre.d&&!dt)$('#pdd').value=nowIn(P(pid)||p).d;$$('#pw button').forEach(b=>b.classList.toggle('on',b===el));$('#pvis').innerHTML=visH();my()},
  pk:el=>{kind=el.dataset.v;$$('#pk button').forEach(b=>b.classList.toggle('on',b===el))},
  psave:()=>{const title=$('#pt').value.trim();if(!title){$('#pt').focus();return toast('写一下做什么')}const d=$('#pdd').value||today(),z=$('#ptz').value,pp=P(pid)||p;
-  Object.assign(x,{pid,title,d,t:$('#ptt').value||'',tz:z==='auto'?tzOn(pp,d):(okTZ(z)?z:tzOn(pp,d)),note:$('#pn').value.trim(),kind});if(lv){if(pub)x.pub=1;else delete x.pub}if(isNew)S.plans.push(x);save();closeSheet();render();toast('已保存')},
- pdel:async()=>{if(await ask(`删除这个安排？${tooGone(x)}`,'删除',1)){const z=binned(()=>{S.plans=S.plans.filter(y=>y!==x)});closeSheet();render();binSay(z)}}});$('#pdd').oninput=()=>{dt=1}}
+  Object.assign(x,{pid,title,d,t:$('#ptt').value||'',tz:z==='auto'?tzOn(pp,d):(okTZ(z)?z:tzOn(pp,d)),note:$('#pn').value.trim(),kind});const g=planTo(pid);if(!vis())delete x.pub;else if(sec){x.sec=1;delete x.pub}else{delete x.sec;if(g){x.pub=1;delete x.by}}if(isNew)S.plans.push(x);save();closeSheet();render();toast(!vis()||!g&&!sec?'已保存':sec?`已保存，偷偷的，只有你看到${tookT(was,x.pub,'1 个安排')}`:`已保存，共同的，${offT()}${g.name}看得到`)},
+ pdel:async()=>{if(await ask(`删除这个安排？${tooGone(x)}`,'删除',1)){const z=binned(()=>{S.plans=S.plans.filter(y=>y!==x)});closeSheet();render();binSay(z)}}});
+ /* 填的是那个人那边的时间：我这边是几点，下面写一句 */
+ const my=()=>{const d=$('#pdd').value,t=$('#ptt').value,z=$('#ptz').value,pp=P(pid)||p,tz=z!=='auto'&&okTZ(z)?z:tzOn(pp,okD(d)?d:today()),el=$('#pmy');let s='';if(okD(d)&&okT(t)){const at=toUtc(d,t,tz),q=parts(at,tzAt(S.me,at));if(q.d!==d||q.t!==t)s=`上面填的是${city(tz)}的时间，你这边是 ${fmtD(q.d)} ${q.t}`}el.textContent=s;el.hidden=!s};
+ $('#pdd').oninput=()=>{dt=1;my()};$('#ptt').oninput=$('#ptz').onchange=my;my()}
 
 /* 记录实际作息：可以按自己手机上的时间填，保存时换算成对方当地时间。
    每个时间下面实时写出「对方那边是几号几点、是多久以前」，填到未来会提醒；哪一晚由入睡时间自动算出。 */
@@ -2513,7 +2662,7 @@ function photoSheet(files){const p=cur();files=[...files].filter(f=>/^image\//.t
 /* 视频：只截一张封面，记下日期和时长，视频本身留在相册 */
 function vidSheet(v,file){const isNew=!v,p=cur();
  v=v||{id:uid(),pid:p.id,kind:'video',type:defType('chat'),d:ymd(new Date(file?.lastModified||Date.now())),dur:0,pic:'',place:'',tag:'',note:'',where:'相册',at:Date.now()};
- const lv=live(P(v.pid)||p)&&v.by!=='ex';let pub=isNew?gv('f'):!!v.pub;if(v.tnw)delete v.tnw;let cover=v.pic,cw=v.w||0,ch=v.h||0,durS=v.dur,where=v.where,type=v.type,auto=true,url='';
+ const lv=live(P(v.pid)||p);let pub=isNew?gv('f'):!!v.pub;if(v.tnw)delete v.tnw;let cover=v.pic,cw=v.w||0,ch=v.h||0,durS=v.dur,where=v.where,type=v.type,auto=true,url='';
  const isVid=!!file&&(/^video\//.test(file.type||'')||!/^image\//.test(file.type||''));if(file)url=URL.createObjectURL(file);
  sheet(`<h2>${isNew?'添加视频':'视频'}</h2>
  ${url&&isVid?`<video id="vv" src="${url}" controls playsinline muted preload="auto"></video><p class="sub">拖动进度条到想要的画面，再点「用当前画面做封面」。</p>`:''}
@@ -2526,19 +2675,19 @@ function vidSheet(v,file){const isNew=!v,p=cur();
  ${isNew?'':theirNote(v)}${lv?visBtn(pub,'fvis'):''}${isNew?'':'<div class="btnrow"><button class="btn ghost" data-act="vday">看当天的聊天</button></div>'}
  <div class="actions">${isNew?'':'<button class="btn danger ghost" data-act="vdel">删除</button>'}<button class="btn ghost" data-act="close">取消</button><button class="btn" data-act="vsave">保存</button></div>`,{
  grab:()=>{const vv=$('#vv');if(!vv||!vv.videoWidth)return toast('视频还没加载好，稍等一下');try{cover=grab(vv,vv.videoWidth,vv.videoHeight);cw=grab.w;ch=grab.h;auto=false;show()}catch(e){toast('截取失败，可以改用一张图片')}},
- vtp:el=>{type=el.dataset.id;pickChip('vtp',el)},fvis:el=>{pub=!pub;flip(el,pub,'fvis')},
+ vtp:el=>{type=el.dataset.id;pickChip('vtp',el)},fvis:el=>{pub=!pub;flip(el,pub,'fvis',v.pub&&'1 条收藏')},
  vw:el=>{where=el.dataset.v;$$('#vw button').forEach(b=>b.classList.toggle('on',b===el))},
  vday:async()=>{const d=$('#vd').value||v.d;if(!(await sheetOK()))return;closeSheet();ui.date=d;ui.cat='all';ui.q='';go('chats')},
  vsave:async()=>{const old=v.pic,c=isImg(cover)?await keepPic(cover):isRef(cover)?cover:'';if(isRef(old)&&old!==c)MEDIA.del(old.slice(4)).catch(()=>{});
-  Object.assign(v,{kind:'video',type,d:$('#vd').value||today(),dur:durS,pic:c,w:cw,h:ch,place:$('#vplace').value.trim(),tag:$('#vtag').value.trim(),note:$('#vnote').value.trim(),where});if(lv){if(pub)v.pub=1;else delete v.pub}if(isNew)S.favs.push(v);save();await refreshPend();closeSheet();if(isNew&&tab!=='fav')go('fav');else render();toast(savedT(lv,pub))},
- vdel:async()=>{if(await ask(`删除这条视频收藏？相册里的视频不受影响。${tooGone(v,v.tn?'，TA 写的那句也一起':'')}`,'删除',1)){const z=binned(()=>{S.favs=S.favs.filter(x=>x!==v)});closeSheet();render();binSay(z)}}},()=>{if(url)URL.revokeObjectURL(url)});
+  Object.assign(v,{kind:'video',type,d:$('#vd').value||today(),dur:durS,pic:c,w:cw,h:ch,place:$('#vplace').value.trim(),tag:$('#vtag').value.trim(),note:$('#vnote').value.trim(),where});const was=v.pub;if(lv){if(pub)v.pub=1;else delete v.pub}if(isNew)S.favs.push(v);save();await refreshPend();closeSheet();if(isNew&&tab!=='fav')go('fav');else render();toast(savedT(lv,pub)+tookT(was,v.pub,'1 条收藏'))},
+ vdel:async()=>{if(await ask(`删除这条视频收藏？相册里的视频不受影响。${tooGone(v,v.tn?`，${cur().name}写的那句也一起`:'')}`,'删除',1)){const z=binned(()=>{S.favs=S.favs.filter(x=>x!==v)});closeSheet();render();binSay(z)}}},()=>{if(url)URL.revokeObjectURL(url)});
  if(file)shKeep=1;const show=()=>{shKeep=1;const im=$('#vcov');if(im&&isImg(cover)){im.removeAttribute('data-mid');im.src=cover;im.hidden=false}};
  const fromImage=f=>{loadImg(f).then(im=>{cover=grab(im,im.naturalWidth,im.naturalHeight);cw=grab.w;ch=grab.h;auto=false;show()}).catch(()=>toast('读取图片失败'))};
  $('#vimg').onchange=e=>{const f=e.target.files[0];if(f)fromImage(f)};if(file&&!isVid)fromImage(file);
  const vv=$('#vv');if(vv){vv.addEventListener('loadedmetadata',()=>{if(isFinite(vv.duration)){durS=vv.duration;$('#vdur').value=fmtDur(durS)}try{vv.currentTime=Math.min(1,(vv.duration||2)/3)}catch(e){}});
   vv.addEventListener('seeked',()=>{if(auto&&!cover&&vv.videoWidth){try{cover=grab(vv,vv.videoWidth,vv.videoHeight);cw=grab.w;ch=grab.h;show()}catch(e){}}});vv.addEventListener('error',()=>toast('这个视频读不了，可以用一张截图做封面'))}}
 /* 收藏详情：照片看大图、改类型和看法；聊天能跳回原来的位置 */
-function favSheet(f){if(!mine(f))return dFavView(f);if(f.kind==='video')return vidSheet(f);const p=P(f.pid)||cur(),lv=live(p)&&f.by!=='ex';let pub=!!f.pub;if(f.tnw)delete f.tnw;let type=f.type,pic=f.pic,pw=f.w,ph=f.h;
+function favSheet(f){if(f.by)return dFavView(f);if(f.kind==='video')return vidSheet(f);const p=P(f.pid)||cur(),lv=live(p);let pub=!!f.pub;if(f.tnw)delete f.tnw;let type=f.type,pic=f.pic,pw=f.w,ph=f.h;
  const q=favQuote(f),body=f.kind==='chat'?`<div class="fquote">${q.map(x=>`<div class="mprev ${x.who==='me'?'me':''}"><div class="bub">${esc(x.text)}</div><small>${esc((x.who==='me'?S.me:p).name)} · ${esc(x.t?fmtMD(parts(x.at,tzAt(S.me,x.at)).d)+' '+parts(x.at,tzAt(S.me,x.at)).t:fmtMD(x.d))}</small></div>`).join('')}</div>`:`<div class="fbig" id="fbig">${imgTag(pic,fmtMD(f.d))}</div>`;
  sheet(`<h2>${f.kind==='chat'?'收藏的聊天':'照片'}</h2>${body}
  <div class="field"><span>类型</span>${ftChips('ftp',type)}</div>
@@ -2546,11 +2695,11 @@ function favSheet(f){if(!mine(f))return dFavView(f);if(f.kind==='video')return v
  <label>我的看法<textarea id="fnote" rows="3" class="noteta" placeholder="可以不写">${esc(f.note||'')}</textarea></label>${theirNote(f)}${lv?visBtn(pub,'fvis'):''}
  <div class="btnrow">${f.kind==='chat'?`<button class="btn ghost" data-act="fgo"${q[0]?.m?'':' disabled'}>回到聊天里看</button>`:'<button class="btn ghost" data-act="fday">看当天的聊天</button><label class="btn ghost">换一张<input type="file" id="frep" accept="image/*" hidden></label>'}</div>
  <div class="actions"><button class="btn danger ghost" data-act="fdel">${f.kind==='chat'?'取消收藏':'删除'}</button><button class="btn ghost" data-act="close">取消</button><button class="btn" data-act="fsave">保存</button></div>`,{
- ftp:el=>{type=el.dataset.id;pickChip('ftp',el)},fvis:el=>{pub=!pub;flip(el,pub,'fvis')},
+ ftp:el=>{type=el.dataset.id;pickChip('ftp',el)},fvis:el=>{pub=!pub;flip(el,pub,'fvis',f.pub&&'1 条收藏')},
  fgo:async()=>{if(q[0]?.m&&await sheetOK())jumpMsg(q[0].m)},
  fday:async()=>{if(!(await sheetOK()))return;closeSheet();ui.date=f.d;ui.cat='all';ui.q='';go('chats')},
- fsave:async()=>{if(pic!==f.pic&&isRef(f.pic))MEDIA.del(f.pic.slice(4)).catch(()=>{});Object.assign(f,{type,pic,w:pw,h:ph,note:$('#fnote').value.trim()});if(f.kind==='photo'){f.d=$('#fd').value||f.d;f.place=$('#fplace').value.trim()}if(lv){if(pub)f.pub=1;else delete f.pub}save();await refreshPend();closeSheet();render();toast(savedT(lv,pub))},
- fdel:async()=>{if(!(await ask((f.kind==='chat'?'取消收藏这几句话？聊天记录本身不会删除。':'删除这张照片收藏？相册里的原图不受影响。')+tooGone(f,f.tn?'，TA 写的那句也一起':''),f.kind==='chat'?'取消收藏':'删除',1)))return;const z=binned(()=>{S.favs=S.favs.filter(x=>x!==f)});await refreshPend();closeSheet();render();binSay(z,f.kind==='chat'?'已取消收藏':undefined)}});
+ fsave:async()=>{if(pic!==f.pic&&isRef(f.pic))MEDIA.del(f.pic.slice(4)).catch(()=>{});Object.assign(f,{type,pic,w:pw,h:ph,note:$('#fnote').value.trim()});if(f.kind==='photo'){f.d=$('#fd').value||f.d;f.place=$('#fplace').value.trim()}const was=f.pub;if(lv){if(pub)f.pub=1;else delete f.pub}save();await refreshPend();closeSheet();render();toast(savedT(lv,pub)+tookT(was,f.pub,'1 条收藏'))},
+ fdel:async()=>{if(!(await ask((f.kind==='chat'?'取消收藏这几句话？聊天记录本身不会删除。':'删除这张照片收藏？相册里的原图不受影响。')+tooGone(f,f.tn?`，${cur().name}写的那句也一起`:''),f.kind==='chat'?'取消收藏':'删除',1)))return;const z=binned(()=>{S.favs=S.favs.filter(x=>x!==f)});await refreshPend();closeSheet();render();binSay(z,f.kind==='chat'?'已取消收藏':undefined)}});
  const fr=$('#frep');if(fr)fr.onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{const r=await shrink(await loadImg(fl));pic=await blobPic(r.blob,r.w,r.h);pw=r.w;ph=r.h;shKeep=1;$('#fbig').innerHTML=imgTag(pic,'');hydrate($('#fbig'))}catch(x){toast('读取图片失败')}}}
 /* 收藏聊天里的话：选中的文字、点开的一条、或者多选的几条 */
 function starSpans(spans){const L=spans.map(sp=>({sp,m:byId(sp.m)})).filter(x=>x.m&&x.sp.e>x.sp.s).sort((a,b)=>a.m.at-b.m.at||a.m.q-b.m.q);if(!L.length)return;const m0=L[0].m;
@@ -2565,7 +2714,7 @@ function listEditor(list,key){return list.map((c,i)=>`<div class="catr"><input t
 function settingsSheet(){const s=S.settings,to=f=>async()=>{if(await sheetOK())f()};let cats=S.cats.map(c=>({...c})),vts=S.ftypes.map(c=>({...c})),ink=s.ink||'',wxv=wxOn();
  const readL=()=>{$$('[data-cn]').forEach(i=>cats[+i.dataset.cn].name=i.value);$$('[data-cc]').forEach(i=>cats[+i.dataset.cc].color=i.value);$$('[data-vn]').forEach(i=>vts[+i.dataset.vn].name=i.value);$$('[data-vc]').forEach(i=>vts[+i.dataset.vc].color=i.value)};
  sheet(`<h2>设置</h2>
- <div class="btnrow"><button class="btn ghost" data-act="pme">我自己的资料、时区和作息</button><button class="btn ghost" data-act="pall">人物管理</button><button class="btn ghost" data-act="cloud">云端与双人</button></div>
+ <div class="btnrow"><button class="btn ghost" data-act="pme">我自己的资料、时区和作息</button><button class="btn ghost" data-act="pall">人物管理</button><button class="btn ghost" data-act="cloud">云端与双人</button><button class="btn ghost" data-act="bin">最近删除${S.trash.length?`（${S.trash.length}）`:''}</button></div>
  <h3>微信名识别</h3><p class="sub">粘贴的聊天里出现这些名字，就自动认出是谁说的。有多个用逗号隔开。</p>
  <div class="grid2"><label>${esc(S.me.name)}（我）的微信名<input id="wx-me" value="${esc(S.me.wxNames.join('，'))}" placeholder="比如：小明"></label>${S.people.map(x=>`<label>${esc(x.name)}的微信名<input data-wxp="${esc(x.id)}" value="${esc(x.wxNames.join('，'))}"></label>`).join('')}</div>
  <h3>看法文字的默认颜色</h3><div class="sw" id="sink"><button class="auto${ink?'':' on'}" data-act="sink" data-c="">${duoOn()?'我的颜色':'默认朱红'}</button>${INKS.map(c=>swatch(c,c===ink,'sink')).join('')}</div>
@@ -2575,7 +2724,7 @@ function settingsSheet(){const s=S.settings,to=f=>async()=>{if(await sheetOK())f
  <h3>收藏的类型</h3><div id="vtl">${listEditor(vts,'v')}</div><button class="lnk" data-act="vadd">+ 新类型</button>
  <div class="actions" style="justify-content:stretch"><button class="btn" style="flex:1" data-act="sset">保存设置</button></div>
  <h3>数据与备份</h3><p class="sub">${Y?'手帐在这台设备上，也加密放了一份到你的云端。隔一阵再备份一个文件，会更安心。':'聊天、照片和记录只存在这台设备上，不会上传到任何地方。记得定期备份，或者打开「云端与双人」。'}</p>
- <div class="btnrow"><button class="btn" data-act="bk">备份与恢复</button><button class="btn ghost" data-act="bin">最近删除${S.trash.length?`（${S.trash.length}）`:''}</button></div>
+ <div class="btnrow"><button class="btn" data-act="bk">备份与恢复</button></div>
  <div class="actions"><button class="btn ghost" data-act="close">关闭</button></div>`,{
  bk:to(()=>backupSheet()),bin:to(()=>binSheet()),cloud:to(()=>cloudSheet()),
  pme:to(()=>personEdit(S.me)),pall:to(()=>personsSheet()),
@@ -2604,7 +2753,7 @@ function updDot(){const el=$('#setBtn');if(!el)return;const c=!!Y&&(CS.st==='ask
 async function refreshPend(){if(store!=='idb')return;try{const G=binPics(),L=(await MEDIA.all()).filter(r=>!G.has(r.id));PEND.n=L.filter(r=>!r.bk).length;PEND.total=L.length;PEND.size=L.reduce((s,r)=>s+(r.size||0),0)}catch(e){}}
 const MB=n=>n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(n<10485760?1:0)+' MB';
 const stampNow=()=>{const d=new Date();return `${today()}-${pad(d.getHours())}${pad(d.getMinutes())}`};
-const noBin=()=>({...S,trash:undefined}),dataBlob=()=>new Blob([JSON.stringify({app:'chat-notebook',kind:'data',format:3,exported:new Date().toISOString(),...sealTag(),data:noBin()})],{type:'application/json'});
+const noBin=()=>({...S,trash:undefined,told:undefined}),dataBlob=()=>new Blob([JSON.stringify({app:'chat-notebook',kind:'data',format:3,exported:new Date().toISOString(),...sealTag(),data:noBin()})],{type:'application/json'});
 const backupText=()=>JSON.stringify({app:'chat-notebook',kind:'data',format:3,exported:new Date().toISOString(),...sealTag(),data:noBin()});
 /* 交给系统保存：iPad 弹出分享菜单（选「存储到文件」）；电脑上直接下载 */
 async function shareFile(blob,name){const f=new File([blob],name,{type:'application/json'});
@@ -2635,7 +2784,7 @@ function backupSheet(){const bk=bkDays(),dsz=JSON.stringify(noBin()).length;let 
    await picDone(st,r,btn)}finally{bkBusy=false}};
  sheet(`<h2>备份与恢复</h2>
  <p class="sub">${Y?'平时云端已经有一份了，这里另外存一份文件。':'聊天、照片和记录只存在这台设备上，不会上传到任何地方。'}${/Android/i.test(navigator.userAgent)?'备份时在分享菜单里选「文件」或者网盘，存到以后找得到的地方。':'备份时在分享菜单里选「存储到文件」，放进 iCloud 云盘或「我的 iPad」。'}</p>
- <div class="bkc"><div><b>文字数据</b><small>聊天、标注、事件、作息、安排、设置 · ${MB(dsz)}<br>上次备份：<span id="bkl">${bk===null?'从未':bk===0?'今天':bk+' 天前'}</span></small></div><button class="btn" data-act="bkdata">备份数据</button></div>
+ <div class="bkc"><div><b>文字数据</b><small>聊天、${duoOn()?'批注':'标注'}、事件和看法、收藏、作息、安排、设置 · ${MB(dsz)}<br>上次备份：<span id="bkl">${bk===null?'从未':bk===0?'今天':bk+' 天前'}</span></small></div><button class="btn" data-act="bkdata">备份数据</button></div>
  <div class="bkc"><div><b>照片</b><small id="bkpinfo">正在统计…</small></div><button class="btn" id="bkpic" data-act="bkpic">备份新照片</button></div>
  <p class="sub" id="bkmsg" role="status" style="color:var(--ink)"></p>
  <details class="fields"><summary>更多备份方式</summary><p class="sub">「复制数据文本」把文字数据复制下来，可以粘贴到备忘录。「重新备份全部照片」会把所有照片再打包一遍。</p>
@@ -2674,7 +2823,7 @@ async function restoreAll(o){let mo=0;/* 只放回我自己锁着的那一份 */
  if(v&&(Y||mo&&!nothing())){if(!(await ask(`${mo?'把你自己锁着的那一份放回来？里面有':'从这份备份里，把现在没有的补回来？备份里有'} ${v.msgs.length} 条消息、${(v.events||[]).length} 个事件。现在有的都不动。`,'补回来')))return;const n=await importPics(o.media),k=mergeIn(migrate(v));HC.clear();sortMsgs();resetCaches();await flush();await extractInline();await refreshPend();closeSheet();go('home');return toast(k||n?`补回来了 ${k} 条${n?`、${n} 张图片`:''}`:'备份里有的，这里都有了')}
  if(v&&!(await ask(mo?`把你自己锁着的那一份放回来？里面有 ${v.msgs.length} 条消息、${(v.events||[]).length} 个事件。`:`用这份备份替换现在的内容？备份里有 ${v.msgs.length} 条消息、${(v.events||[]).length} 个事件、${(v.sleep||[]).length} 条作息${o.media.length?`，另外还有 ${o.media.length} 个照片文件`:''}。`,mo?'放回来':'替换并恢复',!mo)))return;
  const n=await importPics(o.media);
- if(v){const tr=S.trash;S=migrate(v);S.trash=tr;loosen();if(!mo&&o.sl?.sealed&&o.sl.pair){SEAL={pair:o.sl.pair,b:o.sl.sealed.b};IDB.put('seal',SEAL).catch(()=>{})}HC.clear();S.settings.lastBackup=Math.max(+S.settings.lastBackup||0,Date.now());sortMsgs();await flush();await extractInline()}
+ if(v){const tr=S.trash,tl=S.told;S=migrate(v);S.trash=tr;S.told=tl;loosen();if(!mo&&o.sl?.sealed&&o.sl.pair){SEAL={pair:o.sl.pair,b:o.sl.sealed.b};IDB.put('seal',SEAL).catch(()=>{})}HC.clear();S.settings.lastBackup=Math.max(+S.settings.lastBackup||0,Date.now());sortMsgs();await flush();await extractInline()}
  await refreshPend();closeSheet();go('home');toast([v?'已恢复数据':'',o.media.length?`补上了 ${n} 张图片`:'',o.bad?`${o.bad} 个文件不认得，跳过了`:''].filter(Boolean).join('，'))}
 
 /* ---------- 选中文字 ---------- */
@@ -2783,7 +2932,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{});
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!wantUpd)return;wantUpd=false;flush().finally(()=>location.reload())})}
 
-(async()=>{await load();sortMsgs();const h=location.hash.slice(1)==='videos'?'fav':location.hash.slice(1);if(TABS.includes(h))tab=h;render();if(tab==='chats')requestAnimationFrame(()=>window.scrollTo(0,document.body.scrollHeight));
+(async()=>{await load();planMig();sortMsgs();const h=location.hash.slice(1)==='videos'?'fav':location.hash.slice(1);if(TABS.includes(h))tab=h;render();if(tab==='chats')requestAnimationFrame(()=>window.scrollTo(0,document.body.scrollHeight));
  await binOld();await extractInline();await refreshPend();if(tab==='home'&&$('#sheetBg').hidden)render();if(Y)bump(100)})();
 }
 </script>
